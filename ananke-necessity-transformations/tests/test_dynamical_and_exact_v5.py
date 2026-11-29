@@ -370,6 +370,60 @@ class AnankeV5Tests(unittest.TestCase):
         self.assertTrue(res_rect["converged"])
         self.assertAlmostEqual(float(res_rect["exact_ratio"]), 3.0, places=6)
 
+    def test_v5_referee_regressions(self) -> None:
+        """Codex GPT-6.2 & Claude Fable 5.2 v5 referee regression checks."""
+        # (a) One-state HMM with e = 0.3 must have exact Decimal U + V >= 1 and NEVER certify N >= 2
+        from decimal import Decimal as D, localcontext
+        from ananke import ClassicalRealization, build_staircase_envelope_noiseless
+        from ananke.exact_interval_certificates import certify_singular_values_exact_interval
+        from ananke.interval import pi_interval
+
+        hmm1 = ClassicalRealization(("x",), np.array([1.0]), {"x": np.array([[1.0]])}, np.array([0.3])).to_linear_process()
+        _, _, u1, v1, _ = build_staircase_envelope_noiseless(hmm1, max_length=1, max_prefix_length=0)
+        self.assertGreaterEqual(D.from_float(float(u1[0, 0])) + D.from_float(float(v1[0, 0])), D(1))
+
+        # (b) Exact Decimal SVD float64 export must round UPWARD (>= sqrt(3) on H=[1,1,1])
+        #     and negative U entries must also round acc_hi UPWARD (Fable S1 regression)
+        h_row = np.array([[1.0, 1.0, 1.0]], dtype=float)
+        svd_res = certify_singular_values_exact_interval(
+            h_row,
+            approx_svd=(
+                np.array([[1.0]], dtype=float),
+                np.array([0.0], dtype=float),
+                np.array([[1.0, 0.0, 0.0]], dtype=float),
+            ),
+            prec=32,
+        )
+        self.assertGreaterEqual(D.from_float(svd_res.certified_upper_bounds[0]), D(3).sqrt())
+        svd_neg = certify_singular_values_exact_interval(
+            h_row,
+            approx_svd=(
+                np.array([[-1.0]], dtype=float),
+                np.array([1.7320508075688772], dtype=float),
+                np.array([[-1.0 / sqrt(3.0), -1.0 / sqrt(3.0), -1.0 / sqrt(3.0)]], dtype=float),
+            ),
+            prec=32,
+        )
+        self.assertGreaterEqual(D.from_float(svd_neg.certified_upper_bounds[0]), D(3).sqrt())
+        self.assertLessEqual(D.from_float(svd_neg.certified_lower_bounds[0]), D(3).sqrt())
+
+        # (c) pi_interval(36) under tight ambient localcontext (prec=2, Emin=-4, Emax=4) must succeed
+        with localcontext() as ctx:
+            ctx.prec = 2
+            ctx.Emin = -4
+            ctx.Emax = 4
+            pi_enc = pi_interval(36)
+            self.assertLess(pi_enc.lo, pi_enc.hi)
+
+        # (d) Non-vertex-transitive linear witness oracle must constrain rows without row 0
+        h_non_vt = np.array([[0.0, 0.0], [0.0, 1.0]], dtype=float)
+        keys_non_vt = np.array([[0, 1], [2, 3]], dtype=int)
+        res_non_vt = exact_symmetry_reduced_linear_witness_supremum(
+            h_non_vt, keys_non_vt, vertex_transitive=False, max_iters=30
+        )
+        self.assertTrue(res_non_vt["converged"])
+        self.assertAlmostEqual(float(res_non_vt["exact_ratio"]), 1.0, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

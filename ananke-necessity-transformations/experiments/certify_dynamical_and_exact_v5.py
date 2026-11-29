@@ -287,7 +287,7 @@ def run_target_2b_linear_witness_and_continuum() -> dict[str, object]:
         ("12x12_icosahedron", ico, ico, True),
         ("12x12_cuboctahedron", cubocta, cubocta, True),
         ("20x20_dodecahedron", dodec, dodec, True),
-        ("20x32_dodec_x_ico_dodec", dodec, np.vstack([ico, dodec]), True),
+        ("20x32_dodec_x_ico_dodec", dodec, np.vstack([ico, dodec]), False),
     ]
     s2_rows = []
     for name, p_pts, q_pts, vt in s2_blocks:

@@ -28,7 +28,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Context, Decimal, ROUND_CEILING, ROUND_FLOOR
+import math
 from math import isfinite, isnan
+import sys
 from typing import Sequence
 
 import numpy as np
@@ -837,7 +839,7 @@ def certify_singular_values_exact_interval(
                     acc_hi = c_ctx.add(acc_hi, c_ctx.multiply(uir, svt_hi[r][j]))
                 else:
                     acc_lo = f_ctx.add(acc_lo, f_ctx.multiply(uir, svt_hi[r][j]))
-                    acc_hi = c_ctx.add(acc_hi, f_ctx.multiply(uir, svt_lo[r][j]))
+                    acc_hi = c_ctx.add(acc_hi, c_ctx.multiply(uir, svt_lo[r][j]))
             diff_lo = f_ctx.subtract(h_row[j], acc_hi)
             diff_hi = c_ctx.subtract(h_row[j], acc_lo)
             mag_hi = max(diff_lo.copy_abs(), diff_hi.copy_abs())
@@ -865,15 +867,35 @@ def certify_singular_values_exact_interval(
         lb_decs = [max(_ZERO, f_ctx.subtract(s_d[r], eta_hi)) for r in range(k)]
         ub_decs = [c_ctx.add(s_d[r], eta_hi) for r in range(k)]
 
+    def _dec_to_float_down(val: Decimal) -> float:
+        if not val.is_finite():
+            return float(val)
+        f = float(val)
+        if not math.isfinite(f):
+            return sys.float_info.max if f > 0.0 else f
+        while Decimal.from_float(f) > val:
+            f = math.nextafter(f, -float("inf"))
+        return f
+
+    def _dec_to_float_up(val: Decimal) -> float:
+        if not val.is_finite():
+            return float(val)
+        f = float(val)
+        if not math.isfinite(f):
+            return f
+        while Decimal.from_float(f) < val:
+            f = math.nextafter(f, float("inf"))
+        return f
+
     return CertifiedSVDResult(
         matrix_shape=(m, n),
         approximate_singular_values=tuple(float(v) for v in s_np),
         certified_lower_bounds_decimal=tuple(str(v) for v in lb_decs),
         certified_upper_bounds_decimal=tuple(str(v) for v in ub_decs),
-        certified_lower_bounds=tuple(float(v) for v in lb_decs),
-        certified_upper_bounds=tuple(float(v) for v in ub_decs),
+        certified_lower_bounds=tuple(_dec_to_float_down(v) for v in lb_decs),
+        certified_upper_bounds=tuple(_dec_to_float_up(v) for v in ub_decs),
         eta_svd_cert_decimal=str(eta_hi),
-        eta_svd_cert=float(eta_hi),
+        eta_svd_cert=_dec_to_float_up(eta_hi),
         residual_frobenius_hi_decimal=str(res_frob_hi),
         ortho_u_frobenius_hi_decimal=str(delta_u_hi),
         ortho_v_frobenius_hi_decimal=str(delta_v_hi),

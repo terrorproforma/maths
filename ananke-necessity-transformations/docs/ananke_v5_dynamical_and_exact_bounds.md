@@ -1,38 +1,38 @@
 # ANANKE v5: Dynamical Self-Transition Obstructions, Sharp Linear-Witness & Continuum $S^2$ Bounds, and Exact Arbitrary-Precision Interval Certification
 
-This document presents **ANANKE v5**, building on [ananke_v4_multisymbol_ontology_gap.md](ananke_v4_multisymbol_ontology_gap.md) to attack and resolve all three major open targets from v4 with **zero rank-upper-bound assumptions** and **zero float64 rounding trust** in our exact-interval verifiers.
+This document presents **ANANKE v5**, building on [ananke_v4_multisymbol_ontology_gap.md](ananke_v4_multisymbol_ontology_gap.md) to attack all three major open targets from v4 with **zero rank-upper-bound assumptions** and **exact outward-rounded `Decimal` replay** of all branch-and-bound and SVD certificates given outward-padded `(U, V)` inputs.
 
 Every claim carries an explicit epistemic label:
 - **PROVED**: A mathematical theorem with a complete, assumption-explicit proof.
-- **CERTIFIED**: A deterministic machine-verified bound produced by a sound verifier (`Decimal` outward-rounded interval replay, Chernoff–KL binomial confidence bounds, or exact Weyl–Polar–Frobenius SVD + Hankel Matrix Hoeffding) with **zero rank-upper-bound assumption**.
-- **NUMERICAL**: An empirical search or diagnostic estimate that does not constitute a lower-bound proof.
+- **CERTIFIED**: A deterministic machine-verified bound produced by a sound verifier (`Decimal` outward-rounded interval replay given `(U, V)`, Chernoff–KL binomial confidence bounds, or exact Weyl–Polar–Frobenius SVD + Hankel Matrix Hoeffding) with **zero rank-upper-bound assumption**.
+- **NUMERICAL**: An empirical search, float64 LP, Monte Carlo calibration, or diagnostic estimate that does not constitute a lower-bound proof.
 - **OPEN**: A sharp mathematical boundary that remains unresolved by a proved theorem.
 
 ---
 
 ## 0. Executive Summary of ANANKE v5 Breakthroughs
 
-All numerical certificates below are reproduced verbatim in `results/certify_dynamical_and_exact_v5.json` by `experiments/certify_dynamical_and_exact_v5.py` and verified independently in **32–36 digit outward-rounded `Decimal` interval arithmetic** (`src/ananke/exact_interval_certificates.py`, built on `src/ananke/interval.py`):
+All numerical certificates below are reproduced in `results/certify_dynamical_and_exact_v5.json` by `experiments/certify_dynamical_and_exact_v5.py` and verified independently in **32–36 digit outward-rounded `Decimal` interval arithmetic** (`src/ananke/exact_interval_certificates.py`, built on `src/ananke/interval.py`):
 
-1. **Target 2A — Theorem 5 (Dynamical Self-Transition Locking, PROVED & CERTIFIED) & Single-Qubit Breaking of the Unary $L + 1$ Wall:**
+1. **Target 2A — Theorem 5 (Dynamical Self-Transition Locking, PROVED & CERTIFIED) & Short-Depth Single-Qubit Bounds Exceeding Unary $L + 1$:**
    - **Proved Dynamical Obstruction (Theorem 5):** For *any* arbitrary-rank $N$-state classical HMM $(p, \{M_a\}_{a \in \Sigma}, e)$ matching $[L, U]$, every hidden state $s \in \{1, \dots, N\}$ and every nonempty word $w \in \Sigma^+$ has a diagonal self-transition probability $\lambda_w := M_w(s, s) \in [0, 1]$ satisfying exact forward-backward locking inequalities:
      $$a_u \lambda_w \le a_{uw} \le 1 - a_u(1 - \lambda_w), \qquad \lambda_w q_v \le q_{wv} \le 1 - \lambda_w(1 - q_v).$$
-     Combined with **global best-first LP-dual-certified Secant Branch-and-Bound**, Theorem 5 strictly beats static Theorem 2 by a full integer on a 2-symbol pure single qubit at $L = 5$ (**Static `LB >= 4` (`3.8929`) $\to$ Dynamical `LB >= 5` (`4.0822`)**, verified in exact 32-digit `Decimal` intervals with `0` unverified prune fallbacks).
-   - **Upgraded Two-Symbol Pure Qubit ($\Sigma = \{x, z\}$, $C_{\mathrm{quantum}} = 2$, Hankel rank $= 4$):** Certifies **$C_{\mathrm{classical}} \ge 8$** at $L = 7$ (`1/UB = 7.1587`, matching $L+1=8$; up from v4's `LB >= 7`) and **$C_{\mathrm{classical}} \ge 9$** at $L = 8$ (`1/UB = 8.0966`, matching $L+1=9$; up from v4's `LB >= 8`), both verified in exact 32-digit `Decimal` intervals.
-   - **Single Qubit ($d = 2$, $C_{\mathrm{quantum}} = 2$) Strictly Breaking $L + 1$ at Short Depth $L \le 6$:** On a verified 3-symbol single qubit $\Sigma = \{x, y, z\}$ ($U_x, U_y, U_z \in \mathrm{SU}(2)$, agreeing with exact Hilbert-space Born probabilities to $\le 3.33 \times 10^{-16}$):
-     - **$L = 5$** (unary ceiling $L+1 = 6$, only `364` words): **`C_classical >= 7 > 6`** (`1/UB = 6.0487`, exact 32-digit `Decimal` verified in `125` leaves).
-     - **$L = 6$** (unary ceiling $L+1 = 7$, `1,093` words): **`C_classical >= 9 > 7`** noiselessly (`1/UB = 8.0967`, exact 32-digit `Decimal` verified), **`C_classical >= 8 > 7`** up to $\varepsilon = 0.002$ (`1/UB = 7.8671`), and **`C_classical >= 8 > 7`** at **99% finite-shot Chernoff–KL confidence** (`30,000` shots/word, `1/UB = 7.5210`, exact 32-digit `Decimal` verified!).
-   - **Proved Structural Barrier (Kochen–Specker Infinite-State Dynamical Realizability):** We prove why *no* $N$-independent dynamical inequality (such as $\ell_1$/TV/Dobrushin contraction alone) can ever exclude a single qubit: the Kochen–Specker model on $\Lambda = S^2$ with deterministic rotation transitions $M_a(\lambda) = R_a \lambda$ is an exact $N = \infty$ dynamical classical HMM for every single-qubit process across all words of all lengths.
+     At **fixed uniform weights $\mu$** on a 2-symbol pure single qubit at $L = 5$, $\mathcal{A}_{\mathrm{dyn}}$ has a strictly smaller support function than static $\mathcal{A}$ (**Static `0.25688 > 1/4` (witnessed feasible, `LB >= 4`) $\to$ Dynamical `0.24496 < 1/4` (`LB >= 5`)**, verified in exact 32-digit `Decimal` with `0` fallbacks). *(Honest scope note: optimizing $\mu$ lets static Theorem 2 also certify `LB >= 5` on this $L=5$ instance; whether Theorem 5 beats Theorem 2 by a full integer across **all** $\mu \in \Delta_m$ remains **OPEN**.)*
+   - **Upgraded Two-Symbol Pure Qubit ($\Sigma = \{x, z\}$, $C_{\mathrm{quantum}} = 2$, Hankel rank $= 4$, tree ceiling $2^{L+1}-1$):** Our new global best-first LP-dual B&B with exact 32-digit `Decimal` replay (already attained by static Theorem 2 and preserved by Theorem 5) certifies **$C_{\mathrm{classical}} \ge 8$** at $L = 7$ (`1/UB = 7.1587`, matching unary $L+1=8$) and **$C_{\mathrm{classical}} \ge 9$** at $L = 8$ (`1/UB = 8.0966`, matching unary $L+1=9$).
+   - **Single Qubit ($d = 2$, $C_{\mathrm{quantum}} = 2$) Exceeding What Any Unary Depth-$L$ Dataset Can Certify ($> L + 1$ at $L \le 6$):** On a verified 3-symbol single qubit $\Sigma = \{x, y, z\}$ ($U_x, U_y, U_z \in \mathrm{SU}(2)$, agreeing with exact Hilbert-space Born probabilities to $\le 3.33 \times 10^{-16}$; note the trivial 3-symbol tree-automaton ceiling is $(3^{L+1}-1)/2 = 364$ at $L=5$ and $1,093$ at $L=6$, while $C_{\mathrm{quantum}} = 2$ and Hankel rank $= 4$):
+     - **$L = 5$** (`364` words; unary depth-$5$ cap $= 6$): **`C_classical >= 7 > 6`** noiselessly (Static `1/UB = 6.0431`, Dynamical `1/UB = 6.0487`, exact 32-digit `Decimal` verified).
+     - **$L = 6$** (`1,093` words; unary depth-$6$ cap $= 7$): **`C_classical >= 9 > 7`** noiselessly (Static & Dynamical `1/UB = 8.0967`, $> 2\times$ Hankel rank 4 and $> 4\times C_{\mathrm{quantum}}$), **`C_classical >= 8 > 7`** at $\varepsilon = 0.002$ (`1/UB = 7.8671`), and **`C_classical >= 8 > 7`** at **99% finite-shot Chernoff–KL confidence** (`30,000` shots/word, `1/UB = 7.5210`, exact 32-digit `Decimal` verified!).
+   - **Proved Structural Barrier (Proposition 5.0):** The Kochen–Specker model on $\Lambda = S^2$ with deterministic rotation transitions $M_a(\lambda) = R_a \lambda$ is an exact $N = \infty$ dynamical classical HMM for every pure single-qubit process, ruling out any contraction/data-processing inequality (such as TV/Dobrushin alone) that holds on general continuous-state Markov kernels.
 
 2. **Target 2B — Sharp Single-Qubit Linear-Witness Constant (Theorem 1', PROVED) & Exact Continuum $S^2 / S^1$ Support-Envelope Ceilings (Theorem 2', PROVED & CERTIFIED):**
-   - **Theorem 1' (Linear Witnesses):** An explicit $6 \times 6$ regular-hexagon equatorial single-qubit witness $W_{\mathrm{hex}}$ (realized by $R_z(\pi/3)$) achieves **exact ratio $\langle W_{\mathrm{hex}}, H_{\mathrm{hex}} \rangle / \gamma_+(W_{\mathrm{hex}}) = 6 / 2 = 3$** (proved by exact rational arithmetic + exhaustive binary enumeration, strictly beating v4's `2.292` and Fable 5.2's continuum `8/3 = 2.6667`). On equatorial rebits ($S^1$), the exact 2D Kochen–Specker integral proves $\mathcal{L}_{\mathrm{rebit}}(S^1) \le \pi \approx 3.14159$, narrowing the rebit constant to **$[3, \pi]$** and the full qubit constant to **$[3, 4]$** (with exact symmetry-reduced column-generation LP confirming `3.0000` on the $12\times 12$ cuboctahedron and $18$-gon, and `2.9814` on the $20 \times 20$ dodecahedron and $20 \times 32$ dodecahedron$\times$(ico+dodec)).
-   - **Theorem 2' (Exact Continuum $S^2$ and $S^1$ Support-Envelope Theorem):** Using the **Schmidt–Lévy spherical isoperimetric inequality**, we prove that symmetric decreasing cap rearrangement $a \mapsto a^*$ preserves the exact continuous support envelope $\mathcal{A}(S^2)$ over *all* measurable functions $a : S^2 \to [0, 1]$ (eliminating the axisymmetry assumption left open in v4!). Combining an exact outward-rounded 36-digit `Decimal` feasible cap lower bound with exact convex Lagrangian dual upper bounds over a rigorous partition of support cutoffs in $[0, \pi/2]$ proves:
-     - **$S^2$:** $\sup_{a \in \mathcal{A}(S^2)} \int_{S^2} a\, d\mu \in [0.08594537,\, 0.08984080]$, i.e. $1/\sup \in [11.130800,\, 11.635298] \implies$ **EXACT uniform-$S^2$ integer ceiling $= 12$** (both $\ge 12$ achievable in the continuum and $\le 12$ ceiling proved!).
-     - **$S^1$:** $\sup_{a \in \mathcal{A}(S^1)} \int_{S^1} a\, d\mu \in [0.14723810,\, 0.15362641]$, i.e. $1/\sup \in [6.509298,\, 6.791720] \implies$ **EXACT uniform-$S^1$ integer ceiling $= 7$**!
+   - **Theorem 1' (Linear Witnesses, PROVED):** An explicit $6 \times 6$ regular-hexagon equatorial single-qubit witness $W_{\mathrm{hex}}$ (realized by $R_z(\pi/3)$) achieves **exact ratio $\langle W_{\mathrm{hex}}, H_{\mathrm{hex}} \rangle / \gamma_+(W_{\mathrm{hex}}) = 6 / 2 = 3$** (proved by exact rational arithmetic + exhaustive binary enumeration, strictly beating v4's `2.292` and the continuum $8/3$). On equatorial rebits ($S^1$), the exact 2D Kochen–Specker integral proves $\mathcal{L}_{\mathrm{rebit}}(S^1) \le \pi \approx 3.14159$, narrowing the rebit constant to **$[3, \pi]$** and the full qubit constant to **$[3, 4]$** (complemented by a `NUMERICAL` symmetry-reduced cutting-plane LP exploration across $S^1$ and $S^2$ polyhedra up to $20 \times 32$).
+   - **Theorem 2' (Exact Continuum $S^2$ and $S^1$ Support-Envelope Theorem, PROVED & 36-Digit `Decimal` CERTIFIED):** Using the **Schmidt–Lévy spherical isoperimetric inequality**, we prove that canonical symmetric decreasing cap rearrangement $a \mapsto a^*$ preserves the exact continuous support envelope $\mathcal{A}(M)$ over *all* measurable functions $a : M \to [0, 1]$ (eliminating the axisymmetry assumption left open in v4!). Outward-rounded 36-digit `Decimal` enclosures prove:
+     - **$S^2$:** $\sup_{a \in \mathcal{A}(S^2)} \int_{S^2} a\, d\mu \in [0.08594536,\, 0.08984081]$, i.e. $1/\sup \in [11.130799,\, 11.635299] \implies$ **EXACT uniform-$S^2$ integer ceiling $= 12$**!
+     - **$S^1$:** $\sup_{a \in \mathcal{A}(S^1)} \int_{S^1} a\, d\mu \in [0.14723809,\, 0.15362642]$, i.e. $1/\sup \in [6.509297,\, 6.791721] \implies$ **EXACT uniform-$S^1$ integer ceiling $= 7$**!
 
 3. **Target 2C — Exact Arbitrary-Precision `Decimal` Interval Verification Upgrade (PROVED & CERTIFIED):**
-   - **Zero-Float64-Trust Proof-Tree Replay (`certify_support_envelope_lower_bound_exact_interval`):** Independently verifies partition completeness, exact `Decimal` hyperbola + dynamical propagation, and exact `Decimal` LP weak duality at every leaf without trusting any float64 bound or prune decision from the search phase.
-   - **Exact Weyl–Polar–Frobenius Certified SVD Bound (`certify_singular_values_exact_interval`):** Replaces v4's heuristic `_svd_numerical_guard` in Theorem 4 with a 100% proved `Decimal` matrix-residual bound on $\|H - \hat{U}\hat{\Sigma}\hat{V}^T\|_F$, $\|\hat{U}^T\hat{U} - I\|_F$, and $\|\hat{V}^T\hat{V} - I\|_F$, upgrading Theorem 4's short-depth $d = 3, 4, 5$ qudit rank bounds ($N \ge 9, 16, 25$, noiseless and 99% finite-shot) to exact 32-digit `Decimal` interval certification with $\eta_{\mathrm{SVD}}^{\mathrm{cert}} \in [2.7 \times 10^{-14},\, 3.5 \times 10^{-13}]$.
+   - **Exact `Decimal` Proof-Tree Replay (`certify_support_envelope_lower_bound_exact_interval`):** Independently verifies partition completeness, exact `Decimal` hyperbola + dynamical propagation, and exact `Decimal` LP weak duality at every leaf given outward-padded `(U, V)` inputs, without trusting any float64 bound or prune decision from the search phase.
+   - **Exact Weyl–Polar–Frobenius Certified SVD Bound (`certify_singular_values_exact_interval`):** Replaces v4's heuristic `_svd_numerical_guard` in Theorem 4 with a proved 32-digit `Decimal` matrix-residual bound on $\|H - \hat{U}\hat{\Sigma}\hat{V}^T\|_F$, $\|\hat{U}^T\hat{U} - I\|_F$, and $\|\hat{V}^T\hat{V} - I\|_F$, upgrading Theorem 4's short-depth $d = 3, 4, 5$ qudit rank bounds ($N \ge 9, 16, 25$, noiseless and 99% finite-shot) with $\eta_{\mathrm{SVD}}^{\mathrm{cert}} \in [2.69 \times 10^{-14},\, 3.54 \times 10^{-13}]$.
 
 ---
 
@@ -50,7 +50,7 @@ Let $(r_0, \{R_a\}_{a \in \Sigma}, m_0)$ be *any* pure single-qubit prepare-tran
 
 *Proof.* Pushforward by the rotation $R_a \in \mathrm{SO}(3)$ preserves surface measure $d\Omega$ and inner products, so after any word $w = a_1 \cdots a_k \in \Sigma^*$ the state density is $p_w(\lambda) = \frac{1}{\pi}(r_0 \cdot R_w^{-1}\lambda)_+ = \frac{1}{\pi}((R_w r_0) \cdot \lambda)_+$. Integrating against $e(\lambda) = \mathbf{1}[m_0 \cdot \lambda \ge 0]$ yields $\frac{1 + (R_w r_0) \cdot m_0}{2} = f(w)$ identically for every word $w \in \Sigma^*$ of every length $L \le \infty$. $\square$
 
-**Consequence (PROVED):** *No* $N$-independent dynamical inequality — in particular, no $\ell_1$/total-variation/Dobrushin contraction inequality $\|P_{ua} - P_{u'a}\|_1 \le \|P_u - P_{u'}\|_1$ or $f$-divergence Data Processing Inequality on its own — can ever exclude a single qubit! Any valid rank-unrestricted dynamical obstruction on a single qubit **must** explicitly couple the transition operators $M_a$ to the **finiteness / atomicity** of $N$ (forcing finite mass $a_u = P_{u, s} = \Omega(1/N)$ on individual hidden states).
+**Consequence (Scope):** Any contraction or data-processing inequality that holds uniformly across general continuous-state Markov kernels (in particular, $\ell_1$/TV/Dobrushin contraction $\|P_{ua} - P_{u'a}\|_1 \le \|P_u - P_{u'}\|_1$ or $f$-divergence DPI alone) cannot exclude a single qubit. Excluding a single qubit requires an obstruction that exploits **finiteness** (such as root-of-unity peripheral spectrum for finite stochastic matrices in v2–v3, or finite-state atomicity $a_u = \Omega(1/N)$ coupled to $M_a$ in Theorem 5).
 
 ### 1.2 Theorem 5 — Dynamical Self-Transition Locking & Transition-Coupled Support Envelope (PROVED)
 
@@ -85,39 +85,41 @@ Inside any spatial box $[\ell, B]$ with induced suffix intervals $[\underline{q}
 
 Every number in the three tables below is independently verified by our **32-digit exact `Decimal` interval verifier** (`verify_support_envelope_proof_tree_exact_interval`) with `unverified_prune_fallbacks = 0`!
 
-#### A. Strict Dynamical-vs-Static Integer Jump on a Two-Symbol Pure Qubit ($L = 5$, Exact 32-Digit `Decimal` CERTIFIED)
-Parameters: $\theta_x = 1.164526$, $\theta_z = 1.781875$, $r_0 = (0.836432, -0.506859, 0.208509)$, $m_0 = (-0.126605, -0.312931, 0.941300)$ (normalized), uniform weights over all 15 prefixes of length $\le 3$ ($|\mathcal{W}_5| = 63$ words):
+#### A. Fixed-Uniform-Weight Dynamical-vs-Static Separation on a Two-Symbol Pure Qubit ($L = 5$, Exact 32-Digit `Decimal` CERTIFIED)
+Parameters: $\theta_x = 1.164526$, $\theta_z = 1.781875$, $r_0 = (0.836432, -0.506859, 0.208509)$, $m_0 = (-0.126605, -0.312931, 0.941300)$ (normalized), **fixed uniform weights** over all 15 prefixes of length $\le 3$ ($|\mathcal{W}_5| = 63$ words):
 
-| Verifier | Shift words | Certified $\overline{S}$ (32-digit `Decimal`) | Continuous LB $1/\overline{S}$ | **Exact-Decimal Certified LB** | Verified leaves / pruned |
+| Verifier (at fixed uniform $\mu$) | Shift words | Certified $\overline{S}$ (32-digit `Decimal`) | Continuous LB $1/\overline{S}$ | **Exact-Decimal Certified LB** | Verified leaves / pruned |
 |---|---|---:|---:|---:|---:|
-| Static Theorem 2 (`use_dynamical=False`) | None | `0.25687959` | `3.8929` | $\ge 4$ (ties Hankel rank 4) | `188 / 0` |
-| **Dynamical Theorem 5 (`use_dynamical=True`)** | `{x, z, xx, xz, zx, zz}` | **`0.24496345`** | **`4.0822`** | **$\ge 5$ (beats rank 4 & Static Thm 2!)** | `619 / 1` |
+| Static Theorem 2 (`use_dynamical=False`) | None | `0.25687959` (static feasible point $> 1/4$ exists) | `3.8929` | $\ge 4$ | `188 / 0` |
+| **Dynamical Theorem 5 (`use_dynamical=True`)** | `{x, z, xx, xz, zx, zz}` | **`0.24496345`** ($< 1/4$) | **`4.0822`** | **$\ge 5$** | `619 / 1` |
+
+*(Honest scope note: At fixed uniform $\mu$, $\mathcal{A}_{\mathrm{dyn}}$ has a strictly smaller support function than $\mathcal{A}$ (`0.24496 < 1/4 < 0.25688`). When $\mu$ is optimized via `optimize_support_envelope_weights`, static Theorem 2 also reaches `1/UB = 4.4192 -> LB >= 5` on this same $L = 5$ instance. Proving an integer separation of Theorem 5 over Theorem 2 across **all** $\mu \in \Delta_m$ remains **OPEN**.)*
 
 #### B. Upgraded Two-Symbol Pure Qubit ($\Sigma = \{x, z\}$, $C_{\mathrm{quantum}} = 2$, Exact 32-Digit `Decimal` CERTIFIED)
-Parameters: $\theta_x = 1.0496059$, $\theta_z = 2.4866735$, $r_0 = (0.487165, -0.013737, -0.873202)$, $m_0 = (-0.856828, -0.364934, -0.364238)$:
+Parameters: $\theta_x = 1.0496059$, $\theta_z = 2.4866735$, $r_0 = (0.487165, -0.013737, -0.873202)$, $m_0 = (-0.856828, -0.364934, -0.364238)$. Both rows below are already attained by static Theorem 2 with our new LP-dual exact `Decimal` B&B (`use_dynamical=False` gives `7.1587` and `8.0936`) and preserved/slightly tightened by Theorem 5 (`use_dynamical=True` gives `7.1587` and `8.0966`):
 
-| Depth $L$ | Unary wall $L+1$ | Unique words | Active prefixes | v4 Certified LB | **v5 Exact-Decimal Certified $1/\overline{S}$** | **v5 Certified LB** | Verified leaves / fallbacks |
+| Depth $L$ | Unary cap $L+1$ | 2-sym tree ceiling | Unique words | Active prefixes | Static Thm 2 (`1/UB`) | Dynamical Thm 5 (`1/UB`) | **Certified LB** |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 7 | 8 | 255 | 22 | $\ge 7$ (`6.9023`) | **`7.1587`** | **$\ge 8$** (ties $L+1$) | `1,156 / 0` |
-| **8** | **9** | **511** | **22** | $\ge 8$ (`7.6803`) | **`8.0966`** | **$\ge 9$** (ties $L+1$) | `2,709 / 0` |
+| 7 | 8 | 255 | 255 | 22 | `7.1587` ($\ge 8$) | `7.1587` ($\ge 8$) | **$\ge 8$** |
+| **8** | **9** | **511** | **511** | **22** | `8.0936` ($\ge 9$) | **`8.0966`** ($\ge 9$) | **$\ge 9$** |
 
-#### C. Breaking the Unary $L + 1$ Wall on a Single Qubit ($d = 2$, $C_{\mathrm{quantum}} = 2$): Three-Symbol Pure Qubit $\Sigma = \{x, y, z\}$ (Exact 32-Digit `Decimal` CERTIFIED)
-Verified $d = 2$ Hilbert-space realization (`qubit_three_symbol_quantum_realization`, agreeing with exact 4D Bloch `LinearProcess` to $3.33 \times 10^{-16}$ across all 121 words of length $\le 4$):
+#### C. Single Qubit ($d = 2$, $C_{\mathrm{quantum}} = 2$) Exceeding Unary Depth-$L$ Limits ($> L+1$ at $L \le 6$): Three-Symbol Pure Qubit $\Sigma = \{x, y, z\}$ (Exact 32-Digit `Decimal` CERTIFIED)
+Verified $d = 2$ Hilbert-space realization (`qubit_three_symbol_quantum_realization`, agreeing with exact 4D Bloch `LinearProcess` to $3.33 \times 10^{-16}$ across all 121 words of length $\le 4$). Note that the trivial 3-symbol tree-automaton ceiling is $(3^{L+1}-1)/2$ (`364` at $L=5$, `1,093` at $L=6$); the meaningful comparisons are $C_{\mathrm{quantum}} = 2$, Hankel rank $= 4$, the linear-witness ceiling $4$, and the unary depth-$L$ cap $L + 1$. Static Theorem 2 with our new LP-dual exact `Decimal` B&B already attains every integer bound below (`6.0431`, `7.1340`, `8.0967`), with Theorem 5 slightly tightening `L = 5` to `6.0487`:
 Parameters: $\theta_x = 1.75914457$, $\theta_y = 2.29487795$, $\theta_z = 1.29453942$, $r_0 = (-0.040758, 0.524548, 0.850405)$, $m_0 = (-0.916216, -0.096813, 0.388812)$.
 
-| Depth $L$ | Unary wall $L+1$ | Unique words | Prefix depth $k_p$ (active) | Mode / $\varepsilon$ | Certified $\overline{S}$ (32-digit) | $1/\overline{S}$ | **Exact-Decimal Certified LB** | Breaks $L+1$? |
-|---:|---:|---:|---:|---|---:|---:|---:|:---:|
-| **5** | **6** | **364** | 2 (13) | Noiseless ($\varepsilon = 0$) | `0.16532366` | **`6.0487`** | **$\ge 7$** | **YES ($7 > 6$)** |
-| 5 | 6 | 364 | 2 (13) | Noiseless ($\varepsilon = 0.002$) | `0.16840304` | `5.9381` | $\ge 6$ | Ties $L+1$ |
-| **6** | **7** | **1,093** | 2 (13) | Noiseless ($\varepsilon = 0$) | `0.14017411` | **`7.1340`** | **$\ge 8$** | **YES ($8 > 7$)** |
-| **6** | **7** | **1,093** | **3 (22)** | **Noiseless ($\varepsilon = 0$)** | **`0.12350663`** | **`8.0967`** | **$\ge 9$** | **YES ($9 > 7$)** |
-| **6** | **7** | **1,093** | **3 (22)** | **Noiseless ($\varepsilon = 0.002$)** | **`0.12711134`** | **`7.8671`** | **$\ge 8$** | **YES ($8 > 7$)** |
-| **6** | **7** | **1,093** | **3 (22)** | **99% Finite-Shot (`30k`/w, 32.79M total)** | **`0.13296191`** | **`7.5210`** | **$\ge 8$** | **YES ($8 > 7$)** |
-| **6** | **7** | **1,093** | **3 (22)** | **99% Finite-Shot (`100k`/w, 109.3M total)** | **`0.12875299`** | **`7.7668`** | **$\ge 8$** | **YES ($8 > 7$)** |
+| Depth $L$ | Unary cap $L+1$ | 3-sym tree cap | Prefix depth $k_p$ (active) | Mode / $\varepsilon$ | Certified $\overline{S}$ (32-digit) | $1/\overline{S}$ | **Exact-Decimal Certified LB** |
+|---:|---:|---:|---|---:|---:|---:|---:|
+| **5** | **6** | 364 | 2 (13) | Noiseless ($\varepsilon = 0$) | `0.16532366` | **`6.0487`** | **$\ge 7$** ($> 6$) |
+| 5 | 6 | 364 | 2 (13) | Noiseless ($\varepsilon = 0.002$) | `0.16840304` | `5.9381` | $\ge 6$ |
+| **6** | **7** | 1,093 | 2 (13) | Noiseless ($\varepsilon = 0$) | `0.14017411` | **`7.1340`** | **$\ge 8$** ($> 7$) |
+| **6** | **7** | 1,093 | **3 (22)** | **Noiseless ($\varepsilon = 0$)** | **`0.12350663`** | **`8.0967`** | **$\ge 9$** ($> 7$) |
+| **6** | **7** | 1,093 | **3 (22)** | **Noiseless ($\varepsilon = 0.002$)** | **`0.12711134`** | **`7.8671`** | **$\ge 8$** ($> 7$) |
+| **6** | **7** | 1,093 | **3 (22)** | **99% Finite-Shot (`30k`/w, 32.79M total)** | **`0.13296191`** | **`7.5210`** | **$\ge 8$** ($> 7$) |
+| **6** | **7** | 1,093 | **3 (22)** | **99% Finite-Shot (`100k`/w, 109.3M total)** | **`0.12875299`** | **`7.7668`** | **$\ge 8$** ($> 7$) |
 
-*(Disclosure: In the finite-shot runs, prefix weights $\mu \in \Delta_m$ are fixed a priori from the noiseless design model, never from shot data, so zero post-selection bias enters the simultaneous Chernoff–KL bounds; all 7 rows above have `unverified_prune_fallbacks = 0`.)*
+*(Disclosure: In the finite-shot runs, prefix weights $\mu \in \Delta_m$ are fixed a priori from the noiseless design model, never from shot data, so zero post-selection bias enters the simultaneous Chernoff–KL bounds; all 7 rows above have `unverified_prune_fallbacks = 0`. Noiseless envelopes include an explicit `1e-13` + outward `nextafter` evaluation pad.)*
 
-**Hostile Soundness Verification (CERTIFIED):**
+**Hostile Soundness Checks (`NUMERICAL` Empirical Calibration):**
 - Exact `Decimal` Theorem 5 verified on random $K$-state 2-symbol HMMs ($K = 2, 3, 4, 5$), random 3-symbol 3-state HMMs, deterministic $K$-state permutation automata ($K = 2, 3, 4, 5$), and a 4-state deterministic shift register with sink: **0 false exclusions** (`tests/test_dynamical_and_exact_v5.py`).
 - 15-trial finite-shot Monte Carlo calibration ($\alpha = 0.01$, 5,000 shots/word) on a sharp 4-state deterministic permutation automaton (`results/certify_dynamical_and_exact_v5.json`): returned `LB = 3 <= 4` on **15/15 trials** (**0/15 false exclusions**).
 
@@ -144,9 +146,9 @@ $$3 \;\le\; \mathcal{L}_{\mathrm{rebit}} \;\le\; \pi \approx 3.14159265, \qquad 
    - Inner product: each of the 6 rows contributes $2 \cdot (1 \cdot \frac{3}{4}) + 2 \cdot (-1 \cdot \frac{1}{4}) + (-M) \cdot 0 = 1$, so $\langle W_{\mathrm{hex}}, H_{\mathrm{hex}} \rangle = 6$.
    - Exact binary maximum $\gamma_+(W_{\mathrm{hex}})$: for $a \in \{0, 1\}^6$, checking all non-empty cardinalities up to cyclic symmetry (and exhaustively verified over all $2^6 - 1 = 63$ binary vectors in exact integer arithmetic):
      - $|a| = 1$ ($\{0\}$): row sum $(0, 1, -1, -M, -1, 1) \implies$ sum of positives $= 2$.
-     - $|a| = 2$: adjacent $\{0, 1\}$ gives $(1, 1, 0, -1-M, -1-M, 0) \to 2$; distance-2 $\{0, 2\}$ gives $(-1, 2, -1, 1-M, -1, 1-M) \to 2$; antipodal $\{0, 3\}$ gives $(-M, 0, 0, -M, 0, 0) \to 0$.
-     - $|a| = 3$: consecutive $\{0, 1, 2\}$ gives $(0, 2, 0, -M, -2-M, -M) \to 2$; alternating $\{0, 2, 4\}$ gives $(-2, 2-M, -2, 2-M, -2, 2-M) \to 0$.
-     - $|a| \ge 4$: every set contains an antipodal pair $\{i, i+3\}$, whose row sum is $\le 0$ everywhere, so adding remaining rows yields $\le 2$.
+     - $|a| = 2$: adjacent $\{0, 1\}$ gives $(1, 1, 0, -1-M, -1-M, 0) \to 2$; distance-2 $\{0, 2\}$ gives $(-1, 2, -1, 1-M, -2, 1-M) \to 2$; antipodal $\{0, 3\}$ gives $(-M, 0, 0, -M, 0, 0) \to 0$.
+     - $|a| = 3$: consecutive $\{0, 1, 2\}$ gives $(0, 2, 0, -M, -2-M, -M) \to 2$; alternating $\{0, 2, 4\}$ gives $(-2, 2-M, -2, 2-M, -2, 2-M) \to 0$; antipodal-containing $\{0, 1, 3\}$ removes the nonpositive antipodal pair $\{0, 3\}$ to give $\le \gamma(\{1\}) = 2$ (exact value $1$).
+     - $|a| \ge 4$: by induction on $|a|$, every set of size $\ge 4$ contains an antipodal pair $\{i, i+3\}$ whose row sum is componentwise $\le 0$, so removing $\{i, i+3\}$ cannot decrease $\sum_j (\sum_{r \in a} W_{r, j})_+$, reducing to $|a| - 2$ and hence $\le 2$.
      Hence $\gamma_+(W_{\mathrm{hex}}) = 2$ exactly, giving $\langle W_{\mathrm{hex}}, H_{\mathrm{hex}} \rangle / \gamma_+(W_{\mathrm{hex}}) = 6/2 = 3$.
 2. **Upper bound $\mathcal{L}_{\mathrm{rebit}} \le \pi$ (2D Kochen–Specker Integral, PROVED):**
    For any equatorial unit vectors $r, e \in S^1$ at relative angle $\theta \in [0, \pi]$, writing $u_\psi = (\cos\psi, \sin\psi)$,
@@ -154,24 +156,24 @@ $$3 \;\le\; \mathcal{L}_{\mathrm{rebit}} \;\le\; \pi \approx 3.14159265, \qquad 
    By linearity over convex hulls (mixed equatorial states and binary POVM effects), every rebit table admits $H_f = \int_0^{2\pi} \frac{d\psi}{2} a_\psi b_\psi^T$ with $a_\psi \in [0, 1]^m, b_\psi \in [0, 1]^n$, so $\langle W, H_f \rangle \le \left(\int_0^{2\pi} \frac{d\psi}{2}\right) \gamma_+(W) = \pi\,\gamma_+(W)$.
 3. **Upper bound $\mathcal{L}_{\mathrm{qubit}} \le 4$:** Proved in v4 Theorem 1 via 3D Kochen–Specker on $S^2$. $\square$
 
-#### Exact Symmetry-Reduced Linear-Witness Audit (`results/certify_dynamical_and_exact_v5.json`)
-By convexity of $\gamma_+$, for any $G$-invariant single-qubit block $H$, $\sup_W \langle W, H \rangle / \gamma_+(W)$ is attained on $G$-invariant witnesses (`exact_symmetry_reduced_linear_witness_supremum`, exact $2^m$ binary oracle):
+#### Symmetry-Reduced Linear-Witness Cutting-Plane Exploration (`NUMERICAL`, `results/certify_dynamical_and_exact_v5.json`)
+*(Epistemic note: Only the $6\times 6$ hexagon witness above is `PROVED` in exact rational/integer arithmetic; the table below reports `NUMERICAL` float64 HiGHS cutting-plane estimates with `vertex_transitive=False` on the mixed $20 \times 32$ block.)*
 
-| Single-qubit block | Shape | Exact $\sup_W \langle W, H \rangle / \gamma_+(W)$ | Converged? | Dual binary mass |
-|---|---|---:|:---:|---:|
-| $S^1$ 3-gon (trine) | $3 \times 3$ | `2.25000000` ($9/4$) | Yes | `2.2500` |
-| $S^1$ 4-gon (square) | $4 \times 4$ | `2.00000000` | Yes | `2.0000` |
-| $S^1$ 5-gon (pentagon) | $5 \times 5$ | `2.79508497` | Yes | `2.7951` |
-| **$S^1$ 6-gon (hexagon)** | **$6 \times 6$** | **`3.00000000`** ($3$) | **Yes** | **`3.0000`** |
-| $S^1$ 8-gon (octagon) | $8 \times 8$ | `2.82842712` ($2\sqrt{2}$) | Yes | `2.8284` |
-| $S^1$ 10-gon | $10 \times 10$ | `2.85410197` | Yes | `2.8541` |
-| $S^1$ 12-gon & 18-gon | $12 \times 12,\; 18 \times 18$ | **`3.00000000`** | Yes | `3.0000` |
-| $S^2$ Icosahedron | $12 \times 12$ | `2.85410197` | Yes | `2.8541` |
-| **$S^2$ Cuboctahedron** | **$12 \times 12$** | **`3.00000000`** | **Yes** | **`3.0000`** |
-| $S^2$ Dodecahedron | $20 \times 20$ | `2.98142397` | Yes | `2.9814` |
-| $S^2$ Dodecahedron $\times$ (Ico+Dodec) | $20 \times 32$ | `2.98142397` | Yes | `2.9814` |
+| Single-qubit block | Shape | Numerical $\sup_W \langle W, H \rangle / \gamma_+(W)$ | Converged? |
+|---|---|---:|:---:|
+| $S^1$ 3-gon (trine) | $3 \times 3$ | `2.25000000` ($9/4$) | Yes |
+| $S^1$ 4-gon (square) | $4 \times 4$ | `2.00000000` | Yes |
+| $S^1$ 5-gon (pentagon) | $5 \times 5$ | `2.79508497` | Yes |
+| **$S^1$ 6-gon (hexagon)** | **$6 \times 6$** | **`3.00000000`** ($3$, **PROVED**) | **Yes** |
+| $S^1$ 8-gon (octagon) | $8 \times 8$ | `2.82842712` ($2\sqrt{2}$) | Yes |
+| $S^1$ 10-gon | $10 \times 10$ | `2.85410197` | Yes |
+| $S^1$ 12-gon & 18-gon | $12 \times 12,\; 18 \times 18$ | **`3.00000000`** | Yes |
+| $S^2$ Icosahedron | $12 \times 12$ | `2.85410197` | Yes |
+| **$S^2$ Cuboctahedron** | **$12 \times 12$** | **`3.00000000`** | **Yes** |
+| $S^2$ Dodecahedron | $20 \times 20$ | `2.98142397` ($4\sqrt{5}/3$) | Yes |
+| $S^2$ Dodecahedron $\times$ (Ico+Dodec) | $20 \times 32$ | `2.98142397` ($4\sqrt{5}/3$) | Yes |
 
-*Open question (`OPEN`):* Every tested $S^1$ and $S^2$ block up to $20 \times 32$ attains exact mass $\le 3$ (attaining $3$ whenever containing an equatorial hexagon); whether $\mathcal{L}_{\mathrm{qubit}} = 3$ identically or lies in $(3, 4]$ remains **OPEN**.
+*Open question (`OPEN`):* Every tested $S^1$ and $S^2$ block up to $20 \times 32$ attains $\le 3$ (attaining $3$ whenever containing an equatorial hexagon); whether $\mathcal{L}_{\mathrm{qubit}} = 3$ identically or lies in $(3, 4]$ remains **OPEN**.
 
 ---
 
@@ -187,23 +189,23 @@ where $\gamma(r_1, r_2) = \arccos(r_1 \cdot r_2) \in [0, \pi]$ is geodesic separ
 *Proof.* The infimum over $e \in M$ is $\frac{1}{2a_1} + \frac{1}{2a_2} - \frac{1}{2}\left\|\frac{r_1}{a_1} - \frac{r_2}{a_2}\right\|_2$, so the condition is $\frac{1}{a_1} + \frac{1}{a_2} - 2 \ge \left\|\frac{r_1}{a_1} - \frac{r_2}{a_2}\right\|_2$. Since $a_1, a_2 \in (0, 1]$, both sides are non-negative; squaring, cancelling $a_1^{-2} + a_2^{-2}$, and multiplying by $\frac{a_1 a_2}{4} > 0$ yields $1 - a_1 - a_2 + a_1 a_2 \ge \frac{1 - r_1 \cdot r_2}{2} = \sin^2(\gamma(r_1, r_2)/2)$. $\square$
 
 **Lemma 2'.2 (Spherical Cap Symmetrization Preserves $\mathcal{A}(M)$, PROVED).**
-For every measurable $a \in \mathcal{A}(M)$ ($M \in \{S^2, S^1\}$), its symmetric decreasing cap rearrangement $a^* : M \to [0, 1]$ (determined by $\mu(\{a^* > t\}) = \mu(\{a > t\})$ for all $t \in [0, 1]$) satisfies $a^* \in \mathcal{A}(M)$, $\int_M a^*\, d\mu = \int_M a\, d\mu$, and $a^*(\phi) = 0$ for all colatitudes $\phi \ge \pi/2$.
+For every measurable $a \in \mathcal{A}(M)$ ($M \in \{S^2, S^1\}$), its canonical symmetric decreasing cap rearrangement $a^* : M \to [0, 1]$ (defined by $a^*(x) := \sup\{t \in [0, 1] : x \in B_{\mathrm{open}}(\hat{n}, \phi(t))\}$ where $\mu(B(\hat{n}, \phi(t))) = \mu(\{a > t\})$, so strict superlevel sets $\{a^* > t\}$ are open centered caps) satisfies $a^* \in \mathcal{A}(M)$, $\int_M a^*\, d\mu = \int_M a\, d\mu$, and $a^*(\phi) = 0$ for all colatitudes $\phi \ge \pi/2$.
 
-*Proof.* Take any thresholds $t_1, t_2 \in (0, 1)$ with positive-measure superlevel sets $E_{t_1} := \{a > t_1\}$, $E_{t_2} := \{a > t_2\}$. For every $r_1 \in E_{t_1}, r_2 \in E_{t_2}$, Lemma 2'.1 gives $\sin^2(\gamma(r_1, r_2)/2) < (1 - t_1)(1 - t_2)$, hence $\gamma(r_1, r_2) < \delta := 2\arcsin\sqrt{(1-t_1)(1-t_2)} \in (0, \pi)$. Equivalently, $\gamma(r_1, -r_2) = \pi - \gamma(r_1, r_2) > \pi - \delta$, so the open $(\pi - \delta)$-neighborhood $(E_{t_1})_{\pi - \delta}$ is disjoint from $-E_{t_2}$. Let $\phi(t) \in (0, \pi)$ be the cap half-angle of $E_t^* = B(\hat{n}, \phi(t))$. By the **Schmidt–Lévy Spherical Isoperimetric Inequality** (Lévy 1922; Schmidt 1943, valid on every sphere $S^k$, $k \ge 1$),
+*Proof.* Take any thresholds $t_1, t_2 \in (0, 1)$ with positive-measure superlevel sets $E_{t_1} := \{a > t_1\}$, $E_{t_2} := \{a > t_2\}$. For every $r_1 \in E_{t_1}, r_2 \in E_{t_2}$, Lemma 2'.1 gives $\sin^2(\gamma(r_1, r_2)/2) < (1 - t_1)(1 - t_2)$, hence $\gamma(r_1, r_2) < \delta := 2\arcsin\sqrt{(1-t_1)(1-t_2)} \in (0, \pi)$. Equivalently, $\gamma(r_1, -r_2) = \pi - \gamma(r_1, r_2) > \pi - \delta$, so the open $(\pi - \delta)$-neighborhood $(E_{t_1})_{\pi - \delta}$ is disjoint from $-E_{t_2}$. Let $\phi(t) \in (0, \pi)$ be the cap half-angle of $E_t^* = B_{\mathrm{open}}(\hat{n}, \phi(t))$. By the **Schmidt–Lévy Spherical Isoperimetric Inequality** (Lévy 1922; Schmidt 1943, valid on every sphere $S^k$, $k \ge 1$),
 $$\mu\bigl(B(\hat{n}, \min(\pi, \phi(t_1) + \pi - \delta))\bigr) \le \mu\bigl((E_{t_1})_{\pi - \delta}\bigr) \le 1 - \mu(-E_{t_2}) = \mu\bigl(B(\hat{n}, \pi - \phi(t_2))\bigr).$$
 Because $\mu(B(\hat{n}, u))$ is strictly increasing on $[0, \pi]$ and $\phi(t_2) > 0$, we obtain $\phi(t_1) + \phi(t_2) \le \delta$, i.e. $(1 - t_1)(1 - t_2) \ge \sin^2((\phi(t_1) + \phi(t_2))/2)$. For any $\phi_1, \phi_2$ with $a^*(\phi_1), a^*(\phi_2) > 0$, letting $t_1 \uparrow a^*(\phi_1)$ and $t_2 \uparrow a^*(\phi_2)$ yields $(1 - a^*(\phi_1))(1 - a^*(\phi_2)) \ge \sin^2((\phi_1 + \phi_2)/2)$. Finally, if $a^*(\pi/2) > 0$, setting $\phi_1 = \phi_2 = \pi/2$ forces $(1 - a^*(\pi/2))^2 \ge \sin^2(\pi/2) = 1$, a contradiction; by monotonicity, $a^*(\phi) = 0$ for all $\phi \ge \pi/2$. $\square$
 
 **Theorem 2' (Exact Continuum $S^2$ and $S^1$ Support-Envelope Ceilings, PROVED & 36-Digit `Decimal` CERTIFIED).**
 By Lemma 2'.2, $\sup_{a \in \mathcal{A}(M)} \int_M a\, d\mu$ equals the supremum over non-increasing radial caps $a(\phi)$ supported on $[0, \phi_{\max}] \subseteq [0, \pi/2]$. Using `certify_continuum_sphere_support_envelope` (`src/ananke/dynamical_obstructions.py`):
 - **Lower bound:** Explicit 64-cell piecewise-constant cap verified at all $\binom{65}{2}$ cell upper-right corners in 36-digit outward-rounded `Decimal` interval arithmetic.
-- **Global upper bound:** Partitioning $\phi_{\max} \in [0, \pi/2]$ into 53 exact rational cutoff bins $[\alpha_{r-1}, \alpha_r]$, discretizing $[0, \alpha_{r-1}]$ with $z_k = -\ln(1 - a(\phi_k))$ (plus monotonic strip $[\alpha_{r-1}, \alpha_r]$ bounded by $a(\alpha_{r-1})$), and evaluating the exact closed-form convex Lagrangian dual $\max_{z_k \ge 0}(w_k(1 - e^{-z_k}) - c_k z_k) = (w_k - c_k - c_k\ln(w_k/c_k))_+$ in 36-digit outward-rounded `Decimal` interval arithmetic (ZERO solver trust!).
+- **Global upper bound:** Partitioning $\phi_{\max} \in [0, \pi/2]$ into 53 exact rational cutoff bins $[\alpha_{r-1}, \alpha_r]$ (exact boundary $\phi_{\max} = \alpha_{r-1}$ is covered by bin $r - 1$), discretizing $[0, \alpha_{r-1}]$ with $z_k = -\ln(1 - a(\phi_k))$ (plus monotonic strip $[\alpha_{r-1}, \alpha_r]$ bounded by $a(\alpha_{r-1})$), and evaluating the exact closed-form convex Lagrangian dual $\max_{z_k \ge 0}(w_k(1 - e^{-z_k}) - c_k z_k) = w_k - c_k - c_k\ln(w_k/c_k)$ when $c_k < w_k$ (and $0$ when $c_k \ge w_k$) in 36-digit outward-rounded `Decimal` interval arithmetic (ZERO solver trust!).
 
-| Manifold $M$ | Proved $\sup_{a \in \mathcal{A}(M)} \int_M a\, d\mu$ (36-digit `Decimal`) | Proved $1 / \sup$ enclosure | **Proved Exact Continuum Integer Ceiling** |
+| Manifold $M$ | Proved $\sup_{a \in \mathcal{A}(M)} \int_M a\, d\mu$ (outward-rounded 36-digit `Decimal`) | Proved $1 / \sup$ enclosure (outward-rounded) | **Proved Exact Continuum Integer Ceiling** |
 |---|---|---|---|
-| **Bloch sphere $S^2$** | **`[0.08594537, 0.08984080]`** ($> \frac{1}{12}$, $< \frac{1}{11}$) | **`[11.130800, 11.635298]`** | **EXACT `12`** |
-| **Rebit circle $S^1$** | **`[0.14723810, 0.15362641]`** ($> \frac{1}{7}$, $< \frac{1}{6}$) | **`[6.509298, 6.791720]`** | **EXACT `7`** |
+| **Bloch sphere $S^2$** | **`[0.08594536, 0.08984081]`** ($> \frac{1}{12}$, $< \frac{1}{11}$) | **`[11.130799, 11.635299]`** | **EXACT `12`** |
+| **Rebit circle $S^1$** | **`[0.14723809, 0.15362642]`** ($> \frac{1}{7}$, $< \frac{1}{6}$) | **`[6.509297, 6.791721]`** | **EXACT `7`** |
 
-This completely resolves the v4 open question: over **all** measurable functions $a : S^2 \to [0, 1]$ (with no axisymmetry assumption), uniform-weight single-state support envelopes achieve $N \ge 12$ in the continuum and can never certify $N \ge 13$.
+This completely resolves the v4 open question: over **all** measurable functions $a : S^2 \to [0, 1]$ (with no axisymmetry assumption), uniform-weight single-state support envelopes achieve $N \ge 12$ in the continuum and (since averaging any continuum-feasible cap over $\mathrm{SO}(3)$ shows $\sup_{\mathcal{A}(S^2)} \langle\mu, a\rangle \ge \int_{S^2} a\, d\mu > 1/12$ for every $\mu$) single-state static envelopes on $S^2$ can never certify $N \ge 13$.
 
 ---
 
@@ -244,7 +246,7 @@ Implemented in `certify_singular_values_exact_interval`, `certify_unconditional_
 | **v2** | 2-sym qubit $\{x,z\}^{\le 7}$ | Fixed rank $r = 4$ | Float64 SVD + `Decimal` Karpelevič | $N \ge 17\text{--}21$ (99%) | Conditional on $\operatorname{rank}(H) = 4$ |
 | **v3** | Unary $\{a^k\}_{k \le L}$ | **None** | Float64 + `Decimal` B-spline | $N \ge 8\text{--}9$ ($L=320\text{--}4000$) | Impossible on unary ($N \le L+1$ proved) |
 | **v4** | 2-sym qubit $\{x,z\}^{\le 8}$ / qudits | **None** | Float64 `nextafter` / heuristic SVD guard | Qubit: $N \ge 8$ ($L=8$); Qudits: $N \ge d^2$ | Qudits ($d \ge 3$): YES; Qubit ($d=2$): OPEN |
-| **v5** | **3-sym qubit $\{x,y,z\}^{\le 6}$**, 2-sym qubit $\{x,z\}^{\le 8}$, qudits | **None (rank-unrestricted)** | **ZERO float64 trust (32–36 digit `Decimal` replay + exact Weyl–Polar SVD)** | **Single qubit ($d=2$): $N \ge 7$ at $L=5$ ($>6$), $N \ge 9$ at $L=6$ ($>7$, noiseless), $N \ge 8$ at $L=6$ ($>7$, 99% finite-shot!); 2-sym $N \ge 9$ at $L=8$** | **YES — on 3-symbol single qubit at $L=5, 6$!** (2-symbol $L \le 8$: reaches $9 = L+1$; $> L+1$ remains OPEN) |
+| **v5** | **3-sym qubit $\{x,y,z\}^{\le 6}$**, 2-sym qubit $\{x,z\}^{\le 8}$, qudits | **None (rank-unrestricted)** | **Exact 32–36 digit `Decimal` replay of B&B & Weyl–Polar SVD given outward-padded `(U, V)`** | **Single qubit ($d=2$): $N \ge 7$ at $L=5$, $N \ge 9$ at $L=6$ (noiseless), $N \ge 8$ at $L=6$ (99% finite-shot); 2-sym $N \ge 9$ at $L=8$** | **Exceeds unary $L+1$ on 3-sym qubit at $L=5, 6$** (tree cap $364, 1093$; 2-sym $> L+1$ at $L \le 8$ remains OPEN) |
 
 ---
 

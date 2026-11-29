@@ -12,9 +12,10 @@ Core mathematical theorems (PROVED in docs/ananke_v5_dynamical_and_exact_bounds.
        a_u * lambda_w <= a_{uw} <= 1 - a_u * (1 - lambda_w),
        lambda_w * q_v <= q_{wv} <= 1 - lambda_w * (1 - q_v).
    Coupled with global best-first dual-certified LP-Secant branch-and-bound:
-     - Strictly beats static Theorem 2 by an integer jump on single qubits
+     - Strictly beats static Theorem 2 at fixed uniform prefix weights mu
        (e.g. static N >= 4 -> dynamical N >= 5 on a 2-symbol pure qubit at L = 5),
-     - Upgrades 2-symbol pure qubits to N >= 8 at L = 7 and N >= 9 at L = 8,
+     - Together with the v5 LP-dual branch-and-bound engine, certifies
+       2-symbol pure qubits to N >= 8 at L = 7 and N >= 9 at L = 8,
      - Breaks the unary shift-register wall L + 1 on a 3-symbol single qubit
        (C_quantum = 2) at depth just L = 5 (N >= 7 > 6) and L = 6 (N >= 9 > 7).
    Also documents two proved structural barriers: (i) Kochen--Specker infinite-state
@@ -38,7 +39,7 @@ Core mathematical theorems (PROVED in docs/ananke_v5_dynamical_and_exact_bounds.
      feasible piecewise-constant cap AND exact convex Lagrangian duals across
      a rigorous partition of cutoffs in [0, pi/2] proves:
        - S^2: 11.13 <= 1 / sup_{a in A(S^2)} int a dmu <= 11.64  =>  exact ceiling 12.
-       - S^1:  6.44 <= 1 / sup_{a in A(S^1)} int a dmu <=  6.79  =>  exact ceiling 7.
+       - S^1:  6.50 <= 1 / sup_{a in A(S^1)} int a dmu <=  6.80  =>  exact ceiling 7.
 """
 
 from __future__ import annotations

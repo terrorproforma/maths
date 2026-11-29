@@ -289,7 +289,7 @@ class Interval:
 def _atan_inv_int(m: int, prec: int) -> Interval:
     """Certified enclosure of arctan(1/m) for integer m >= 2 via alternating series."""
     work_prec = prec + 10
-    cutoff = Decimal(1).scaleb(-(prec + 6))
+    cutoff = Decimal((0, (1,), -(prec + 6)))
     total = Interval.exact(0)
     power = m
     k = 0

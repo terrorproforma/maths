@@ -37,7 +37,7 @@ We establish a complete theorem-and-algorithm framework certifying lower bounds 
 \begin{enumerate}
 \item \textbf{Zero-cancellation Karpelevi\v{c} interval certification:} building on Kirkland--Laffey--\v{S}migoc (2020) and Verbeken--Ginis (2026), we reformulate every Farey arc of the $N$-state stochastic eigenvalue region $\Theta_N$ as a strictly monotonic, cancellation-free positive gap equation and construct a zero-dependency outward-rounded \texttt{Decimal} interval branch-and-bound certifier over all Farey arcs, machine-certifying $N_{\mathrm{cl}}\ge 16$ on the baseline qubit bootstrap disk.
 \item \textbf{The Karpelevi\v{c} Markov Theorem:} for irrational phases $\alpha\in(0,1)$, the rescaled Karpelevi\v{c} separation constant $\kappa_\Theta(\alpha):=\liminf_{N\to\infty} N^3\dist(e^{2\pi i\alpha},\Theta_N)$ attains its strict global maximum $\frac{2\pi^2\varphi^3}{5\sqrt{5}}\approx 7.478899$ precisely on noble irrationals $[0;a_1,\dots,a_m,\overline{1}]$, whereas every non-noble irrational satisfies $\kappa_\Theta(\alpha)\le \frac{3\pi^2}{4}\approx 7.402203$ (reducing algebraically to $245<256$). Combining this with cross-sector Hankel conditioning motivates \emph{large-angle golden gate design} ($[0;2,\overline{1}]$).
-\item \textbf{Non-asymptotic fixed-rank and rank-unrestricted finite-shot certificates (unary \& multi-symbol):} under exact rank $r$, Hankel Matrix Hoeffding plus exact similarity elimination and Schur-complement block isolation certifies $N_{\mathrm{cl}}\ge 17$ (baseline) and $N_{\mathrm{cl}}\ge 21$ (golden angle) at $300\text{k}$ shots/word ($\alpha=0.01$). Eliminating the rank cap entirely, a \emph{B-spline Cayley--Hamilton obstruction} coupled to a \emph{subharmonic dual certificate} certifies $N_{\mathrm{cl}}\ge 8$ at unary horizon $L=4000$ ($200\text{k}$ shots) and $N_{\mathrm{cl}}\ge 9$ at $L=320$ ($64.2\text{M}$ shots). Extending to multi-symbol alphabets $\Sigma=\{x,z\}$ (ANANKE v4), we prove: (i) a Kochen--Specker linear-witness ceiling $\langle W,H_f\rangle/\gamma_+(W)\le 4$ on single qubits (with explicit $9/4$ and icosahedral $2.292$ witnesses exceeding $2$); (ii) a non-convex eliminated-effect support-envelope obstruction with directed-rounding box-scaled secant branch-and-bound certifying $N_{\mathrm{cl}}\ge 8$ on a pure qubit at depth $L=8$ ($15.33\text{M}$ shots, $20\times$ shallower than v3); (iii) noncommutative semigroup synergy via Niven's theorem ($R_x(\pi/2),R_z(\pi/3)\implies \cos\theta_{xz}=-1/4$), certifying $N_{\mathrm{cl}}\ge 7>\max(4,6)$ in $120.1\text{k}$ shots; and (iv) unconditional short-depth Weyl + Matrix Hoeffding bounds certifying $N_{\mathrm{cl}}\ge 9,16,25$ on $d=3,4,5$ qudits at $L=6,8,10$ ($63.5\text{k}$--$1.23\text{M}$ shots).
+\item \textbf{Non-asymptotic fixed-rank and rank-unrestricted finite-shot certificates (unary \& multi-symbol, v2--v5):} under exact rank $r$, Hankel Matrix Hoeffding plus exact similarity elimination and Schur-complement block isolation certifies $N_{\mathrm{cl}}\ge 17$ (baseline) and $N_{\mathrm{cl}}\ge 21$ (golden angle) at $300\text{k}$ shots/word ($\alpha=0.01$). Eliminating the rank cap entirely, a \emph{B-spline Cayley--Hamilton obstruction} coupled to a \emph{subharmonic dual certificate} certifies $N_{\mathrm{cl}}\ge 8$ at unary horizon $L=4000$ ($200\text{k}$ shots) and $N_{\mathrm{cl}}\ge 9$ at $L=320$ ($64.2\text{M}$ shots). Extending to multi-symbol alphabets (v4--v5), we prove: (i) linear-witness brackets $3\le\mathcal{L}_{\mathrm{rebit}}\le\pi$ and $3\le\mathcal{L}_{\mathrm{qubit}}\le 4$ via an exact $6\times 6$ regular-hexagon witness ($\langle W_{\mathrm{hex}},H_{\mathrm{hex}}\rangle/\gamma_+=3$) and 2D/3D Kochen--Specker integrals; (ii) a non-convex eliminated-effect support-envelope obstruction and a \emph{dynamical self-transition locking} refinement whose proof trees are replayed in 32-digit outward-rounded \texttt{Decimal} arithmetic, certifying $N_{\mathrm{cl}}\ge 8$ ($L=7$) and $N_{\mathrm{cl}}\ge 9$ ($L=8$) on a 2-symbol pure qubit, $N_{\mathrm{cl}}\ge 7$ ($L=5$) and $N_{\mathrm{cl}}\ge 9$ noiseless / $N_{\mathrm{cl}}\ge 8$ finite-shot ($L=6$, $32.79\text{M}$ shots, $\alpha=0.01$) on a 3-symbol single qubit, and exact continuum support-envelope ceilings $12$ on $S^2$ and $7$ on $S^1$ over \emph{all} measurable functions via Schmidt--L\'evy spherical cap symmetrization; (iii) noncommutative semigroup synergy via Niven's theorem ($N_{\mathrm{cl}}\ge 7>\max(4,6)$ in $120.1\text{k}$ shots); and (iv) exact 32-digit \texttt{Decimal} Weyl--Polar--Frobenius SVD + Matrix Hoeffding certificates giving $N_{\mathrm{cl}}\ge 9,16,25$ on $d=3,4,5$ qudits at $L=6,8,10$ ($63.5\text{k}$--$1.23\text{M}$ shots).
 \end{enumerate}
 \end{abstract}
 
@@ -164,24 +164,28 @@ where the 1D boundary supremum over the compact set $\partial\Theta_N^+\cup[-1,1
 
 \begin{table}[t]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Experiment / Regime & Horizon $L$ & Total Shots & Rank Assumption & Lower Bound \\
+Experiment / Regime & $L$ & Total Shots & Rank Cap & Lower Bound \\
 \midrule
-v2 baseline (fixed-rank, $0.73$) & 7 & $76.5\text{M}$ & $\operatorname{rank}(H_f)=4$ & $N_{\mathrm{cl}}\ge 17$ ($\alpha=0.01$) \\
-v2 golden angle ($[0;2,\overline{1}]$) & 7 & $76.5\text{M}$ & $\operatorname{rank}(H_f)=4$ & $N_{\mathrm{cl}}\ge 21$ ($\alpha=0.01$) \\
+v2 baseline (fixed-rank, $0.73$) & 7 & $76.5\text{M}$ & $\operatorname{rank}=4$ & $N_{\mathrm{cl}}\ge 17$ ($\alpha=0.01$) \\
+v2 golden angle ($[0;2,\overline{1}]$) & 7 & $76.5\text{M}$ & $\operatorname{rank}=4$ & $N_{\mathrm{cl}}\ge 21$ ($\alpha=0.01$) \\
 v3 Mode A (golden pure) & 4000 & $200\text{k}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 8$} ($\alpha=0.01$) \\
 v3 Mode B (golden pure) & 320 & $64.2\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9$} ($\alpha=0.01$) \\
 v3 noiseless (baseline, $\eps=10^{-3}$) & 1600 & $\infty$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 15$} ($N_{\max}=14$) \\
 v4 Thm.~\ref{thm:envelope} (pure qubit, $\{x,z\}^{\le 8}$) & \textbf{8} & $15.33\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 8$} ($\alpha=0.01$) \\
 v4 Thm.~\ref{thm:niven_rank}(1) (Niven qubit, $(xz)^k$) & $2400$ & \textbf{$120.1\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 7>\max(4,6)$} \\
 v4 Thm.~\ref{thm:niven_rank}(2) (qutrit $d=3$, $\{x,z\}^{\le 6}$) & \textbf{6} & \textbf{$63.5\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9>L+1$} \\
-v4 Thm.~\ref{thm:niven_rank}(2) (two-qubit $d=4$, $\{x,z\}^{\le 8}$) & \textbf{8} & \textbf{$306.6\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 16>L+1$} \\
+v4 Thm.~\ref{thm:niven_rank}(2) (2-qubit $d=4$, $\{x,z\}^{\le 8}$) & \textbf{8} & \textbf{$306.6\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 16>L+1$} \\
 v4 Thm.~\ref{thm:niven_rank}(2) (ququint $d=5$, $\{x,z\}^{\le 10}$) & \textbf{10} & $1.23\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 25>L+1$} \\
+v5 2-sym qubit ($\{x,z\}^{\le 8}$, \texttt{Decimal}) & \textbf{8} & $\infty$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9$} \\
+v5 3-sym qubit ($\{x,y,z\}^{\le 5}$, \texttt{Decimal}) & \textbf{5} & $\infty$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 7>L+1$} \\
+v5 3-sym qubit ($\{x,y,z\}^{\le 6}$, \texttt{Decimal}) & \textbf{6} & $\infty$ / $32.79\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9$ / $8>L+1$} \\
 \bottomrule
 \end{tabular}
-\caption{Comparison of fixed-rank (v2), unary rank-unrestricted (v3), and multi-symbol rank-unrestricted (v4) classical-memory lower bounds.}
+\caption{Comparison of fixed-rank (v2), unary rank-unrestricted (v3), and multi-symbol rank-unrestricted (v4--v5) classical-memory lower bounds.}
 \label{tab:ananke}
 \end{table}
 
@@ -221,10 +225,56 @@ Using Sterbenz-safe directed-rounding hyperbola propagation, greedy disjoint sec
 \end{enumerate}
 \end{theorem}
 
-Table~\ref{tab:ananke} summarizes the quantitative trade-off across v2, v3, and v4. Paired with constructive classical witnesses (\texttt{approximate\_realization.py}, \texttt{ontology\_gap.py}) and Fejes T\'oth's origin-centred inradius bound $\rho_{\mathrm{in}}(K_N)\le \frac{1}{\sqrt{3}}\cot(\frac{\pi N}{6(N-2)})$ \cite{FejesToth1953}, static simplex-box NMF on the $15\times 15$ mixed-qubit block achieves error $0.0051$ at $N=8$, whereas our monotone dynamical two-symbol HMM/polytope upper bounds remain $0.233$ at $N=8$ and $0.197$ at $N=12$ (upper-bound benchmarks motivating a future dynamical operator obstruction to certify $N_{\mathrm{cl}}>L+1$ on a single qubit at $L\le 8$).
+Table~\ref{tab:ananke} summarizes the quantitative trade-off across v2--v5. Paired with constructive classical witnesses (\texttt{approximate\_realization.py}, \texttt{ontology\_gap.py}) and Fejes T\'oth's origin-centred inradius bound $\rho_{\mathrm{in}}(K_N)\le \frac{1}{\sqrt{3}}\cot(\frac{\pi N}{6(N-2)})$ \cite{FejesToth1953}, static simplex-box NMF on the $15\times 15$ mixed-qubit block achieves error $0.0051$ at $N=8$, whereas our monotone dynamical two-symbol HMM/polytope upper bounds remain $0.233$ at $N=8$ and $0.197$ at $N=12$.
+
+\section{Dynamical Locking, Sharp Continuum Bounds, and Exact Verification (ANANKE v5)}
+
+ANANKE v5 (\nolinkurl{dynamical_obstructions.py}, \nolinkurl{exact_interval_certificates.py}) resolves the three principal mathematical and verification questions left open by v4.
+
+\begin{proposition}[Kochen--Specker Infinite-State Dynamical Realizability]\label{prop:ksdyn}
+Every pure single-qubit process $f(w)=\frac{1+(R_wr_0)\cdot m_0}{2}$ ($r_0,m_0\in S^2$, $R_a\in\mathrm{SO}(3)$) admits an exact $N=\infty$ dynamical classical Markov realization on $\Lambda=S^2$ with initial density $p_0(\lambda)=\frac{1}{\pi}(r_0\cdot\lambda)_+$, deterministic rotation kernels $M_a(\lambda\to\lambda')=\delta(\lambda'-R_a\lambda)$, and binary effect $e(\lambda)=\mathbf{1}[m_0\cdot\lambda\ge 0]$. Consequently, no contraction or data-processing inequality valid across general continuous-state Markov kernels can by itself exclude a single qubit; dynamical obstructions must exploit finite-state atomicity.
+\end{proposition}
+
+\begin{theorem}[Dynamical Self-Transition Locking]\label{thm:dynlock}
+For any $N$-state classical HMM $(p,\{M_a\},e)$ matching $L_{u,v}\le g(uv)\le U_{u,v}$ ($V_{u,v}=1-L_{u,v}$), every hidden state $s\in\{1,\dots,N\}$ with occupancies $a_u=P_{u,s}$, suffix responses $q_v=Q_{s,v}$, and word self-transition probabilities $\lambda_w:=M_w(s,s)\in[0,1]$ ($w\in\Sigma^+$) satisfies
+\[
+ a_u\lambda_w \;\le\; a_{uw} \;\le\; 1-a_u(1-\lambda_w), \qquad
+ \lambda_w q_v \;\le\; q_{wv} \;\le\; 1-\lambda_w(1-q_v).
+\]
+Defining $\mathcal{A}_{\mathrm{dyn}}(U,V)\subseteq\mathcal{A}(U,V)$ by these simultaneous constraints yields $C_{\mathrm{classical}}(f;\eps,\mathcal{W})\ge \lceil 1/\sup_{a\in\mathcal{A}_{\mathrm{dyn}}(U,V)}\langle\mu,a\rangle\rceil$ for every $\mu\in\Delta_m$.
+\end{theorem}
+\begin{proof}
+Expanding $a_{uw}=a_u\lambda_w+\sum_{r\ne s}P_{u,r}M_w(r,s)$ and $q_{wv}=\lambda_wq_v+\sum_{r\ne s}M_w(s,r)Q_{r,v}$ and bounding the remainder sums in $[0,1-a_u]$ and $[0,1-\lambda_w]$ yields both pairs of inequalities; summing $\langle\mu,P_{\cdot,s}\rangle$ over $s=1,\dots,N$ gives the lower bound.
+\end{proof}
+
+At fixed uniform prefix weights $\mu$ on a 2-symbol pure qubit at $L=5$, Theorem~\ref{thm:dynlock} strictly sharpens the static support function across an integer boundary (static $\overline{S}=0.25688>1/4$, witnessed feasible, vs.\ dynamical $\overline{S}=0.24496<1/4\implies N_{\mathrm{cl}}\ge 5$; optimizing $\mu$ lets static Theorem~\ref{thm:envelope} reach $N_{\mathrm{cl}}\ge 5$ on this instance as well). Pairing our global best-first LP-dual branch-and-bound engine with independent 32-digit outward-rounded \texttt{Decimal} proof-tree replay (\texttt{verify\_support\_envelope\_proof\_tree\_exact\_interval}, verifying partition completeness, exact hyperbola/dynamical propagation, and leaf LP weak duality with zero float64 trust given outward-padded $(U,V)$ inputs) certifies $N_{\mathrm{cl}}\ge 8$ ($L=7$) and $N_{\mathrm{cl}}\ge 9$ ($L=8$) on a 2-symbol pure qubit, and on a verified 3-symbol single qubit $\Sigma=\{x,y,z\}$ ($C_{\mathrm{quantum}}=2$, Hankel rank $4$, trivial tree ceiling $(3^{L+1}-1)/2$) certifies $N_{\mathrm{cl}}\ge 7>L+1$ at $L=5$ (noiseless) and $N_{\mathrm{cl}}\ge 9>L+1$ noiseless / $N_{\mathrm{cl}}\ge 8>L+1$ at 99\% finite-shot confidence ($L=6$, $30\text{k}$ shots/word, $32.79\text{M}$ total shots, a priori $\mu$ fixed from the design model).
+
+\begin{theorem}[Sharp Linear-Witness Brackets and Exact Continuum $S^2/S^1$ Ceilings]\label{thm:sharp_v5}
+\begin{enumerate}
+\item \textbf{Linear-witness brackets:} The $6\times 6$ regular-hexagon equatorial qubit table $H_{\mathrm{hex}}(i,j)=\cos^2((i-j)\pi/6)$ paired with $W_{\mathrm{hex}}(i,j)\in\{0,+1,-1,-M\}$ ($M\ge 3$) at graph distances $0,1,2,3$ satisfies $\langle W_{\mathrm{hex}},H_{\mathrm{hex}}\rangle=6$ and $\gamma_+(W_{\mathrm{hex}})=2$ exactly (verified both analytically by antipodal-pair elimination and exhaustively over $\{0,1\}^6$). Together with the 2D Kochen--Specker identity $\frac{1+r\cdot e}{2}=\int_0^{2\pi}\frac{d\psi}{2}(r\cdot u_\psi)_+\mathbf{1}[e\cdot u_\psi\ge 0]$ on $S^1$ and Theorem~\ref{thm:kslinear},
+\[
+ 3 \;\le\; \mathcal{L}_{\mathrm{rebit}} \;\le\; \pi \approx 3.14159, \qquad 3 \;\le\; \mathcal{L}_{\mathrm{qubit}} \;\le\; 4.
+\]
+\item \textbf{Exact continuum support-envelope ceilings:} On $M\in\{S^2,S^1\}$ with normalized Haar measure $\mu$ and pure-state envelope $\mathcal{A}(M):=\{a:M\to[0,1]\text{ measurable}:\forall x,y\in M,\; a(x)a(y)\le \frac{1+x\cdot y}{2}\max(a(x),a(y))\}$, the Schmidt--L\'evy spherical isoperimetric inequality \cite{Schmidt1948} implies that symmetric decreasing cap rearrangement $a\mapsto a^*$ preserves $\int_M a\,d\mu$ and maps $\mathcal{A}(M)$ into itself, reducing $\sup_{a\in\mathcal{A}(M)}\int_M a\,d\mu$ over \emph{all} measurable functions to 1D non-increasing radial caps supported on $[0,\pi/2]$. Exact 36-digit outward-rounded \texttt{Decimal} primal/dual enclosures prove
+\[
+ \frac{1}{\sup_{a\in\mathcal{A}(S^2)}\int_{S^2}a\,d\mu} \in [11.130799,\,11.635299] \implies \left\lceil\frac{1}{\sup}\right\rceil = 12,
+\]
+\[
+ \frac{1}{\sup_{a\in\mathcal{A}(S^1)}\int_{S^1}a\,d\mu} \in [6.509297,\,6.791721] \implies \left\lceil\frac{1}{\sup}\right\rceil = 7.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact \texttt{Decimal} Weyl--Polar--Frobenius SVD Perturbation Guard]\label{thm:exact_svd}
+For any $H\in\R^{m\times n}$ ($k=\min(m,n)$) and approximate factors $(\hat{U},\hat{\Sigma},\hat{V}^T)$ with $\delta_U:=\|\hat{U}^T\hat{U}-I_k\|_F<1$, $\delta_V:=\|\hat{V}^T\hat{V}-I_k\|_F<1$, and $R:=\|H-\hat{U}\hat{\Sigma}\hat{V}^T\|_F$, taking the polar factors $U_*,V_*$ gives
+\[
+ \max_{1\le i\le k}\bigl|\sigma_i(H)-\hat{\sigma}_i\bigr| \;\le\; \eta_{\mathrm{SVD}}^{\mathrm{cert}} := R + \hat{\sigma}_1\!\left(\frac{\delta_U\sqrt{1+\delta_V}}{1+\sqrt{1-\delta_U}} + \frac{\delta_V}{1+\sqrt{1-\delta_V}}\right).
+\]
+\end{theorem}
+Evaluated strictly in 32-digit outward-rounded \texttt{Decimal} arithmetic (\nolinkurl{certify_singular_values_exact_interval}), Theorem~\ref{thm:exact_svd} replaces the heuristic float64 guard in Theorem~\ref{thm:niven_rank}(2), upgrading all $d=3,4,5$ qudit rank bounds ($N_{\mathrm{cl}}\ge 9,16,25$, noiseless and 99\% finite-shot) with certified residuals $\eta_{\mathrm{SVD}}^{\mathrm{cert}}\in[2.69\times 10^{-14},\,3.54\times 10^{-13}]$.
 
 \section*{Reproducibility and Disclosure}
-All 70 unit tests (\texttt{ananke-necessity-transformations/tests/}, including adversarial regression tests from cross-model refereeing) and reproducible experiment scripts run with pure Python stdlib and NumPy/SciPy. AI systems (Gemini 4 Neon, OpenAI Codex GPT-6.2, Claude Fable 5.2) assisted with derivations, implementation, and adversarial refereeing; the author assumes responsibility for verification and final text.
+All 80 unit tests (\texttt{ananke-necessity-transformations/tests/}, including adversarial regression tests from double-blind cross-model refereeing) and reproducible experiment scripts run with pure Python stdlib and NumPy/SciPy. AI systems (Gemini 4 Neon, OpenAI Codex GPT-6.2, Claude Fable 5.2) assisted with derivations, implementation, and adversarial refereeing; the author assumes responsibility for verification and final text.
 
 \begin{thebibliography}{10}
 \bibitem{KLS2020} S.~Kirkland, T.~J.~Laffey, and H.~\v{S}migoc, The Karpelevi\v{c} region revisited, \emph{Linear Algebra Appl.} (2020), arXiv:2005.02452.
@@ -236,6 +286,7 @@ All 70 unit tests (\texttt{ananke-necessity-transformations/tests/}, including a
 \bibitem{RTQ2023} M.~J.~Renner, A.~Tavakoli, and M.~T.~Quintino, Classical cost of transmitting a qubit, \emph{Phys.\ Rev.\ Lett.} 130 (2023), 120801 (arXiv:2207.02244).
 \bibitem{Niven1956} I.~Niven, \emph{Irrational Numbers}, Carus Mathematical Monographs 11, MAA (1956).
 \bibitem{FejesToth1953} L.~Fejes T\'oth, \emph{Lagerungen in der Ebene, auf der Kugel und im Raum}, Springer (1953).
+\bibitem{Schmidt1948} E.~Schmidt, Die Brunn--Minkowskische Ungleichung und ihr Spiegelbild sowie die isoperimetrische Eigenschaft der Kugel in der euklidischen und nichteuklidischen Geometrie~I, \emph{Math.\ Nachr.} 1 (1948), 81--157.
 \end{thebibliography}
 
 \end{document}

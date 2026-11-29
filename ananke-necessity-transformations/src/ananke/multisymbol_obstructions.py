@@ -177,28 +177,35 @@ def build_staircase_envelope_noiseless(
     *,
     max_suffix_length: int | None = None,
     target_epsilon: float = 0.0,
+    eval_pad: float = 1e-13,
 ) -> tuple[tuple[str, ...], tuple[str, ...], FloatArray, FloatArray, NDArray[np.bool_]]:
-    """Build exact staircase upper/complement envelopes (U, V) for |u| + |v| <= max_length.
+    """Build staircase upper/complement envelopes (U, V) for |u| + |v| <= max_length.
 
     For every observed pair (u_i, v_j) with |u_i| + |v_j| <= max_length:
-        U[i, j] = min(1, f(u_i v_j) + target_epsilon),
-        V[i, j] = min(1, 1 - f(u_i v_j) + target_epsilon).
+        U[i, j] = min(1, f(u_i v_j) + target_epsilon + eval_pad) (rounded outward),
+        V[i, j] = min(1, 1 - f(u_i v_j) + target_epsilon + eval_pad) (rounded outward).
+    The default ``eval_pad = 1e-13`` plus outward ``nextafter`` ensures U + V >= 1 in
+    exact arithmetic even for binary64 complements like ``0.3 + (1.0 - 0.3) = 1 - 2^-54``
+    and absorbs float64 ``process.behavior(w)`` evaluation drift.
     Unobserved pairs (|u_i| + |v_j| > max_length) receive +inf so they impose no constraint.
     """
     if max_length < 1 or max_prefix_length < 0:
         raise ValueError("invalid length parameters")
     if target_epsilon < 0.0:
         raise ValueError("target_epsilon must be non-negative")
+    if eval_pad < 0.0:
+        raise ValueError("eval_pad must be non-negative")
     s_max = max_length if max_suffix_length is None else min(max_length, int(max_suffix_length))
     prefixes = tuple(words_upto(process.alphabet, int(max_prefix_length)))
     suffixes = tuple(words_upto(process.alphabet, int(s_max)))
 
-    # Cache exact evaluations of unique words of length <= max_length
+    # Cache evaluations of unique words of length <= max_length
     cache: dict[str, float] = {}
     m, n = len(prefixes), len(suffixes)
     u_mat = np.full((m, n), np.inf, dtype=float)
     v_mat = np.full((m, n), np.inf, dtype=float)
     valid = np.zeros((m, n), dtype=bool)
+    pad = float(eval_pad)
     for i, u in enumerate(prefixes):
         lu = len(u)
         for j, v in enumerate(suffixes):
@@ -207,8 +214,10 @@ def build_staircase_envelope_noiseless(
                 if w not in cache:
                     cache[w] = float(np.clip(process.behavior(w), 0.0, 1.0))
                 val = cache[w]
-                u_mat[i, j] = min(1.0, val + target_epsilon)
-                v_mat[i, j] = min(1.0, 1.0 - val + target_epsilon)
+                u_raw = val + target_epsilon + pad
+                v_raw = (1.0 - val) + target_epsilon + pad
+                u_mat[i, j] = min(1.0, nextafter(u_raw, float("inf")) if u_raw < 1.0 else 1.0)
+                v_mat[i, j] = min(1.0, nextafter(v_raw, float("inf")) if v_raw < 1.0 else 1.0)
                 valid[i, j] = True
     return prefixes, suffixes, u_mat, v_mat, valid
 
