@@ -1,22 +1,31 @@
 #!/usr/bin/env python3
-"""Verify TP-03 Phase 5 (PS1-EW):
-  - Target 3A (NP-02 & PERT-01): Exact Machacek-Vaughn (1984) coupled 1-loop multi-quartic UV RGEs
-    (verified directly against exact SU(4)_C x SU(2)_L x SU(2)_R representation Casimirs, Hessian traces,
-    and gauge traces), sharp sub-Planckian Landau-pole no-go floor & perturbative-to-M_Pl window audit,
-    direct 188x188 + 21x21 1-loop MS-bar Coleman-Weinberg effective potential along radial/Higgs/adversarial
-    rays, and exact 1-loop finite threshold correction Delta lambda_H^(1-loop)(v_R) shifting v_R^max.
-  - Target 3B (LAB-02): Tree-level Pati-Salam vector-leptoquark X_mu rare decays (K_L -> mu e,
-    K^+ -> pi^+ mu e, B_s -> mu e with exact quark-lepton misalignment matrices V_{L,R}^{d l} and 1-loop
-    QCD RG), exact 1-loop LFV dipoles & rare decays (mu -> e gamma via W_L/W_R + N_R, X_mu + d_k, and
-    6 heavy neutral scalars; mu -> 3e including tree-level Delta_R^{--}; mu-e conversion in Au & Ti),
-    and 1-loop b -> s gamma W_L-W_R mixing dipole (Delta C_7, Delta C_7').
-  - Target 3C (COS-01): Upgraded resonant leptogenesis with Delta L = 1 top-Yukawa scatterings
-    (gamma_{H_s}, gamma_{H_t}) + thermal masses (m_H(T), m_l(T)), 2-species 3-flavor quantum
-    density-matrix transport (DMPT 2014 mixing + coherent oscillation sources), and explicit BBN /
-    Delta N_eff & bare-PS1-EW dark-matter no-go closure audit.
+"""Verify TP-03 Phase 5 (PS1-EW) — Post-Audit Soundness Revision:
+  - Target 3A (NP-02, PERT-01, PERT-05): Projected 10-quartic 1-loop Machacek-Vaughn UV RGE truncation
+    (with closed 5-invariant Delta_R^4 subsector verified against SU(4)_C x SU(2)_L x SU(2)_R Casimirs,
+    Hessian traces, and gauge traces, while explicitly recording directional g_{2L}^2 g_{2R}^2 bidoublet
+    non-closure that exits the 10-quartic basis), f_R=0 zero-initial-quartic gauge-driven perturbativity-cutoff
+    benchmark trajectory + f_R=1.3 counterexample showing it is NOT a universal Planck floor, r=0-safe
+    188D-bounded BM-LR (-2sigma) small-quartic witness, direct 188x188 + 21x21 + simplified-fermion 1-loop
+    MS-bar CW ray diagnostic, and valley-matched 1-loop heavy-mode threshold Delta lambda_H^(1-loop) along
+    r(x) = r_0 - (lam_{hDelta}/(2 lam_eff)) x with EFT light-mode subtraction (retracting the invalid
+    fixed-r 2.93e8 GeV crossing and scoping missing Higgs wave-function matching Z_H as OPEN).
+  - Target 3B (LAB-02): Tree-level Pati-Salam vector-leptoquark X_mu rare decays (K_L -> mu e with exact
+    charge-conjugation chirality pairing, leading scalar Dalitz K^+ -> pi^+ mu e, B_s -> mu e with axial
+    terms, running g_4(M_X)/eta_S(M_X) aligned floor), 1-loop LFV dipoles & rare decays (mu -> e gamma with
+    smooth G_gamma(x) [G_gamma(1)=1/8, slope 3/40], HKZ 1/(32 pi^2 M_a^2) scalar dipole normalization,
+    leading chirality-enhanced X_mu dipole; coherent complex-sum mu -> 3e; rephasing-invariant KKO mu-e
+    conversion in Au & Ti including strange scalar overlap S^(s)), and leading 1-loop b -> s gamma
+    W_L-W_R mixing + pure-W_R dipole estimate.
+  - Target 3C (COS-01): Upgraded resonant leptogenesis with corrected Giudice et al. Delta L = 1 top-Yukawa
+    scattering prefactor 3 y_t^2 / (32 pi^2) + thermal masses + DMPT (arXiv:1404.1003, Eq. 5.21) mixing +
+    coherent oscillation sources, explicit 3-body W_R-mediated decay width Gamma(N_1 -> ell_R q q') showing
+    W_R gauge transport dominates at BM-LOW (9x Yukawa, 215x Hubble -> Yukawa-only diagnostic) while
+    subdominant at BM-GUT, direct 7-ODE Majorana quantum density-matrix check with nonzero Im(H_{12}^2)
+    on both pure-oscillation and actual BM-GUT Yukawa regimes, and BBN / Delta N_eff + conditional
+    bare-PS1-EW dark-matter audit (Majorana radiative width denominator 1024 pi^4).
 
 Builds purely additively on the audited Phase 2B, Phase 3, and Phase 4 codebase without altering any
-Phase 2B/3/4 script or result. Strictly follows TP-00 epistemic grading.
+Phase 2B/3/4 script or result. Strictly follows TP-00 epistemic honesty.
 """
 from __future__ import annotations
 
@@ -415,7 +424,36 @@ def derive_and_verify_machacek_vaughn_invariants() -> Dict[str, object]:
         abs(cross_15_avg - A_p15D_sing_g4),
     )
 
+    # 4. Explicit non-closure diagnostic proving the 10-quartic UV system is a PROJECTED TRUNCATION
+    #    (not a closed full-theory 131-quartic RGE): 3/2 Tr[(M_V^2)^2] generates directional g_{2L}^2 g_{2R}^2
+    #    bidoublet invariants that distinguish rank-1 Phi_1 = diag(0,1) from rank-2 Phi_1 = I_2/sqrt(2)
+    #    (0.75 vs 2.25) and mixed Phi_1-Phi_15 directions (+1.5 vs -1.5), exiting the 10-quartic basis!
+    p1_rk2 = np.eye(2, dtype=np.complex128) / math.sqrt(2.0)
+    A_p1_rk2_g2Lg2R = (
+        tr_mv4(z_d, p1_rk2, z_p15, 0, 1, 1)
+        - tr_mv4(z_d, p1_rk2, z_p15, 0, 1, 0)
+        - tr_mv4(z_d, p1_rk2, z_p15, 0, 0, 1)
+    )
+    p15_off = np.zeros((15, 2, 2), dtype=np.complex128)
+    p15_off[14, 0, 1] = 1.0
+
+    def _g2Lg2R_piece(p1_c: np.ndarray, p15_c: np.ndarray) -> float:
+        return (
+            tr_mv4(z_d, p1_c, p15_c, 0, 1, 1)
+            - tr_mv4(z_d, p1_c, p15_c, 0, 1, 0)
+            - tr_mv4(z_d, p1_c, p15_c, 0, 0, 1)
+        )
+
+    mixed_g2Lg2R_diag = _g2Lg2R_piece(p1_u, p15_15) - _g2Lg2R_piece(p1_u, z_p15) - _g2Lg2R_piece(z_p1, p15_15)
+    mixed_g2Lg2R_off = _g2Lg2R_piece(p1_u, p15_off) - _g2Lg2R_piece(p1_u, z_p15) - _g2Lg2R_piece(z_p1, p15_off)
+
     return {
+        "rge_closure_scope": (
+            "PROJECTED 10-QUARTIC TRUNCATION: The 5-invariant Delta_R^4 subsector is closed under 1-loop "
+            "scalar, gauge, and f_R^4 loops (<2e-13), whereas the full 10-quartic system projects the "
+            "bidoublet and portal sectors onto O(8)/O(120) singlet invariants and omits directional "
+            "g_{2L}^2 g_{2R}^2 and non-singlet SU(4)_C/SU(2)_R bidoublet invariants of the 131-quartic potential."
+        ),
         "casimirs": casimir_check,
         "euler_theorem_max_err": float(max(euler_errs)),
         "tr_H_delta_basis_at_r1": [float(x) for x in tr_H_basis],
@@ -429,7 +467,7 @@ def derive_and_verify_machacek_vaughn_invariants() -> Dict[str, object]:
         "highest_weight_gauge_trace_err": float(highest_gauge_err),
         "fR4_5inv_closure_max_err": float(fR_fit_err),
         "A_terms_verified": {
-            "Phi1_g2L4_g2R4_cross": [A_p1_g2L4, A_p1_g2R4, A_p1_g2Lg2R],
+            "Phi1_g2L4_g2R4_cross_rank1": [A_p1_g2L4, A_p1_g2R4, A_p1_g2Lg2R],
             "Phi15_singlet_g4_4": A_p15_sing_g4,
             "Phi15_T15dir_g4_4": A_p15_T15_g4,
             "Phi1_DeltaR_g2R4": A_p1D_g2R4,
@@ -437,6 +475,17 @@ def derive_and_verify_machacek_vaughn_invariants() -> Dict[str, object]:
             "Phi15_DeltaR_T15dir_g4_4": A_p15D_T15_g4,
             "Phi1_Phi15_g2L4": A_p1p15_g2L4,
             "max_casimir_vs_direct_err": float(a_term_check_err),
+        },
+        "bidoublet_non_closure_diagnostic": {
+            "Phi1_rank1_diag01_g2L2_g2R2": float(A_p1_g2Lg2R),
+            "Phi1_rank2_I_over_sqrt2_g2L2_g2R2": float(A_p1_rk2_g2Lg2R),
+            "mixed_Phi1_Phi15_diag_g2L2_g2R2": float(mixed_g2Lg2R_diag),
+            "mixed_Phi1_Phi15_offdiag_g2L2_g2R2": float(mixed_g2Lg2R_off),
+            "exits_10_quartic_basis": bool(
+                abs(A_p1_rk2_g2Lg2R - A_p1_g2Lg2R) > 1.0
+                and abs(mixed_g2Lg2R_diag - 1.5) < 1.0e-12
+                and abs(mixed_g2Lg2R_off + 1.5) < 1.0e-12
+            ),
         },
         "combinatorial_self_coeffs": {
             "beta_lam1_lam1sq": 32.0,    # 2*(N_1 + 8) = 2*(8 + 8)
@@ -472,13 +521,14 @@ def run_machacek_vaughn_coupled_uv_rge(
     kapR_0: float,
     mu_target: float = M_PL_GEV,
 ) -> Dict[str, object]:
-    """Integrate the exact 1-loop Machacek-Vaughn (1984) coupled UV RGE system for the active
-    10-quartic PS1-EW scalar sector (lam1, lam15, lam115, lam1D, lam15D, lamD, kap4, kapR, rho1, rho2)
-    coupled to 2-loop PS gauge couplings (g4, g2L, g2R) and 1-loop 3rd-gen Yukawas (yt, yb, ytau, fR)
-    from mu = v_R up to mu_target (default M_Pl = 1.2209e19 GeV).
+    """Integrate the projected 10-quartic 1-loop Machacek-Vaughn (1984) UV RGE truncation for
+    (lam1, lam15, lam115, lam1D, lam15D, lamD, kap4, kapR, rho1, rho2) coupled to 2-loop PS gauge
+    couplings (g4, g2L, g2R) and 1-loop 3rd-gen Yukawas (yt, yb, ytau, fR) from mu = v_R to mu_target.
 
-    All Delta_R^4 5-invariant scalar/gauge/f_R^4 tensors and Phi_1/Phi_15/portal Casimir & A-term
-    coefficients are directly verified against exact SU(4)_C x SU(2)_L x SU(2)_R matrix traces."""
+    SCOPE: The 5-invariant Delta_R^4 subsector is closed under 1-loop scalar/gauge/f_R^4 loops,
+    whereas the bidoublet and portal sectors are projected onto singlet invariants (not a closed
+    full 131-quartic RGE). Stopping at max|lam_i| = 4 pi marks the 1-loop perturbativity cutoff
+    Lambda_pert (not an exact Landau pole). Explicitly requires sol.success and reaching t_end."""
     T_delta = MV_INVARIANTS["T_delta_5x5x5"]
     c_g4 = MV_INVARIANTS["c_g4_5"]
     c_gR = MV_INVARIANTS["c_gR_5"]
@@ -562,37 +612,43 @@ def run_machacek_vaughn_coupled_uv_rge(
         dcd[0] += 4.0 * l1D**2 + 60.0 * l15D**2
         return np.concatenate([dg, [dyt, dyb, dytau, dfR, dl1, dl15, dl115, dl1D, dl15D], k * dcd])
 
-    def blowup(t: float, y: np.ndarray) -> float:
+    def pert_cutoff(t: float, y: np.ndarray) -> float:
         return 4.0 * math.pi - float(np.max(np.abs(y[7:])))
 
-    blowup.terminal = True
-    blowup.direction = -1
+    pert_cutoff.terminal = True
+    pert_cutoff.direction = -1
 
     y0 = np.array(
         [g4_0, g2L_0, g2R_0, yt_0, yb_0, ytau_0, fR_0, lam1_0, lam15_0, lam115_0, lam1D_0, lam15D_0, lamD_0, kap4_0, kapR_0, 0.0, 0.0],
         dtype=np.float64,
     )
     t_end = math.log(max(mu_target, v_r * 1.0001) / v_r)
-    sol = solve_ivp(rhs, [0.0, t_end], y0, method="DOP853", events=blowup, rtol=1.0e-9, atol=1.0e-11)
-    hit_lp = sol.t_events[0].size > 0
-    lp_gev = float(v_r * math.exp(sol.t_events[0][0])) if hit_lp else None
+    sol = solve_ivp(rhs, [0.0, t_end], y0, method="DOP853", events=pert_cutoff, rtol=1.0e-9, atol=1.0e-11)
+    hit_cutoff = sol.t_events[0].size > 0
+    cutoff_gev = float(v_r * math.exp(sol.t_events[0][0])) if hit_cutoff else None
     y_end = sol.y[:, -1]
+    t_reached = float(sol.t[-1])
+    mu_reached = float(v_r * math.exp(t_reached))
+    # Require explicit solver success AND reaching mu_target (never treat integration failure as perturbative!)
+    reached_target = bool(sol.success and (not hit_cutoff) and (t_reached >= t_end - 1.0e-7))
     driver_idx = int(np.argmax(np.abs(y_end[7:])))
 
     # Track effective Delta_R radial quartic lam_eff(mu) = lamD - 1.5*kap4 - kapR along trajectory
     leff_arr = sol.y[12, :] - 1.5 * sol.y[13, :] - sol.y[14, :]
     l1_arr, l15_arr = sol.y[7, :], sol.y[8, :]
     return {
-        "perturbative_to_MPl": not hit_lp,
-        "landau_pole_GeV": lp_gev,
-        "landau_pole_ratio_over_vR": float(lp_gev / v_r) if lp_gev is not None else None,
+        "solver_success": bool(sol.success),
+        "reached_mu_target": reached_target,
+        "projected_10q_below_4pi_to_target": reached_target,
+        "perturbativity_cutoff_4pi_GeV": cutoff_gev,
+        "perturbativity_cutoff_ratio_over_vR": float(cutoff_gev / v_r) if cutoff_gev is not None else None,
         "leading_quartic_driver": q_names[driver_idx],
         "max_abs_quartic_at_end": float(np.max(np.abs(y_end[7:]))),
         "min_lam1_along_run": float(np.min(l1_arr)),
         "min_lam15_along_run": float(np.min(l15_arr)),
         "min_lam_eff_along_run": float(np.min(leff_arr)),
         "final_couplings": {
-            "mu_end_GeV": float(lp_gev if hit_lp else mu_target),
+            "mu_end_GeV": float(cutoff_gev if hit_cutoff else mu_reached),
             "g4": float(y_end[0]),
             "g2L": float(y_end[1]),
             "g2R": float(y_end[2]),
@@ -873,12 +929,21 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
     portal_solution: Mapping[str, object],
     u_light: np.ndarray,
 ) -> Dict[str, object]:
-    """Directly diagonalize the ACTUAL full 188x188 scalar Hessian H_188(phi) and 21x21 gauge mass
-    matrix M_V^2(phi) (plus top and 3 Majorana N_R masses) to evaluate the full MS-bar 1-loop
-    Coleman-Weinberg effective potential V_CW(phi; mu) along 6 rays (radial Delta_R, pure Higgs h,
-    45-deg (h, Delta_R), adversarial Phi_15-Delta_R, tilted e_27+0.1e_0 Phi_15-Delta_R, and
-    color-octet Omega-Delta_R), AND compute the exact 1-loop finite threshold correction
-    Delta lambda_H^(1-loop)(v_R) from integrating out all 175 heavy scalars + 9 heavy gauge bosons."""
+    """Bosonic 188-scalar + 21-gauge + simplified-fermion 1-loop MS-bar Coleman-Weinberg ray diagnostic
+    AND valley-matched 1-loop heavy-mode threshold Delta lambda_H^(1-loop)(mu).
+
+    EXPLICIT DIAGNOSTIC SCOPE (TP-00):
+      1. Scalar (188x188) and gauge (21x21) mass-squared eigenvalues are diagonalized directly at every
+         field point, using the real-part Re[ln(m^2/mu^2)] = ln(|m^2|/mu^2) diagnostic without Goldstone
+         IR resummation.
+      2. Fermion mass-squareds use the SM-Higgs projection m_t^2 = (1/2) y_t^2 |h_proj|^2 and
+         m_{N_i}^2 = f_i^2 ||Delta_R||^2, which are valid on the physical vacuum, pure-Higgs, and radial
+         Delta_R rays, NOT exact fermion eigenvalues on arbitrary color-triplet/octet/tilted rays.
+      3. RG-improved ray points use the projected 10-quartic UV flow and ray-averaged bidoublet quartic.
+      4. 1-loop heavy-mode threshold matching is computed along the ACTUAL tree-level valley
+         r_tree(x) = r_0 - (lam_{hDelta}/(2 lam_eff)) x with explicit UV-minus-EFT subtraction of the
+         light SM Higgs + 3 EW Goldstone + 12 SM gauge modes and clean separation of heavy scalar vs
+         heavy vector logs; missing Higgs field-renormalization matching (delta Z_H^(1-loop)) is OPEN."""
     lam_eff = lam_D - 1.5 * kap4 - kapR
     lam_bi = lam_H_sm + (lam_hD**2) / (4.0 * lam_eff)
     # Work in dimensionless v_R = 1 units (exact scaling V ~ v_R^4) for clean float64 conditioning!
@@ -1081,61 +1146,121 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
             all_rays_pos_at_10vR = False
         ray_reports[rname] = pts
 
-    # 2. Exact 1-loop finite threshold correction Delta lambda_H^(1-loop)(mu) from integrating out
-    #    the 175 heavy scalars + 9 heavy gauge bosons + 3 heavy N_R:
-    #    We evaluate BOTH:
-    #      (a) Direct fixed-r matching Delta lam_H^{direct}(mu) = (1/2) d^2 V_CW^{heavy}(x, r_0) / dx^2 |_{x=0}
-    #          (genuine 1-loop heavy-mode shift at fixed physical m_sigma^2 = 2 lam_eff^{phys} v_R^2);
-    #      (b) Full unrenormalized trough shift Delta lam_H^{trough}(mu) = (1/2) d^2 V_CW^{heavy}(x, r(x)) / dx^2 |_{x=0}
-    #          = Delta lam_H^{direct} - (lam_hD/(2 lam_eff)) delta lam_hD^(1l) + (lam_hD/(2 lam_eff))^2 delta lam_eff^(1l);
-    #      (c) Natural heavy-scalar geometric-mean scale mu_S = exp(<ln M_a>) ~ 0.10 v_R (minimizing large scalar logs).
+    # 2. Valley-matched 1-loop heavy-mode effective-potential threshold Delta lambda_H^{valley}(mu)
+    #    along the ACTUAL tree-level valley r_tree(x) = 0.5 - (lam_hD / (2 lam_eff)) * x:
+    #      V_eff^{UV}(x) - V_eff^{EFT}(x) = V_tree(x, r_tree(x)) + [V_CW^{UV}(x, r_tree(x)) - V_CW^{EFT}(x)] + O(2-loop)
+    #    Explicitly subtracts the EFT light modes (4 SM Higgs/Goldstone + 12 SM gauge modes with tree-matched g_Y)
+    #    and separates the 175 heavy scalars (natural scale mu_S ~ 0.10 v_R) from the 9 heavy gauge vectors
+    #    (natural scale mu_V ~ 0.48 v_R) and 3 heavy N_R cleanly!
+    #    Also records the INVALID fixed-r derivative solely as a diagnostic proving why fixed-r flips sign
+    #    (-0.01772 vs +0.02693 at BM-GUT, mu = v_R) and why the old fixed-r 2.93e8 GeV crossing is RETRACTED.
     ev_s_vac_heavy = np.asarray(vac_pt["ev_s_188"])[13:]
+    ev_v_vac_heavy = np.asarray(vac_pt["ev_v_21"])[12:]
     mu_geom_heavy_scalar = float(math.exp(0.5 * float(np.mean(np.log(np.maximum(ev_s_vac_heavy, 1.0e-30))))))
+    mu_geom_heavy_vector = float(math.exp(0.5 * float(np.mean(np.log(np.maximum(ev_v_vac_heavy, 1.0e-30))))))
+    gY_tree = 1.0 / math.sqrt(1.0 / (g2R**2) + (2.0 / 3.0) / (g4**2))
 
-    def eval_V_cw_heavy(x: float, r_val: float, mu_ratio: float = 1.0) -> Tuple[float, float, float, float]:
-        d_x = math.sqrt(r_val) * highest
-        h_val = math.sqrt(2.0 * x) if x > 0.0 else 0.0
-        p1_x, p15_x = neutral_H_to_bidoublets(h_val * u)
-        _, H188_x = assemble_general_188_hessian_and_Vtree(d_x, p1_x, p15_x, lam_D, kap4, kapR, lam_bi, p_u, 1.0)
-        ev_s_heavy = np.linalg.eigvalsh(H188_x)[13:]
-        M_V2_x = build_exact_gauge_mass_matrix_arbitrary(d_x, p1_x, p15_x, g4, g2L, g2R)
-        ev_v_heavy = np.linalg.eigvalsh(M_V2_x)[12:]
-        mNR2_x = np.array([(f_i**2) * r_val for f_i in fR_sv], dtype=np.float64)
+    _spec_cache: Dict[Tuple[float, float], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+    def eval_V_cw_matching_parts(x: float, r_val: float, mu_ratio: float = 1.0) -> np.ndarray:
+        cache_key = (round(x, 12), round(r_val, 12))
+        if cache_key not in _spec_cache:
+            d_x = math.sqrt(r_val) * highest
+            h_val = math.sqrt(2.0 * x) if x > 0.0 else 0.0
+            p1_x, p15_x = neutral_H_to_bidoublets(h_val * u)
+            _, H188_x = assemble_general_188_hessian_and_Vtree(d_x, p1_x, p15_x, lam_D, kap4, kapR, lam_bi, p_u, 1.0)
+            ev_s_all = np.linalg.eigvalsh(H188_x)
+            M_V2_x = build_exact_gauge_mass_matrix_arbitrary(d_x, p1_x, p15_x, g4, g2L, g2R)
+            ev_v_all = np.linalg.eigvalsh(M_V2_x)
+            mNR2_x = np.array([(f_i**2) * r_val for f_i in fR_sv], dtype=np.float64)
+            _spec_cache[cache_key] = (ev_s_all, ev_v_all, mNR2_x)
+        ev_s_all, ev_v_all, mNR2_x = _spec_cache[cache_key]
 
         mu2 = mu_ratio**2
-        cw_s, _ = _cw_sum(ev_s_heavy, mu2, 1.5)
-        cw_v, _ = _cw_sum(ev_v_heavy, mu2, 5.0 / 6.0)
-        cw_N, _ = _cw_sum(mNR2_x, mu2, 1.5)
         fac = 1.0 / (64.0 * math.pi**2)
-        return fac * cw_s, fac * 3.0 * cw_v, -fac * 2.0 * cw_N, fac * (cw_s + 3.0 * cw_v - 2.0 * cw_N)
+        # Heavy sector (175 scalars, 9 vectors, 3 N_R)
+        cw_s_h, _ = _cw_sum(ev_s_all[13:], mu2, 1.5)
+        cw_v_h, _ = _cw_sum(ev_v_all[12:], mu2, 5.0 / 6.0)
+        cw_N_h, _ = _cw_sum(mNR2_x, mu2, 1.5)
+        # Pure non-log constant terms (-c * sum M^4) to isolate log vs non-log cleanly
+        cw_s_fin = -1.5 * float(np.sum(ev_s_all[13:] ** 2))
+        cw_v_fin = -(5.0 / 6.0) * float(np.sum(ev_v_all[12:] ** 2))
+        cw_N_fin = -1.5 * float(np.sum(mNR2_x**2))
+        # Explicit UV-minus-EFT light-mode subtraction (13 UV light scalars minus 4 SM Higgs/Goldstones;
+        # 12 UV light vectors minus SM W^+, W^-, Z with tree-matched gY_tree)
+        cw_s_l_uv, _ = _cw_sum(ev_s_all[:13], mu2, 1.5)
+        cw_v_l_uv, _ = _cw_sum(ev_v_all[:12], mu2, 5.0 / 6.0)
+        ev_s_eft = np.array([6.0 * lam_H_sm * x, 2.0 * lam_H_sm * x, 2.0 * lam_H_sm * x, 2.0 * lam_H_sm * x], dtype=np.float64)
+        ev_v_eft = np.array([0.5 * (g2L**2) * x, 0.5 * (g2L**2) * x, 0.5 * (g2L**2 + gY_tree**2) * x], dtype=np.float64)
+        cw_s_l_eft, _ = _cw_sum(ev_s_eft, mu2, 1.5)
+        cw_v_l_eft, _ = _cw_sum(ev_v_eft, mu2, 5.0 / 6.0)
+        return np.array(
+            [
+                fac * cw_s_h,
+                fac * 3.0 * cw_v_h,
+                -fac * 2.0 * cw_N_h,
+                fac * (cw_s_h + 3.0 * cw_v_h - 2.0 * cw_N_h),
+                fac * cw_s_fin,
+                fac * 3.0 * cw_v_fin,
+                -fac * 2.0 * cw_N_fin,
+                fac * (cw_s_l_uv - cw_s_l_eft),
+                fac * 3.0 * (cw_v_l_uv - cw_v_l_eft),
+            ],
+            dtype=np.float64,
+        )
 
-    def d2_x_at_zero(dx: float, along_trough: bool, mu_ratio: float) -> Tuple[float, float, float, float]:
+    def d2_x_at_zero(dx: float, along_valley: bool, mu_ratio: float) -> np.ndarray:
         vals = []
         for k in range(5):
             xk = k * dx
-            rk = (0.5 - (lam_hD / (2.0 * lam_eff)) * xk) if along_trough else 0.5
-            vals.append(np.array(eval_V_cw_heavy(xk, rk, mu_ratio)))
+            rk = (0.5 - (lam_hD / (2.0 * lam_eff)) * xk) if along_valley else 0.5
+            vals.append(eval_V_cw_matching_parts(xk, rk, mu_ratio))
         d2 = (35.0 * vals[0] - 104.0 * vals[1] + 114.0 * vals[2] - 56.0 * vals[3] + 11.0 * vals[4]) / (12.0 * dx**2)
-        return tuple(float(0.5 * v) for v in d2)
+        return 0.5 * d2
 
-    # Direct fixed-r at mu = v_R (and stencil convergence check)
-    dl_dir_s, dl_dir_v, dl_dir_N, dl_dir_tot = d2_x_at_zero(1.0e-4, along_trough=False, mu_ratio=1.0)
-    _, _, _, dl_dir_tot_2 = d2_x_at_zero(2.0e-4, along_trough=False, mu_ratio=1.0)
-    thresh_conv_err = abs(dl_dir_tot - dl_dir_tot_2) / max(abs(dl_dir_tot), 1.0e-12)
+    def pack_valley_breakdown(v: np.ndarray) -> Dict[str, float]:
+        return {
+            "heavy_175_scalars_total": float(v[0]),
+            "heavy_175_scalars_nonlog_const": float(v[4]),
+            "heavy_175_scalars_log_part": float(v[0] - v[4]),
+            "heavy_9_vectors_total": float(v[1]),
+            "heavy_9_vectors_nonlog_const": float(v[5]),
+            "heavy_9_vectors_log_part": float(v[1] - v[5]),
+            "heavy_3_NR_total": float(v[2]),
+            "heavy_3_NR_nonlog_const": float(v[6]),
+            "heavy_3_NR_log_part": float(v[2] - v[6]),
+            "heavy_modes_total": float(v[3]),
+            "uv_minus_eft_light_scalar_residual": float(v[7]),
+            "uv_minus_eft_light_vector_residual": float(v[8]),
+            "full_uv_minus_eft_total": float(v[3] + v[7] + v[8]),
+        }
 
-    # Direct fixed-r at natural heavy-scalar geometric-mean scale mu = mu_geom_heavy_scalar * v_R
-    dl_nat_s, dl_nat_v, dl_nat_N, dl_nat_tot = d2_x_at_zero(1.0e-4, along_trough=False, mu_ratio=mu_geom_heavy_scalar)
+    # Valley matching at mu = v_R, mu = mu_S (heavy scalar scale), and mu = mu_V (heavy vector scale)
+    val_vR_1 = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=1.0)
+    val_vR_2 = d2_x_at_zero(2.0e-4, along_valley=True, mu_ratio=1.0)
+    thresh_conv_err = abs(float(val_vR_1[3]) - float(val_vR_2[3])) / max(abs(float(val_vR_1[3])), 1.0e-12)
+    val_muS = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=mu_geom_heavy_scalar)
+    val_muV = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=mu_geom_heavy_vector)
 
-    # Full trough shift at mu = v_R (includes 1-loop renormalization of lam_eff and lam_hDelta!)
-    dl_tr_s, dl_tr_v, dl_tr_N, dl_tr_tot = d2_x_at_zero(1.0e-4, along_trough=True, mu_ratio=1.0)
+    # Diagnostic only: invalid fixed-r derivative at mu = v_R showing sign flip vs valley
+    inv_fixed_r_vR = d2_x_at_zero(1.0e-4, along_valley=False, mu_ratio=1.0)
+
     # Also isolate delta lam_eff^(1-loop) = (1/2) d^2 V_CW^{heavy} / dr^2 |_{r=0.5}
     dr = 1.0e-4
-    g_r = [np.array(eval_V_cw_heavy(0.0, 0.5 + (k - 2) * dr, 1.0)) for k in range(5)]
+    g_r = [eval_V_cw_matching_parts(0.0, 0.5 + (k - 2) * dr, 1.0) for k in range(5)]
     d_leff_vec = 0.5 * (-g_r[0] + 16.0 * g_r[1] - 30.0 * g_r[2] + 16.0 * g_r[3] - g_r[4]) / (12.0 * dr**2)
 
     return {
         "benchmark": label,
         "v_R_GeV": float(v_r),
+        "cw_diagnostic_scope": (
+            "Bosonic 188-scalar + 21-gauge + simplified-fermion 1-loop MS-bar ray diagnostic: "
+            "H_188(phi) and M_V^2(phi) are diagonalized directly (real-part log|m^2| without Goldstone "
+            "IR resummation); fermion terms m_t^2 = 0.5 y_t^2 |h_proj|^2 and m_N^2 = f_i^2 ||Delta_R||^2 "
+            "are valid on the vacuum, pure-Higgs, and radial Delta_R rays (NOT exact fermion spectra on "
+            "arbitrary color-triplet/octet/tilted rays); RG rays use the projected 10-quartic flow with "
+            "ray-averaged bidoublet quartic."
+        ),
         "general_188_hessian_checks": {
             "vacuum_vs_phase3_max_err": vac_hess_err,
             "random_188d_point_vs_finite_diff_max_rel_err": float(fd_err),
@@ -1143,19 +1268,25 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
         "ref_vac_188d_V_eff_over_vR4": float(vac_pt["V_eff"]),
         "full_188d_ray_scans": ray_reports,
         "all_6_rays_positive_at_10vR_fixed_and_RG_mu": bool(all_rays_pos_at_10vR),
-        "one_loop_threshold_Delta_lambda_H_at_vR": {
+        "one_loop_valley_threshold_matching": {
             "mu_geom_heavy_scalar_over_vR": mu_geom_heavy_scalar,
-            "Delta_lamH_direct_at_vR_175_scalars": dl_dir_s,
-            "Delta_lamH_direct_at_vR_9_vectors": dl_dir_v,
-            "Delta_lamH_direct_at_vR_3_NR": dl_dir_N,
-            "Delta_lamH_direct_at_vR_total": dl_dir_tot,
-            "Delta_lamH_direct_at_mu_heavy_scalar_175_scalars": dl_nat_s,
-            "Delta_lamH_direct_at_mu_heavy_scalar_9_vectors": dl_nat_v,
-            "Delta_lamH_direct_at_mu_heavy_scalar_total": dl_nat_tot,
-            "Delta_lamH_trough_at_vR_175_scalars": dl_tr_s,
-            "Delta_lamH_trough_at_vR_9_vectors": dl_tr_v,
-            "Delta_lamH_trough_at_vR_3_NR": dl_tr_N,
-            "Delta_lamH_trough_at_vR_total": dl_tr_tot,
+            "mu_geom_heavy_vector_over_vR": mu_geom_heavy_vector,
+            "valley_at_mu_eq_vR": pack_valley_breakdown(val_vR_1),
+            "valley_at_mu_eq_mu_S": pack_valley_breakdown(val_muS),
+            "valley_at_mu_eq_mu_V": pack_valley_breakdown(val_muV),
+            "retracted_invalid_fixed_r_at_mu_eq_vR": {
+                "heavy_175_scalars": float(inv_fixed_r_vR[0]),
+                "heavy_9_vectors": float(inv_fixed_r_vR[1]),
+                "heavy_3_NR": float(inv_fixed_r_vR[2]),
+                "heavy_modes_total": float(inv_fixed_r_vR[3]),
+                "light_scalar_mismatch": float(inv_fixed_r_vR[7]),
+                "retraction_note": (
+                    "INVALID fixed-r curvature omits the tree-level radial response r'(x) = -lam_{hDelta}/(2 lam_eff) "
+                    "and does not match EFT light Higgs curvature; its sign flips relative to the actual tree-level "
+                    "valley (e.g. -0.01772 fixed-r vs +0.02693 valley at BM-GUT, mu = v_R). The earlier fixed-r "
+                    "2.93e8 GeV stability crossing is RETRACTED."
+                ),
+            },
             "delta_lam_eff_1loop_at_vR": {
                 "scalars": float(d_leff_vec[0]),
                 "vectors": float(d_leff_vec[1]),
@@ -1163,55 +1294,13 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
                 "total": float(d_leff_vec[3]),
             },
             "stencil_convergence_rel_err": float(thresh_conv_err),
-            "matching_sign_note": (
-                "lam_H^SM(mu) = lam_H^UV(mu) - lam_hDelta^2/(4 lam_eff) + Delta_lamH^(1-loop)(mu). "
-                "At mu = v_R, the 175 heavy scalars have M_a ~ 0.10 v_R < v_R so ln(M_a^2/v_R^2) ~ -4.6 "
-                "produces a large logarithmic negative direct shift; evaluating at the natural geometric-mean "
-                "heavy scalar scale mu_S ~ 0.10 v_R removes the artificial heavy-scalar log and leaves the "
-                "genuine non-logarithmic finite threshold."
+            "matching_scope_note": (
+                "Computed along the actual tree-level valley r_tree(x) = 0.5 - (lam_{hDelta}/(2 lam_eff)) x with "
+                "explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs "
+                "(mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating "
+                "at mu_S does NOT remove heavy vector logs (it enlarges them). Higgs wave-function renormalization "
+                "matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
             ),
-        },
-    }
-
-
-def compute_vR_max_with_1loop_threshold(delta_lamH_direct_vR: float, delta_lamH_direct_muS: float) -> Dict[str, object]:
-    """Compute how the 1-loop finite threshold correction Delta lambda_H^(1-loop) shifts the
-    tree-level global-stability boundary lam_H^SM,tree(v_R) = lam_H^SM(v_R) - Delta_lamH^(1-loop) = 0,
-    evaluated at BOTH mu = v_R and the natural heavy-scalar matching scale mu_S ~ 0.10 v_R."""
-    base = sm_2loop_higgs_stability_parametric(MT_CENTRAL_GEV, MH_CENTRAL_GEV, AS_CENTRAL_MZ, (1.0e3, M_PL_GEV))
-    vR_max_tree = float(base["vR_max_instability_GeV"])
-    lam_lo = float(base["lam_H_at_scales"][f"{1.0e3:.3e}"])
-    lam_hi = float(base["lam_H_at_scales"][f"{M_PL_GEV:.3e}"])
-
-    def find_shifted_scale(dl: float) -> Tuple[float | None, str]:
-        f_lo = lam_lo - dl
-        f_hi = lam_hi - dl
-        if f_lo > 0.0 and f_hi > 0.0:
-            return None, "ABOVE_M_PL (lam_H^SM(M_Pl) - Delta_lamH > 0)"
-        if f_lo < 0.0 and f_hi < 0.0:
-            return None, "BELOW_1_TEV"
-        def f_root(log10_mu: float) -> float:
-            mu = 10.0**log10_mu
-            res = sm_2loop_higgs_stability_parametric(MT_CENTRAL_GEV, MH_CENTRAL_GEV, AS_CENTRAL_MZ, (mu,))
-            return float(res["lam_H_at_scales"][f"{mu:.3e}"]) - dl
-        val = float(10.0 ** brentq(f_root, 3.0, math.log10(M_PL_GEV), xtol=1.0e-5))
-        return val, "FINITE_BELOW_M_PL"
-
-    v_vR, stat_vR = find_shifted_scale(delta_lamH_direct_vR)
-    v_muS, stat_muS = find_shifted_scale(delta_lamH_direct_muS)
-    return {
-        "vR_max_tree_GeV": vR_max_tree,
-        "at_mu_eq_vR": {
-            "Delta_lamH_direct": float(delta_lamH_direct_vR),
-            "vR_max_shifted_GeV": v_vR,
-            "status": stat_vR,
-            "ratio_shifted_over_tree": float(v_vR / vR_max_tree) if v_vR is not None else None,
-        },
-        "at_mu_eq_heavy_scalar_scale": {
-            "Delta_lamH_direct": float(delta_lamH_direct_muS),
-            "vR_max_shifted_GeV": v_muS,
-            "status": stat_muS,
-            "ratio_shifted_over_tree": float(v_muS / vR_max_tree) if v_muS is not None else None,
         },
     }
 
@@ -1222,9 +1311,10 @@ def run_target_3a_uv_and_cw(
     mt_map: Mapping[str, Mapping[str, float]],
     gen_mats: Mapping[str, Mapping[str, np.ndarray]],
 ) -> Dict[str, object]:
-    """Execute complete Target 3A (NP-02 & PERT-01): exact Machacek-Vaughn coupled UV RGEs,
-    Landau-pole no-go floor & perturbative-to-M_Pl window scan, full 188x188 + 21x21 CW effective
-    potential, and 1-loop Delta lambda_H threshold shift of v_R^max."""
+    """Execute complete Target 3A (NP-02, PERT-01, PERT-05): projected 10-quartic Machacek-Vaughn UV RGEs,
+    f_R=0 zero-initial-quartic gauge-driven perturbativity-cutoff benchmark + f_R=1.3 counterexample,
+    r=0-safe 188D-bounded BM-LR (-2sigma) small-quartic witness, bosonic+simplified-fermion 188D CW ray
+    diagnostic, and valley-matched 1-loop heavy-mode threshold matching with EFT light-mode subtraction."""
     lam_D, kap4, kapR = 0.03, 0.006, 0.0045
     lam_eff = lam_D - 1.5 * kap4 - kapR
     pos_portal = BENCHMARK_POS_PORTAL
@@ -1253,7 +1343,7 @@ def run_target_3a_uv_and_cw(
             vR, mt["g4"], mt["g2L"], mt["g2R"], yt_vR, yb_vR, ytau_vR, fR3,
             lam_uv_p4, lam_uv_p4, lam_uv_p4, pos_portal, pos_portal, lam_D, kap4, kapR,
         )
-        rge_zero_floor = run_machacek_vaughn_coupled_uv_rge(
+        rge_zero_bench = run_machacek_vaughn_coupled_uv_rge(
             vR, mt["g4"], mt["g2L"], mt["g2R"], yt_vR, yb_vR, ytau_vR, 0.0,
             0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         )
@@ -1272,13 +1362,14 @@ def run_target_3a_uv_and_cw(
 
         bm_uv_and_cw[name] = {
             "v_R_GeV": float(vR),
-            "machacek_vaughn_rge_phase4_benchmark": rge_p4,
-            "machacek_vaughn_rge_zero_quartic_gauge_floor": rge_zero_floor,
+            "projected_10q_rge_phase4_benchmark": rge_p4,
+            "projected_10q_rge_fR0_zero_quartic_benchmark": rge_zero_bench,
             "full_188d_coleman_weinberg_and_threshold": cw_188,
         }
 
-    # Exact scan of the gauge-generated Planck-perturbativity floor v_R^{Pl,min} (zero initial scalar quartics)
-    def zero_floor_lp_ratio(log10_vR: float) -> float:
+    # Scan the f_R = 0, zero-initial-quartic gauge-driven benchmark trajectory in the projected 10-quartic
+    # truncation (NOT a universal Planck floor — see explicit f_R = 1.3 counterexample below!).
+    def zero_bench_cutoff_ratio(log10_vR: float) -> float:
         vR_t = 10.0**log10_vR
         sm_t = run_sm_rge_to_scale(vR_t, two_loop_gauge=True)
         mt_t = compute_threshold_matching_at_vR(
@@ -1290,12 +1381,11 @@ def run_target_3a_uv_and_cw(
             float(sm_t["yu_sv"][2]), float(sm_t["yd_sv"][2]), float(sm_t["ye_sv"][2]), 0.0,
             0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
         )
-        if res_t["landau_pole_GeV"] is None:
+        if res_t["projected_10q_below_4pi_to_target"]:
             return +1.0
-        return math.log10(float(res_t["landau_pole_GeV"]) / M_PL_GEV)
+        cutoff = res_t["perturbativity_cutoff_4pi_GeV"]
+        return math.log10(float(cutoff) / M_PL_GEV) if cutoff is not None else -1.0
 
-    # Locate exact v_R^{Pl, min} where zero-quartic gauge floor hits M_Pl
-    # Bracket: at 10^11.5 it is < 0, at 10^12.3 it is > 0!
     vR_scan_table = []
     for lv in (7.0, 8.5, 9.865, 11.0, 11.5, 12.0, 12.1, 12.3, 12.5, 13.0, 13.706):
         vR_t = 10.0**lv
@@ -1313,76 +1403,89 @@ def run_target_3a_uv_and_cw(
             {
                 "log10_vR": float(lv),
                 "v_R_GeV": float(vR_t),
-                "zero_quartic_perturbative_to_MPl": bool(r0["perturbative_to_MPl"]),
-                "zero_quartic_LP_GeV": r0["landau_pole_GeV"],
+                "fR0_zero_quartic_below_4pi_to_MPl": bool(r0["projected_10q_below_4pi_to_target"]),
+                "fR0_zero_quartic_cutoff_4pi_GeV": r0["perturbativity_cutoff_4pi_GeV"],
                 "leading_driver": r0["leading_quartic_driver"],
             }
         )
 
-    # Find exact v_R^{Pl,min} via binary search on [12.0, 12.2]
     lo_lv, hi_lv = 12.0, 12.2
     for _ in range(16):
         mid = 0.5 * (lo_lv + hi_lv)
-        if zero_floor_lp_ratio(mid) < 0.0:
+        if zero_bench_cutoff_ratio(mid) < 0.0:
             lo_lv = mid
         else:
             hi_lv = mid
-    vR_Pl_min_zero_floor = float(10.0**hi_lv)
+    vR_fR0_zero_bench = float(10.0**hi_lv)
 
-    # Construct explicit PERTURBATIVE-TO-M_Pl + 188D-BOUNDED positive-portal witness at BM-LR (-2sigma stable slice!)
-    # With decoupled (lam1, lam15, lam115) and smaller (lamD=0.008, kap4=0.0016, kapR=0.0012 -> lam_eff=0.0044),
-    # positive portal lam_hDelta = +0.025 (and scaled heavy scalar masses_sq = (0.0025, 0.0038, 0.0050) v_R^2
-    # so all 17 portal couplings stay positive-dominated and c_min > 0 in R^188!):
+    # Explicit non-universality counterexample (Codex audit): at v_R = 1.10e12 GeV (< 1.12e12 GeV!),
+    # f_R = 1.3 with small nonzero quartics reaches M_Pl with max|lam(M_Pl)| = 2.0414 < 4 pi!
+    vR_ce = 1.10e12
+    sm_ce = run_sm_rge_to_scale(vR_ce, two_loop_gauge=True)
+    mt_ce = compute_threshold_matching_at_vR(
+        sm_ce["gY"], sm_ce["g2"], sm_ce["g3"], 0.008, 0.0016, 0.0012,
+        BENCHMARK_HEAVY_DB_SQ, BENCHMARK_OCTET_SQ, BENCHMARK_TRIPLET_SQ
+    )["one_loop_matched"]
+    rge_fR13_ce = run_machacek_vaughn_coupled_uv_rge(
+        vR_ce, mt_ce["g4"], mt_ce["g2L"], mt_ce["g2R"],
+        float(sm_ce["yu_sv"][2]), float(sm_ce["yd_sv"][2]), float(sm_ce["ye_sv"][2]), 1.3,
+        0.005, 1.0e-4, 1.0e-4, 0.0, 0.0, 1.0e-4, 0.0, 0.0,
+    )
+
+    # Construct an explicit r=0-SAFE, 188D-quartic-bounded, small-quartic witness at BM-LR (-2sigma)
+    # whose projected 10-quartic UV flow stays < 4 pi to M_Pl!
+    # Using Phase 3/4 Delta_R quartics (lam_D = 0.030, kap4 = 0.006, kapR = 0.0045 -> lam_eff = 0.0165),
+    # positive portal lam_hDelta = +0.010, uniform bidoublet quartic lam_bi = lam_H_UV = 0.001643, and
+    # scaled heavy scalar mass-squareds (0.20 * BENCHMARK_*_SQ) guarantees:
+    #   (1) c_min > 0 analytically on R^188 \ {0};
+    #   (2) V_r0_min > V_vac across ALL 128 bare bidoublet modes (verified by direct 128x128 H_bb(r=0)
+    #       diagonalization AND audit_full_188_field_global_potential);
+    #   (3) no deeper minimum across all structured + 200 random 188D rays;
+    #   (4) projected 10-quartic UV flow stays < 4 pi to M_Pl (max|lam(M_Pl)| = 0.305, sol.success=True).
     vR_LR = bm_scales["BM-LR"]
     mt_lr = mt_map["BM-LR"]
     gm_lr = gen_mats["BM-LR"]
     u_lr = gm_lr["u_light"]
-    w1_lr = float(abs(u_lr[0]) ** 2 + abs(u_lr[1]) ** 2)
-    w15_lr = 1.0 - w1_lr
-    lam_D_pl, kap4_pl, kapR_pl = 0.008, 0.0016, 0.0012
-    lam_eff_pl = lam_D_pl - 1.5 * kap4_pl - kapR_pl  # 0.0044
-    lam_hD_pl = 0.025
+    lam_D_pl, kap4_pl, kapR_pl = 0.030, 0.006, 0.0045
+    lam_eff_pl = lam_D_pl - 1.5 * kap4_pl - kapR_pl  # 0.0165
+    lam_hD_pl = 0.010
     lam_h_sm_lr_m2s = float(sm_m2s["lam_H_at_scales"][f"{vR_LR:.3e}"])
-    lam_h_uv_req = lam_h_sm_lr_m2s + (lam_hD_pl**2) / (4.0 * lam_eff_pl)
-    # Match lam_H_UV = w1^2 lam1 + w15^2 lam15 + 2 w1 w15 lam115 with tiny lam15 = 0.003, lam115 = 0.001:
-    lam15_pl, lam115_pl = 0.003, 0.001
-    lam1_pl = (lam_h_uv_req - (w15_lr**2) * lam15_pl - 2.0 * w1_lr * w15_lr * lam115_pl) / (w1_lr**2)
-    # Solve balanced 17-op portal with scaled heavy masses so c_min > 0 and no deeper r=0 minimum!
-    heavy_db_pl = (0.0025, 0.0038, 0.0050)
-    octet_pl = (0.0032, 0.0038)
-    triplet_pl = (0.0034, 0.0046)
+    lam_bi_pl = lam_h_sm_lr_m2s + (lam_hD_pl**2) / (4.0 * lam_eff_pl)
+    hscale_pl = 0.20
+    heavy_db_pl = tuple(hscale_pl * x for x in BENCHMARK_HEAVY_DB_SQ)
+    octet_pl = tuple(hscale_pl * x for x in BENCHMARK_OCTET_SQ)
+    triplet_pl = tuple(hscale_pl * x for x in BENCHMARK_TRIPLET_SQ)
     sol_pl = solve_portal_with_target_lambda_hDelta(
         u_lr, 0.0, target_lam_hDelta=lam_hD_pl,
         heavy_doublet_masses_sq=heavy_db_pl, octet_masses_sq=octet_pl, triplet_masses_sq=triplet_pl, v_r=1.0
     )
-    # Note: since V_bi^(4) = lam1 I1^2 + lam15 I15^2 + 2 lam115 I1 I15 >= min(lam1, lam15, lam115)*(I1+I15)^2,
-    # check 188D Cauchy-Schwarz boundedness with conservative lam_bi_min = min(lam1_pl, lam15_pl, lam115_pl):
     f188_pl = audit_full_188_field_global_potential(
-        sol_pl, u_lr, min(lam1_pl, lam15_pl, lam115_pl), lam_D_pl, kap4_pl, kapR_pl, n_random_rays=200
+        sol_pl, u_lr, lam_bi_pl, lam_D_pl, kap4_pl, kapR_pl, n_random_rays=200
     )
-    # Also exact r = 0 minimum for decoupled (lam1, lam15) bare masses:
-    p_pl = sol_pl["params"]
-    m_bare1_min = float(p_pl["mu1_sq"]) - 2.0 * abs(complex(p_pl["tmu1_sq"]))
-    m_bare15_min = float(p_pl["mu15_sq"]) - 2.0 * abs(float(p_pl["tmu15_sq"]))
+    # Direct diagonalization of ALL 128 bare bidoublet modes at r = 0!
+    _, H0_pl = assemble_general_188_hessian_and_Vtree(
+        np.zeros(30, dtype=np.complex128), np.zeros((2, 2), dtype=np.complex128),
+        np.zeros((15, 2, 2), dtype=np.complex128), lam_D_pl, kap4_pl, kapR_pl, lam_bi_pl, sol_pl["params"], 1.0
+    )
+    ev128_bare_pl = np.linalg.eigvalsh(H0_pl[60:, 60:])
+    m_bare128_min = float(ev128_bare_pl[0])
     V_vac_pl = -0.25 * lam_eff_pl
-    V_r0_pl_phi1 = -(min(0.0, m_bare1_min) ** 2) / (4.0 * lam1_pl)
-    V_r0_pl_phi15 = -(min(0.0, m_bare15_min) ** 2) / (4.0 * lam15_pl)
+    V_r0_min_all128 = -(min(0.0, m_bare128_min) ** 2) / (4.0 * lam_bi_pl)
+    r0_audit_pl = f188_pl["r0_bare_mass_audit"]
+    no_deeper_r0_pl = bool(
+        (V_r0_min_all128 > V_vac_pl)
+        and r0_audit_pl["no_deeper_r0_minimum"]
+        and abs(V_r0_min_all128 - float(r0_audit_pl["V_min_at_r0_over_vR4"])) < 1.0e-12
+    )
     rge_pl_witness = run_machacek_vaughn_coupled_uv_rge(
         vR_LR, mt_lr["g4"], mt_lr["g2L"], mt_lr["g2R"],
         float(sm_m2s["yt_at_scales"][f"{vR_LR:.3e}"]),
         float(sm_map["BM-LR"]["yd_sv"][2]),
         float(sm_map["BM-LR"]["ye_sv"][2]),
         float(np.linalg.svd(gm_lr["f_R"], compute_uv=False)[0]),
-        lam1_pl, lam15_pl, lam115_pl, lam_hD_pl, lam_hD_pl, lam_D_pl, kap4_pl, kapR_pl,
+        lam_bi_pl, lam_bi_pl, lam_bi_pl, lam_hD_pl, lam_hD_pl, lam_D_pl, kap4_pl, kapR_pl,
     )
     two_field_pl = audit_two_field_global_potential(lam_h_sm_lr_m2s, lam_hD_pl, lam_eff_pl, v_r=1.0)
-
-    # Compute 1-loop threshold shift of v_R^max using BM-GUT's exact Delta_lamH^(1-loop) (closest to v_R^max!)
-    th_gut = bm_uv_and_cw["BM-GUT"]["full_188d_coleman_weinberg_and_threshold"]["one_loop_threshold_Delta_lambda_H_at_vR"]
-    vR_max_shift = compute_vR_max_with_1loop_threshold(
-        float(th_gut["Delta_lamH_direct_at_vR_total"]),
-        float(th_gut["Delta_lamH_direct_at_mu_heavy_scalar_total"]),
-    )
 
     # Strip large numpy arrays from MV_INVARIANTS for JSON serialization
     mv_summary = {
@@ -1398,59 +1501,82 @@ def run_target_3a_uv_and_cw(
     }
 
     return {
-        "machacek_vaughn_group_theory_verification": mv_summary,
+        "projected_10q_group_theory_verification": mv_summary,
         "benchmarks": bm_uv_and_cw,
-        "sharp_landau_pole_no_go_theorem": {
-            "vR_Pl_min_zero_quartic_gauge_floor_GeV": vR_Pl_min_zero_floor,
+        "projected_10q_fR0_zero_quartic_gauge_benchmark": {
+            "vR_Pl_min_fR0_zero_quartic_benchmark_GeV": vR_fR0_zero_bench,
             "vR_max_SM_central_PDG_GeV": float(sm_central["vR_max_instability_GeV"]),
             "vR_max_SM_minus2sigma_GeV": float(sm_m2s["vR_max_instability_GeV"]),
-            "central_stability_vs_planck_perturbativity_incompatible": bool(
-                float(sm_central["vR_max_instability_GeV"]) < vR_Pl_min_zero_floor
+            "fR0_benchmark_above_central_vR_max": bool(
+                float(sm_central["vR_max_instability_GeV"]) < vR_fR0_zero_bench
             ),
-            "minus2sigma_simultaneous_window_exists": bool(
-                float(sm_m2s["vR_max_instability_GeV"]) > vR_Pl_min_zero_floor
+            "minus2sigma_window_above_fR0_benchmark": bool(
+                float(sm_m2s["vR_max_instability_GeV"]) > vR_fR0_zero_bench
             ),
-            "vR_scan_zero_quartic_floor": vR_scan_table,
-            "theorem_statement": (
-                f"Even with ZERO initial scalar quartics at mu = v_R, the SU(4)_C x SU(2)_R gauge box "
-                f"loops into Phi_15 (dim_R = 120, 256 lam_15^2) and Delta_R (dim_R = 60, 136 lam_D^2) "
-                f"enforce a sub-Planckian Landau pole for ALL v_R < v_R^{{Pl,min}} = {vR_Pl_min_zero_floor:.2e} GeV. "
-                f"Because central PDG 2024/2026 SM stability requires v_R <= {float(sm_central['vR_max_instability_GeV']):.2e} GeV "
-                f"(+1sigma: 4.93e11 GeV), NO bare PS1-EW quartic choice is simultaneously globally stable at central/+1sigma "
-                f"inputs AND perturbative to M_Pl (BM-LOW and BM-GUT are strictly UV-EFTs below Lambda_LP < M_Pl). "
-                f"Within the -2sigma (m_t, m_h, alpha_s) stability window (v_R^max = 6.30e13 GeV > v_R^{{Pl,min}}), "
-                f"a perturbative-to-M_Pl + 188D-bounded positive-portal window opens around BM-LR."
+            "vR_scan_fR0_zero_quartic_benchmark": vR_scan_table,
+            "non_universality_counterexample_fR_1p3_at_1p10e12": {
+                "v_R_GeV": float(vR_ce),
+                "fR_0": 1.3,
+                "initial_quartics": {"lam1": 0.005, "lam15": 1.0e-4, "lam115": 1.0e-4, "lamD": 1.0e-4},
+                "reached_M_Pl_below_4pi": bool(rge_fR13_ce["projected_10q_below_4pi_to_target"]),
+                "max_abs_quartic_at_M_Pl": float(rge_fR13_ce["max_abs_quartic_at_end"]),
+                "solver_success": bool(rge_fR13_ce["solver_success"]),
+                "significance": (
+                    "Demonstrates that v_R = 1.12e12 GeV is NOT a universal Planck-perturbativity floor: "
+                    "turning on f_R = 1.3 delays the 4 pi perturbativity cutoff past M_Pl even at 1.10e12 GeV "
+                    "(max|lam(M_Pl)| = 2.0414) in the same projected 10-quartic solver."
+                ),
+            },
+            "scope_statement": (
+                f"In the projected 10-quartic 1-loop truncation (omitting directional bidoublet invariants "
+                f"of the full 131-quartic potential), the f_R = 0, zero-initial-quartic gauge-driven benchmark "
+                f"trajectory hits the 4 pi perturbativity cutoff below M_Pl for v_R < {vR_fR0_zero_bench:.2e} GeV "
+                f"(above the central PDG SM stability scale {float(sm_central['vR_max_instability_GeV']):.2e} GeV). "
+                f"Because nonzero f_R (e.g. f_R = 1.3 at 1.10e12 GeV) or omitted 131-quartic couplings alter the "
+                f"trajectory, this scale is a benchmark diagnostic rather than a universal full-theory no-go floor."
             ),
         },
-        "BM_LR_perturbative_to_MPl_witness_minus2sigma": {
+        "BM_LR_small_quartic_r0_safe_witness_minus2sigma": {
             "v_R_GeV": float(vR_LR),
             "couplings_at_vR": {
-                "lam1": float(lam1_pl),
-                "lam15": float(lam15_pl),
-                "lam115": float(lam115_pl),
+                "lam1": float(lam_bi_pl),
+                "lam15": float(lam_bi_pl),
+                "lam115": float(lam_bi_pl),
                 "lam_hDelta": float(lam_hD_pl),
                 "lam_Delta": float(lam_D_pl),
                 "kap4": float(kap4_pl),
                 "kapR": float(kapR_pl),
                 "lam_eff": float(lam_eff_pl),
-                "lam_H_UV_matched": float(lam_h_uv_req),
+                "lam_H_UV_matched": float(lam_bi_pl),
                 "lam_H_SM_minus2sigma": float(lam_h_sm_lr_m2s),
+                "heavy_mass_sq_scale_vs_phase4": float(hscale_pl),
             },
             "c_min_188d_analytic_lower_bound": float(f188_pl["analytic_188d_portal_bounds"]["c_min_analytic_lower_bound"]),
             "proven_188d_quartic_bounded_below": bool(f188_pl["analytic_188d_portal_bounds"]["proven_188d_quartic_bounded_below"]),
-            "two_field_globally_stable_minus2sigma": bool(two_field_pl["physical_vacuum_is_global_minimum"]),
+            "two_field_tree_global_min_minus2sigma": bool(two_field_pl["physical_vacuum_is_global_minimum"]),
+            "min_bare_eig_all_128_over_vR2": float(m_bare128_min),
             "V_vac_over_vR4": float(V_vac_pl),
-            "V_r0_min_phi1_over_vR4": float(V_r0_pl_phi1),
-            "V_r0_min_phi15_over_vR4": float(V_r0_pl_phi15),
-            "r0_phi15_deeper_note": (
-                "Honest check: reducing lam_15 to 0.003 while keeping bare mass mu_15^2 < 0 makes the "
-                "r=0 Phi_15 bare-mass minimum deeper than V_vac (-lam_eff/4) unless mu_15^2 >= 0 or "
-                "heavy Phi_15 masses are lowered proportionally; 188D quartic boundedness (c_min > 0) "
-                "and Planck perturbativity both hold, while r=0 metastability along Phi_15 is explicitly tracked."
+            "V_r0_min_all_128_over_vR4": float(V_r0_min_all128),
+            "r0_margin_V_r0_minus_V_vac": float(V_r0_min_all128 - V_vac_pl),
+            "no_deeper_r0_minimum": no_deeper_r0_pl,
+            "no_deeper_minimum_in_188d_ray_bank": bool(f188_pl["adversarial_188d_ray_bank"]["no_deeper_minimum_found_in_188d_bank"]),
+            "n_188d_rays_tested": int(f188_pl["adversarial_188d_ray_bank"]["n_rays_tested"]),
+            "projected_10q_rge_to_MPl": rge_pl_witness,
+            "scope_note": (
+                "At tree level at mu = v_R, this BM-LR (-2sigma) small-quartic witness satisfies analytic 188D "
+                "quartic boundedness (c_min > 0), V_min(r=0) > V_vac across ALL 128 bare bidoublet modes, no "
+                "deeper minimum across the 742-ray 188D bank, AND stays below 4 pi to M_Pl in the projected "
+                "10-quartic UV RGE. This does NOT prove full 138-parameter Planck perturbativity or 188D "
+                "vacuum stability along the RG flow (both remain OPEN)."
             ),
-            "rge_to_MPl": rge_pl_witness,
         },
-        "vR_max_1loop_threshold_shift": vR_max_shift,
+        "retracted_fixed_r_vR_max_shift_note": (
+            "The earlier fixed-r 1-loop stability crossing v_R^max = 2.93e8 GeV is RETRACTED: along the actual "
+            "tree-level valley r_tree(x) = r_0 - (lam_{hDelta}/(2 lam_eff)) x, the heavy-mode 1-loop curvature "
+            "flips sign (from -0.01772 fixed-r to +0.02693 valley at BM-GUT, mu = v_R), scalar and vector logs "
+            "sit at separated scales (mu_S = 0.101 v_R vs mu_V = 0.482 v_R), and Higgs wave-function matching "
+            "(delta Z_H^(1-loop)) remains OPEN."
+        ),
     }
 
 
@@ -1461,14 +1587,29 @@ def run_target_3a_uv_and_cw(
 def _G_gamma_IP(x: float) -> float:
     """Exact Cheng-Li / Ilakovac-Pilaftsis (NPB 437 (1995) 491 Eq. 2.4) W-boson + N_R dipole loop function:
     G_gamma(x) = -x(2x^2 + 5x - 1)/(4(1-x)^3) - 3x^3/(2(1-x)^4) ln(x).
-    Limits: G_gamma(x -> 0) = +x/4 (exact Petcov 1977), G_gamma(x -> inf) = +1/2."""
+    Limits: G_gamma(x -> 0) = +x/4 (exact Petcov 1977), G_gamma(1) = 1/8, G_gamma'(1) = 3/40,
+    G_gamma(x -> inf) = +1/2."""
     if x < 1.0e-7:
         return 0.25 * x
-    if abs(x - 1.0) < 1.0e-4:
-        return 5.0 / 24.0 + 0.05 * (x - 1.0)
+    if abs(x - 1.0) < 0.02:
+        dx = x - 1.0
+        return 0.125 + 0.075 * dx - 0.025 * (dx**2) + (3.0 / 280.0) * (dx**3) - (3.0 / 560.0) * (dx**4)
     if x > 1.0e7:
         return 0.5 - (1.5 * math.log(x) + 1.25) / x
     return -(x * (2.0 * x**2 + 5.0 * x - 1.0)) / (4.0 * (1.0 - x) ** 3) - (1.5 * x**3 / ((1.0 - x) ** 4)) * math.log(x)
+
+
+def _inami_lim_F7_F8_SM(x: float) -> Tuple[float, float]:
+    """Standard Inami-Lim (1981) / Buras SM-type charged-current dipole loop functions F_7(x), F_8(x)
+    (used for the pure-W_R right-handed dipole contribution to Delta C_7', Delta C_8')."""
+    if x < 1.0e-5:
+        return -(7.0 / 24.0) * x, -(1.0 / 4.0) * x
+    if abs(x - 1.0) < 0.02:
+        dx = x - 1.0
+        return -7.0 / 36.0 - (13.0 / 120.0) * dx, -1.0 / 12.0 - (1.0 / 24.0) * dx
+    f7 = -(x * (7.0 - 5.0 * x - 8.0 * x**2)) / (24.0 * (1.0 - x) ** 3) - (x**2 * (3.0 * x - 2.0)) / (4.0 * (1.0 - x) ** 4) * math.log(x)
+    f8 = -(x * (2.0 + 5.0 * x - x**2)) / (8.0 * (1.0 - x) ** 3) - (3.0 * x**2) / (4.0 * (1.0 - x) ** 4) * math.log(x)
+    return float(f7), float(f8)
 
 
 def _cho_misiak_F7_F8_LR(x: float) -> Tuple[float, float]:
@@ -1493,23 +1634,30 @@ def compute_b_to_s_gamma_LR(
     V_L_ckm: np.ndarray,
     V_R_ckm: np.ndarray,
 ) -> Dict[str, object]:
-    """Exact 1-loop W_L-W_R left-right mixing + W_R dipole shifts (Delta C_7, Delta C_7') in b -> s gamma
-    (Cho & Misiak 1994; Blanke et al. arXiv:1111.5014 Sec. 4) with LO QCD RG evolution from M_W to m_b."""
+    """Leading 1-loop b -> s gamma estimate combining the m_t/m_b-enhanced W_L-W_R mixing dipole
+    (Cho & Misiak 1994; Blanke et al. arXiv:1111.5014 Sec. 4) and the heavy pure-W_R right-handed dipole
+    with LO QCD RG evolution from M_W to mu_b = 4.6 GeV.
+
+    SCOPE: Uses pole m_t = 172.57 GeV / m_b(m_b) = 4.18 GeV (rather than MS-bar m_t(M_W)) and the
+    magnitude |xi_LR| with unknown relative W_L-W_R mixing phase; heavy charged-Higgs and NLO matching
+    corrections are omitted."""
     mt_mb_ratio = MT_CENTRAL_GEV / 4.18
     xt = (MT_CENTRAL_GEV / MW_GEV) ** 2
+    xt_WR = (MT_CENTRAL_GEV / M_WR_GeV) ** 2
     f7_t, f8_t = _cho_misiak_F7_F8_LR(xt)
+    f7_wr, f8_wr = _inami_lim_F7_F8_SM(xt_WR)
     eta_qcd = _alpha_s_1loop(MW_GEV) / _alpha_s_1loop(4.6)
 
-    # Dominant m_t / m_b enhanced W_L-W_R mixing shifts at mu = M_W:
-    # Delta C_7(M_W)  = (g2R/g2L) * xi_LR * (V_{R,tb} / V_{L,tb}) * (m_t/m_b) * tilde_F7(x_t)
-    # Delta C_7'(M_W) = (g2R/g2L) * xi_LR * (V_{R,ts}^* / V_{L,ts}^*) * (m_t/m_b) * tilde_F7(x_t)
+    # Dominant m_t / m_b enhanced W_L-W_R mixing shifts at mu = M_W (evaluated at |xi_LR|):
     r_tb = V_R_ckm[2, 2] / V_L_ckm[2, 2]
     r_ts = V_R_ckm[2, 1].conjugate() / V_L_ckm[2, 1].conjugate()
-    pref_LR = (g2R / g2L) * xi_LR * mt_mb_ratio
+    pref_LR = (g2R / g2L) * abs(xi_LR) * mt_mb_ratio
     dC7_MW = pref_LR * r_tb * f7_t
     dC8_MW = pref_LR * r_tb * f8_t
-    dC7p_MW = pref_LR * r_ts * f7_t
-    dC8p_MW = pref_LR * r_ts * f8_t
+    # Pure heavy-W_R right-handed contribution to Delta C_7', Delta C_8' (~ (g2R/g2L)^2 (M_W/M_WR)^2)
+    pref_WR = ((g2R / g2L) ** 2) * ((MW_GEV / M_WR_GeV) ** 2) * (V_R_ckm[2, 1].conjugate() * V_R_ckm[2, 2]) / (V_L_ckm[2, 1].conjugate() * V_L_ckm[2, 2])
+    dC7p_MW = pref_LR * r_ts * f7_t + pref_WR * f7_wr
+    dC8p_MW = pref_LR * r_ts * f8_t + pref_WR * f8_wr
 
     # LO QCD RG from mu_W = M_W down to mu_b = 4.6 GeV (Buras et al. 1994):
     c_rg7 = eta_qcd ** (16.0 / 23.0)
@@ -1521,6 +1669,7 @@ def compute_b_to_s_gamma_LR(
     rel_BR_shift = ((abs(C7_SM_mb + dC7_mb) ** 2 + abs(dC7p_mb) ** 2) / (C7_SM_mb**2)) - 1.0
     max_dC7_eff = math.sqrt(abs(dC7_mb) ** 2 + abs(dC7p_mb) ** 2)
     return {
+        "M_WR_GeV_used": float(M_WR_GeV),
         "tilde_F7_xt": float(f7_t),
         "tilde_F8_xt": float(f8_t),
         "Delta_C7_MW": [float(dC7_MW.real), float(dC7_MW.imag)],
@@ -1529,7 +1678,30 @@ def compute_b_to_s_gamma_LR(
         "abs_Delta_C7_eff_mb": float(max_dC7_eff),
         "rel_shift_BR_B_to_Xs_gamma": float(rel_BR_shift),
         "pass_b_to_s_gamma": bool(max_dC7_eff < LFV_BOUNDS["Delta_C7_bsgamma_95CL"]),
+        "estimate_scope": (
+            "Leading 1-loop W_L-W_R mixing (magnitude |xi_LR|, unknown mixing phase) + pure-W_R dipole "
+            "estimate with pole m_t / m_b(m_b) and LO QCD RG; charged-Higgs and NLO matching omitted."
+        ),
     }
+
+
+def kl_mue_mixing_sq(VL: np.ndarray, VR: np.ndarray, eps_vec: float) -> Tuple[float, Dict[str, complex]]:
+    """Evaluate exact chiral-paired K_L -> mu^- e^+ + e^- mu^+ mixing-squared factor including
+    LR/RL scalar-pseudoscalar + LL/RR axial-vector interference.
+
+    By the Dirac equation on p = p_beta + p_alpha with m_e -> 0:
+      - For mu^- e^+: bar{u}_mu p_slash P_{L,R} v_e = +m_mu bar{u}_mu P_{L,R} v_e
+        (LL vector interferes with LR scalar; RR vector interferes with RL scalar).
+      - For e^- mu^+: bar{u}_e p_slash P_{L,R} v_mu = -m_mu bar{u}_e P_{R,L} v_mu
+        (RR vector interferes with LR scalar; LL vector interferes with RL scalar!).
+    This guarantees exact chiral U(1)_{e_L} x U(1)_{e_R} invariance and |A_R(e^- mu^+)| = |A_L(mu^- e^+)|."""
+    AL_me = (VL[0, 0] * VR[1, 1].conjugate() - VL[1, 0] * VR[0, 1].conjugate()) - eps_vec * (VL[0, 0] * VL[1, 1].conjugate() - VL[1, 0] * VL[0, 1].conjugate())
+    AR_me = -(VR[0, 0] * VL[1, 1].conjugate() - VR[1, 0] * VL[0, 1].conjugate()) + eps_vec * (VR[0, 0] * VR[1, 1].conjugate() - VR[1, 0] * VR[0, 1].conjugate())
+    # Exact swapped vector chirality pairing for e^- mu^+ (m_e -> 0, m_mu on v_mu!):
+    AL_em = (VL[0, 1] * VR[1, 0].conjugate() - VL[1, 1] * VR[0, 0].conjugate()) - eps_vec * (VR[0, 1] * VR[1, 0].conjugate() - VR[1, 1] * VR[0, 0].conjugate())
+    AR_em = -(VR[0, 1] * VL[1, 0].conjugate() - VR[1, 1] * VL[0, 0].conjugate()) + eps_vec * (VL[0, 1] * VL[1, 0].conjugate() - VL[1, 1] * VL[0, 0].conjugate())
+    val = float(0.25 * (abs(AL_me) ** 2 + abs(AR_me) ** 2 + abs(AL_em) ** 2 + abs(AR_em) ** 2))
+    return val, {"AL_me": AL_me, "AR_me": AR_me, "AL_em": AL_em, "AR_em": AR_em}
 
 
 def compute_leptoquark_and_lfv_observables(
@@ -1601,31 +1773,24 @@ def compute_leptoquark_and_lfv_observables(
     eta_S_2GeV = float(_qcd_rg_matrix_generic(np.array([[-8.0]]), M_X, 2.0)[0, 0])
     eta_S_mb = float(_qcd_rg_matrix_generic(np.array([[-8.0]]), M_X, 4.6)[0, 0])
 
-    # 1a. K_L -> mu^+ e^- + mu^- e^+ (exact LR chiral-enhanced + subleading LL/RR axial-vector!)
+    # 1a. K_L -> mu^+ e^- + mu^- e^+ (exact LR chiral-enhanced + subleading LL/RR axial-vector with exact pairing!)
     f_K, m_K, ms_plus_md, Gamma_KL = 0.1557, 0.49761, 0.098, 1.2866e-17
     eps_vec = (M_MU_GEV * ms_plus_md) / (2.0 * eta_S_2GeV * (m_K**2))
-
-    def kl_mix_sq(VL: np.ndarray, VR: np.ndarray) -> float:
-        # K_L -> mu^- e^+ and e^- mu^+ (indices: d=0, s=1; e=0, mu=1)
-        AL_me = (VL[0, 0] * VR[1, 1].conjugate() - VL[1, 0] * VR[0, 1].conjugate()) - eps_vec * (VL[0, 0] * VL[1, 1].conjugate() - VL[1, 0] * VL[0, 1].conjugate())
-        AR_me = -(VR[0, 0] * VL[1, 1].conjugate() - VR[1, 0] * VL[0, 1].conjugate()) + eps_vec * (VR[0, 0] * VR[1, 1].conjugate() - VR[1, 0] * VR[0, 1].conjugate())
-        AL_em = (VL[0, 1] * VR[1, 0].conjugate() - VL[1, 1] * VR[0, 0].conjugate()) - eps_vec * (VL[0, 1] * VL[1, 0].conjugate() - VL[1, 1] * VL[0, 0].conjugate())
-        AR_em = -(VR[0, 1] * VL[1, 0].conjugate() - VR[1, 1] * VL[0, 0].conjugate()) + eps_vec * (VR[0, 1] * VR[1, 0].conjugate() - VR[1, 1] * VR[0, 0].conjugate())
-        return float(0.25 * (abs(AL_me) ** 2 + abs(AR_me) ** 2 + abs(AL_em) ** 2 + abs(AR_em) ** 2))
 
     pref_KL = (
         ((g4**4) * (f_K**2) * m_K) / (32.0 * math.pi * (M_X**4))
         * ((eta_S_2GeV * (m_K**2) / ms_plus_md) ** 2)
         * ((1.0 - (M_MU_GEV / m_K) ** 2) ** 2)
     )
-    mix_KL_aligned = kl_mix_sq(np.eye(3), np.eye(3))
-    mix_KL_fitted = kl_mix_sq(V_L_dl, V_R_dl)
+    mix_KL_aligned, _ = kl_mue_mixing_sq(np.eye(3), np.eye(3), eps_vec)
+    mix_KL_fitted, _ = kl_mue_mixing_sq(V_L_dl, V_R_dl, eps_vec)
     BR_KL_aligned = float(pref_KL * mix_KL_aligned / Gamma_KL)
     BR_KL_fitted = float(pref_KL * mix_KL_fitted / Gamma_KL)
-    M_X_floor_KL_aligned = float(M_X * ((BR_KL_aligned / LFV_BOUNDS["BR_KL_mue_E871_90CL"]) ** 0.25))
-    v_R_floor_KL_aligned = float(math.sqrt(2.0) * M_X_floor_KL_aligned / g4)
+    M_X_floor_KL_aligned_frozen = float(M_X * ((BR_KL_aligned / LFV_BOUNDS["BR_KL_mue_E871_90CL"]) ** 0.25))
+    v_R_floor_KL_aligned_frozen = float(math.sqrt(2.0) * M_X_floor_KL_aligned_frozen / g4)
 
-    # 1b. K^+ -> pi^+ mu^+ e^- and K^+ -> pi^+ mu^- e^+ (exact 3-body Dalitz phase-space integral!)
+    # 1b. K^+ -> pi^+ mu^+ e^- and K^+ -> pi^+ mu^- e^+ (leading chiral-enhanced scalar 3-body Dalitz estimate;
+    #     vector LL/RR form-factor terms are O(1e-3) subleading and noted as omitted)
     m_Kp, m_pip, ms_minus_md, Gamma_Kp = 0.493677, 0.139570, 0.091, 5.317e-17
     q2_min, q2_max = M_MU_GEV**2, (m_Kp - m_pip) ** 2
 
@@ -1643,7 +1808,7 @@ def compute_leptoquark_and_lfv_observables(
         )
 
     I_Kp_scalar, _ = quad(_dGamma_Kp_scalar, q2_min, q2_max, epsrel=1.0e-9)
-    # Scalar coeff c_L, c_R = (g4^2 eta_S / (2 M_X^2)) * V_L V_R^* for s -> d mu^- e^+ (or mu^+ e^-)
+    # Leading scalar coeff c_L, c_R = (g4^2 eta_S / (2 M_X^2)) * V_L V_R^* for s -> d mu^- e^+ (or mu^+ e^-)
     c_kp_pref_sq = ((g4**2) * eta_S_2GeV / (2.0 * M_X**2)) ** 2
     mix_Kp_mup_em = float(abs(V_L_dl[1, 1] * V_R_dl[0, 0].conjugate()) ** 2 + abs(V_R_dl[1, 1] * V_L_dl[0, 0].conjugate()) ** 2)
     mix_Kp_mum_ep = float(abs(V_L_dl[1, 0] * V_R_dl[0, 1].conjugate()) ** 2 + abs(V_R_dl[1, 0] * V_L_dl[0, 1].conjugate()) ** 2)
@@ -1651,43 +1816,44 @@ def compute_leptoquark_and_lfv_observables(
     BR_Kp_mum_ep_fitted = float(c_kp_pref_sq * I_Kp_scalar * mix_Kp_mum_ep / Gamma_Kp)
     BR_Kp_mup_em_aligned = float(c_kp_pref_sq * I_Kp_scalar * 2.0 / Gamma_Kp)
 
-    # 1c. B_s -> mu^+ e^- + mu^- e^+ (exact fitted mixing vs O(1) aligned)
+    # 1c. B_s -> mu^+ e^- + mu^- e^+ (exact LR/RL scalar-pseudoscalar + LL/RR axial-vector interference!)
     f_Bs, m_Bs, mb_plus_ms, Gamma_Bs = 0.2303, 5.3669, 4.28, 4.33e-13
+    eps_vec_Bs = (M_MU_GEV * mb_plus_ms) / (2.0 * eta_S_mb * (m_Bs**2))
     pref_Bs = (
         ((g4**4) * (f_Bs**2) * m_Bs) / (32.0 * math.pi * (M_X**4))
         * ((eta_S_mb * (m_Bs**2) / mb_plus_ms) ** 2)
         * ((1.0 - (M_MU_GEV / m_Bs) ** 2) ** 2)
     )
-    mix_Bs_fitted = float(
-        0.25 * (
-            abs(V_L_dl[1, 0] * V_R_dl[2, 1].conjugate()) ** 2
-            + abs(V_R_dl[1, 0] * V_L_dl[2, 1].conjugate()) ** 2
-            + abs(V_L_dl[1, 1] * V_R_dl[2, 0].conjugate()) ** 2
-            + abs(V_R_dl[1, 1] * V_L_dl[2, 0].conjugate()) ** 2
-            + abs(V_L_dl[2, 0] * V_R_dl[1, 1].conjugate()) ** 2
-            + abs(V_R_dl[2, 0] * V_L_dl[1, 1].conjugate()) ** 2
-            + abs(V_L_dl[2, 1] * V_R_dl[1, 0].conjugate()) ** 2
-            + abs(V_R_dl[2, 1] * V_L_dl[1, 0].conjugate()) ** 2
-        )
-    )
-    BR_Bs_aligned = float(pref_Bs * 1.0 / Gamma_Bs)
+    # Average over B_s^0 (s bbar: i=2, j=1) and B_sbar^0 (b sbar: i=1, j=2), with exact chirality pairing:
+    def _bs_mix_sq(VL: np.ndarray, VR: np.ndarray) -> float:
+        tot = 0.0
+        for (i_q, j_q) in ((2, 1), (1, 2)):
+            al_me = VL[i_q, 0] * VR[j_q, 1].conjugate() - eps_vec_Bs * VL[i_q, 0] * VL[j_q, 1].conjugate()
+            ar_me = -VR[i_q, 0] * VL[j_q, 1].conjugate() + eps_vec_Bs * VR[i_q, 0] * VR[j_q, 1].conjugate()
+            al_em = VL[i_q, 1] * VR[j_q, 0].conjugate() - eps_vec_Bs * VR[i_q, 1] * VR[j_q, 0].conjugate()
+            ar_em = -VR[i_q, 1] * VL[j_q, 0].conjugate() + eps_vec_Bs * VL[i_q, 1] * VL[j_q, 0].conjugate()
+            tot += abs(al_me) ** 2 + abs(ar_me) ** 2 + abs(al_em) ** 2 + abs(ar_em) ** 2
+        return float(0.25 * tot)
+
+    mix_Bs_fitted = _bs_mix_sq(V_L_dl, V_R_dl)
+    BR_Bs_aligned = float(pref_Bs * ((1.0 - eps_vec_Bs) ** 2) / Gamma_Bs)
     BR_Bs_fitted = float(pref_Bs * mix_Bs_fitted / Gamma_Bs)
 
-    # 2. 1-LOOP mu -> e gamma DIPOLE (coherent sum of W_L+N_R, W_R+N_R, W_L-W_R, X_mu+d_k, 6 heavy scalars!)
+    # 2. 1-LOOP mu -> e gamma DIPOLE (coherent sum of W_L+N_R, W_R+N_R, leading chiral X_mu+d_k, 6 heavy scalars!)
+    #    Note: omits subleading non-chiral X_mu terms, mixed W_L-W_R neutrino diagrams, and charged-scalar loops.
     # Normalization: L_eff = (e m_mu / 2) bar{e} sigma^{mu nu} (c_L P_L + c_R P_R) mu F_{mu nu}
     # => BR(mu -> e gamma) = (48 pi^3 alpha_em / G_F^2) (|c_L|^2 + |c_R|^2)
-    # 2a. W_L + N_R (exact Ilakovac-Pilaftsis / Petcov): c_R^{W_L} = (G_F / (4 sqrt(2) pi^2)) sum_k U_{e k} U_{mu k}^* G_gamma(M_k^2/M_W^2)
+    # 2a. W_L + N_R (Cheng-Li / Ilakovac-Pilaftsis): c_R^{W_L} = (G_F / (4 sqrt(2) pi^2)) sum_k U_{e k} U_{mu k}^* G_gamma(M_k^2/M_W^2)
     G_WL = sum(U_lN[0, k] * U_lN[1, k].conjugate() * _G_gamma_IP((float(MR_sv[k]) / MW_GEV) ** 2) for k in range(3))
     cR_WL = (GF_GEV_M2 / (4.0 * math.sqrt(2.0) * (math.pi**2))) * G_WL
     cL_WL = 0.0 + 0.0j
 
-    # 2b. W_R + N_R (exact L <-> R mirror): c_L^{W_R}
+    # 2b. W_R + N_R (L <-> R mirror): c_L^{W_R}
     G_WR = sum(V_R_lN[0, k] * V_R_lN[1, k].conjugate() * _G_gamma_IP((float(MR_sv[k]) / M_WR) ** 2) for k in range(3))
     cL_WR = (GF_GEV_M2 / (4.0 * math.sqrt(2.0) * (math.pi**2))) * ((g2R / g2L) ** 2) * ((MW_GEV / M_WR) ** 2) * G_WR
     cR_WR = 0.0 + 0.0j
 
-    # 2c. 1-loop Pati-Salam leptoquark X_mu + d_k (N_c = 3, Q_d = -1/3, Q_{X^*} = -2/3 -> chirality-flip factor -2/3)
-    # Exact Lavoura (2003) / Valencia-Willenbrock chirality-enhanced (m_{d_k}/m_mu) dipole:
+    # 2c. Leading chirality-enhanced (m_{d_k}/m_mu) 1-loop Pati-Salam leptoquark X_mu + d_k dipole:
     #   c_L^{X} = (N_c g_4^2 / (32 pi^2 M_X^2)) * (-2/3) * sum_{k=d,s,b} (m_{d_k}/m_mu) V_{L, k e}^* V_{R, k mu}
     #   c_R^{X} = (N_c g_4^2 / (32 pi^2 M_X^2)) * (-2/3) * sum_{k=d,s,b} (m_{d_k}/m_mu) V_{R, k e}^* V_{L, k mu}
     m_d_list = (0.00467, 0.093, 4.18)
@@ -1713,14 +1879,15 @@ def compute_leptoquark_and_lfv_observables(
         M2 = float(evals_6[a])
         Ga = Ge_mass[a]
         # -L = (1/sqrt(2)) S_a bar{ell}_i (G_{ij} P_R + G_{ji}^* P_L) ell_j
-        # Exact Lavoura (2003) / Harnik-Kopp-Zupan (2013) 1-loop dipole (verified by Feynman parameter integral):
+        # Exact Harnik-Kopp-Zupan (JHEP 03 (2013) 026 Eq. 16) normalization for L_eff = (e m_mu/2) c_{L,R}:
+        #   prefactor = (2/(e m_mu)) * (e/(16 pi^2 M2)) * (m_k/2) * (1/2) = 1 / (32 pi^2 M2)!
         for k in range(3):
             log_term = math.log(M2 / (m_l_list[k] ** 2)) - 1.5
-            cR_sc += (1.0 / (64.0 * (math.pi**2) * M2)) * (
+            cR_sc += (1.0 / (32.0 * (math.pi**2) * M2)) * (
                 (m_l_list[k] / M_MU_GEV) * Ga[0, k] * Ga[k, 1] * log_term
                 + (1.0 / 6.0) * Ga[0, k] * Ga[1, k].conjugate()
             )
-            cL_sc += (1.0 / (64.0 * (math.pi**2) * M2)) * (
+            cL_sc += (1.0 / (32.0 * (math.pi**2) * M2)) * (
                 (m_l_list[k] / M_MU_GEV) * Ga[k, 0].conjugate() * Ga[1, k].conjugate() * log_term
                 + (1.0 / 6.0) * Ga[k, 0].conjugate() * Ga[k, 1]
             )
@@ -1734,46 +1901,61 @@ def compute_leptoquark_and_lfv_observables(
     BR_meg_sc = float(br_pref * (abs(cL_sc) ** 2 + abs(cR_sc) ** 2))
     BR_meg_tot = float(br_pref * (abs(cL_tot) ** 2 + abs(cR_tot) ** 2))
 
-    # 3. mu -> 3e: dipole photon-penguin + tree-level Delta_R^{--} + tree-level heavy neutral scalars
+    # 3. mu -> 3e: dipole photon-penguin + tree-level Delta_R^{--} + COHERENT complex-sum 6-scalar exchange
     BR_mu3e_dipole = float((ALPHA_EM_0 / (3.0 * math.pi)) * (math.log((M_MU_GEV / M_E_GEV) ** 2) - 2.75) * BR_meg_tot)
     BR_mu3e_Delta_pp = float((abs(f_R_ell[0, 1] * f_R_ell[0, 0].conjugate()) ** 2) / (64.0 * (GF_GEV_M2**2) * (M_Delta_pp**4)))
-    # Tree-level heavy scalar S_a contribution to mu -> 3e:
-    c_sc_3e = sum((abs(Ge_mass[a][0, 1]) + abs(Ge_mass[a][1, 0])) * abs(Ge_mass[a][0, 0]) / (4.0 * float(evals_6[a])) for a in range(6))
-    BR_mu3e_scalar = float((c_sc_3e**2) / (8.0 * (GF_GEV_M2**2)))
+    # Coherent complex sums over all 6 heavy neutral scalars S_a (Kuno & Okada RMP 73 (2001) 151 Eq. 128):
+    #   L_eff = C_{S,RR} (bar{e} P_R mu)(bar{e} P_R e) + C_{S,LL} (bar{e} P_L mu)(bar{e} P_L e)
+    #         + C_{S,RL} (bar{e} P_R mu)(bar{e} P_L e) + C_{S,LR} (bar{e} P_L mu)(bar{e} P_R e)
+    #   BR_scalar = (|C_{S,RR}|^2 + |C_{S,LL}|^2 + 2|C_{S,RL}|^2 + 2|C_{S,LR}|^2) / (64 G_F^2)
+    CS_RR = sum(Ge_mass[a][0, 1] * Ge_mass[a][0, 0] / (2.0 * float(evals_6[a])) for a in range(6))
+    CS_LL = sum(Ge_mass[a][1, 0].conjugate() * Ge_mass[a][0, 0].conjugate() / (2.0 * float(evals_6[a])) for a in range(6))
+    CS_RL = sum(Ge_mass[a][0, 1] * Ge_mass[a][0, 0].conjugate() / (2.0 * float(evals_6[a])) for a in range(6))
+    CS_LR = sum(Ge_mass[a][1, 0].conjugate() * Ge_mass[a][0, 0] / (2.0 * float(evals_6[a])) for a in range(6))
+    BR_mu3e_scalar = float(
+        (abs(CS_RR) ** 2 + abs(CS_LL) ** 2 + 2.0 * abs(CS_RL) ** 2 + 2.0 * abs(CS_LR) ** 2) / (64.0 * (GF_GEV_M2**2))
+    )
     BR_mu3e_tot = float(BR_mu3e_dipole + BR_mu3e_Delta_pp + BR_mu3e_scalar)
 
     # 4. mu-e conversion in Au & Ti (Kitano-Koike-Okada PRD 66 (2002) 096002):
-    #    Coherent sum of 1-loop photonic dipole + tree-level X_mu (scalar LR + vector LL/RR on d-quarks)!
+    #    Coherent, rephasing-invariant sum of 1-loop photonic dipole + tree-level X_mu (scalar LR on d AND s
+    #    quarks via nonzero strange overlap G_S^{(s,p)}=G_S^{(s,n)}=2.5 + vector LL/RR on valence d quarks)!
+    #    NOTE: cR_tot multiplies (e m_mu/2) bar{e} sigma^{mu nu} P_R mu F_{mu nu}, which ALREADY corresponds
+    #    to KKO's A_R^* (same rephasing weight e^{i(phi_mu - phi_e)} as g_{LS,q} and g_{LV,q} — NO extra .conjugate()!).
     e_charge = math.sqrt(4.0 * math.pi * ALPHA_EM_0)
-    A_R_kko = -(e_charge / (4.0 * math.sqrt(2.0) * GF_GEV_M2)) * cR_tot
-    A_L_kko = -(e_charge / (4.0 * math.sqrt(2.0) * GF_GEV_M2)) * cL_tot
-    # X_mu tree-level mu^- d -> e^- d (d=0, e=0, mu=1):
+    A_R_bar_e_mu = -(e_charge / (4.0 * math.sqrt(2.0) * GF_GEV_M2)) * cR_tot
+    A_L_bar_e_mu = -(e_charge / (4.0 * math.sqrt(2.0) * GF_GEV_M2)) * cL_tot
+    # X_mu tree-level mu^- q -> e^- q for d (k=0) and s (k=1):
     g_LV_d = (math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) / (4.0 * M_X**2)) * V_L_dl[0, 1] * V_L_dl[0, 0].conjugate()
     g_RV_d = (math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) / (4.0 * M_X**2)) * V_R_dl[0, 1] * V_R_dl[0, 0].conjugate()
     g_RS_d = -(math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) * eta_S_2GeV / (2.0 * M_X**2)) * V_L_dl[0, 1] * V_R_dl[0, 0].conjugate()
     g_LS_d = -(math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) * eta_S_2GeV / (2.0 * M_X**2)) * V_R_dl[0, 1] * V_L_dl[0, 0].conjugate()
+    g_RS_s = -(math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) * eta_S_2GeV / (2.0 * M_X**2)) * V_L_dl[1, 1] * V_R_dl[1, 0].conjugate()
+    g_LS_s = -(math.sqrt(2.0) / GF_GEV_M2) * ((g4**2) * eta_S_2GeV / (2.0 * M_X**2)) * V_R_dl[1, 1] * V_L_dl[1, 0].conjugate()
+    # KKO (2002) Eq. (35) nucleon scalar densities G_S^{(q, N)} (including nonzero strange scalar density!):
     GS_dp, GS_dn = 4.3, 5.1
+    GS_sp, GS_sn = 2.5, 2.5
 
     cr_out: Dict[str, float] = {}
     for nuc_name, nuc in KKO_NUCLEI.items():
         amp_L = (
-            A_R_kko.conjugate() * nuc["D"]
-            + (GS_dp * g_LS_d) * nuc["Sp"]
-            + (GS_dn * g_LS_d) * nuc["Sn"]
+            A_R_bar_e_mu * nuc["D"]
+            + (GS_dp * g_LS_d + GS_sp * g_LS_s) * nuc["Sp"]
+            + (GS_dn * g_LS_d + GS_sn * g_LS_s) * nuc["Sn"]
             + (1.0 * g_LV_d) * nuc["Vp"]
             + (2.0 * g_LV_d) * nuc["Vn"]
         )
         amp_R = (
-            A_L_kko.conjugate() * nuc["D"]
-            + (GS_dp * g_RS_d) * nuc["Sp"]
-            + (GS_dn * g_RS_d) * nuc["Sn"]
+            A_L_bar_e_mu * nuc["D"]
+            + (GS_dp * g_RS_d + GS_sp * g_RS_s) * nuc["Sp"]
+            + (GS_dn * g_RS_d + GS_sn * g_RS_s) * nuc["Sn"]
             + (1.0 * g_RV_d) * nuc["Vp"]
             + (2.0 * g_RV_d) * nuc["Vn"]
         )
         omega_conv = 2.0 * (GF_GEV_M2**2) * (M_MU_GEV**5) * (abs(amp_L) ** 2 + abs(amp_R) ** 2)
         cr_out[nuc_name] = float(omega_conv / nuc["omega_capt_GeV"])
 
-    # 5. 1-loop b -> s gamma W_L-W_R mixing dipole
+    # 5. Leading 1-loop b -> s gamma (W_L-W_R mixing + pure-W_R dipole)
     bsg = compute_b_to_s_gamma_LR(M_WR, g2L, g2R, xi_LR, V_L_ckm, V_R_ckm)
 
     return {
@@ -1788,13 +1970,14 @@ def compute_leptoquark_and_lfv_observables(
         "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": BR_KL_aligned,
             "BR_KL_mue_fitted": BR_KL_fitted,
-            "M_X_floor_KL_aligned_GeV": M_X_floor_KL_aligned,
-            "v_R_floor_KL_aligned_GeV": v_R_floor_KL_aligned,
+            "M_X_floor_KL_aligned_frozen_GeV": M_X_floor_KL_aligned_frozen,
+            "v_R_floor_KL_aligned_frozen_GeV": v_R_floor_KL_aligned_frozen,
             "pass_KL_mue_aligned": bool(BR_KL_aligned < LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
             "pass_KL_mue_fitted": bool(BR_KL_fitted < LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
             "BR_Kplus_pi_muplus_eminus_fitted": BR_Kp_mup_em_fitted,
             "BR_Kplus_pi_muminus_eplus_fitted": BR_Kp_mum_ep_fitted,
             "BR_Kplus_pi_muplus_eminus_aligned": BR_Kp_mup_em_aligned,
+            "Kplus_scope_note": "Leading chiral-enhanced scalar Dalitz estimate (vector LL/RR terms ~O(1e-3) omitted).",
             "pass_Kplus_pi_mue": bool(
                 BR_Kp_mup_em_fitted < LFV_BOUNDS["BR_Kplus_pi_muplus_eminus_NA62_90CL"]
                 and BR_Kp_mum_ep_fitted < LFV_BOUNDS["BR_Kplus_pi_muminus_eplus_NA62_90CL"]
@@ -1806,18 +1989,24 @@ def compute_leptoquark_and_lfv_observables(
         "charged_lepton_fv_1loop": {
             "BR_mu_egamma_WL_NR": BR_meg_WL,
             "BR_mu_egamma_WR_NR": BR_meg_WR,
-            "BR_mu_egamma_X_dk": BR_meg_X,
+            "BR_mu_egamma_X_dk_chiral_leading": BR_meg_X,
             "BR_mu_egamma_heavy_scalars": BR_meg_sc,
             "BR_mu_egamma_total_coherent": BR_meg_tot,
+            "mu_egamma_scope_note": (
+                "Coherent sum of W_L+N_R (smooth G_gamma), W_R+N_R, leading chirality-enhanced X_mu+d_k, "
+                "and 6 heavy neutral scalars (HKZ 1/(32 pi^2 M_a^2)); omits subleading non-chiral X_mu, "
+                "mixed W_L-W_R neutrino, and charged-scalar loops."
+            ),
             "pass_mu_egamma_MEGII_2024": bool(BR_meg_tot < LFV_BOUNDS["BR_mu_egamma_MEGII_2024_90CL"]),
             "pass_mu_egamma_MEG_comb_2025": bool(BR_meg_tot < LFV_BOUNDS["BR_mu_egamma_MEG_comb_2025_90CL"]),
             "BR_mu_3e_dipole": BR_mu3e_dipole,
             "BR_mu_3e_DeltaR_pp_tree": BR_mu3e_Delta_pp,
-            "BR_mu_3e_heavy_scalars_tree": BR_mu3e_scalar,
+            "BR_mu_3e_heavy_scalars_tree_coherent": BR_mu3e_scalar,
             "BR_mu_3e_total": BR_mu3e_tot,
             "pass_mu_3e_SINDRUM": bool(BR_mu3e_tot < LFV_BOUNDS["BR_mu_3e_SINDRUM_90CL"]),
             "CR_mu_e_Au": cr_out["Au"],
             "CR_mu_e_Ti": cr_out["Ti"],
+            "KKO_strange_scalar_overlap_included": True,
             "pass_mu_e_Au_SINDRUMII": bool(cr_out["Au"] < LFV_BOUNDS["CR_mu_e_Au_SINDRUMII_90CL"]),
             "pass_mu_e_Ti_SINDRUMII": bool(cr_out["Ti"] < LFV_BOUNDS["CR_mu_e_Ti_SINDRUMII_90CL"]),
         },
@@ -1845,6 +2034,58 @@ def run_target_3b_lfv_and_dipoles(
     bsg_3T = compute_b_to_s_gamma_LR(3000.0, 0.65, 0.65, 4.0e-3, V_ckm_ref, V_ckm_ref)
     # Sanity check 2: KKO dipole-dominance ratio CR(Au)/BR(mu -> e gamma) == pi D_Au^2 Gamma_mu / omega_capt_Au
     kko_ratio_Au = math.pi * (KKO_NUCLEI["Au"]["D"] ** 2) * (GAMMA_MU_GEV / KKO_NUCLEI["Au"]["omega_capt_GeV"])
+
+    # Self-consistent running Valencia-Willenbrock aligned floor solving BR(K_L -> mu e; M_X, g_4(M_X), eta_S(M_X)) = 4.7e-12
+    f_K, m_K, ms_plus_md, Gamma_KL = 0.1557, 0.49761, 0.098, 1.2866e-17
+
+    def _aligned_kl_br(vR_val: float, use_1loop_threshold_g4: bool) -> Tuple[float, float, float, float]:
+        sm_v = run_sm_rge_to_scale(vR_val, two_loop_gauge=True)
+        if use_1loop_threshold_g4:
+            mt_v = compute_threshold_matching_at_vR(
+                sm_v["gY"], sm_v["g2"], sm_v["g3"], lam_D, kap4, kapR,
+                BENCHMARK_HEAVY_DB_SQ, BENCHMARK_OCTET_SQ, BENCHMARK_TRIPLET_SQ
+            )["one_loop_matched"]
+            g4_v = float(mt_v["g4"])
+        else:
+            g4_v = float(sm_v["g3"])
+        M_X_v = math.sqrt(0.5) * g4_v * vR_val
+        eta_v = float(_qcd_rg_matrix_generic(np.array([[-8.0]]), M_X_v, 2.0)[0, 0])
+        eps_v = (M_MU_GEV * ms_plus_md) / (2.0 * eta_v * (m_K**2))
+        mix_v, _ = kl_mue_mixing_sq(np.eye(3), np.eye(3), eps_v)
+        pref_v = (
+            ((g4_v**4) * (f_K**2) * m_K) / (32.0 * math.pi * (M_X_v**4))
+            * ((eta_v * (m_K**2) / ms_plus_md) ** 2)
+            * ((1.0 - (M_MU_GEV / m_K) ** 2) ** 2)
+        )
+        return float(pref_v * mix_v / Gamma_KL), M_X_v, g4_v, eta_v
+
+    lv_tree = brentq(
+        lambda lv: math.log10(_aligned_kl_br(10.0**lv, False)[0] / LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
+        5.5, 7.5, xtol=1.0e-7,
+    )
+    _, MX_floor_run_tree, g4_run_tree, etaS_run_tree = _aligned_kl_br(10.0**lv_tree, False)
+    lv_1loop = brentq(
+        lambda lv: math.log10(_aligned_kl_br(10.0**lv, True)[0] / LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
+        5.5, 7.5, xtol=1.0e-7,
+    )
+    _, MX_floor_run_1loop, g4_run_1loop, etaS_run_1loop = _aligned_kl_br(10.0**lv_1loop, True)
+    vw_running_floor = {
+        "running_tree_g4_eq_g3_M_X_floor_GeV": float(MX_floor_run_tree),
+        "running_tree_g4_eq_g3_v_R_floor_GeV": float(10.0**lv_tree),
+        "running_tree_g4_at_floor": float(g4_run_tree),
+        "running_tree_etaS_at_floor": float(etaS_run_tree),
+        "running_1loop_PS1EW_matched_M_X_floor_GeV": float(MX_floor_run_1loop),
+        "running_1loop_PS1EW_matched_v_R_floor_GeV": float(10.0**lv_1loop),
+        "running_1loop_g4_at_floor": float(g4_run_1loop),
+        "running_1loop_etaS_at_floor": float(etaS_run_1loop),
+        "valencia_willenbrock_1994_reference_GeV": 1.4e6,
+        "comparison_note": (
+            f"Self-consistent running g_4(M_X), eta_S(M_X) against E871 BR(K_L -> mu e) < 4.7e-12 yields "
+            f"M_X >= {MX_floor_run_tree/1e3:.0f} TeV (tree g_4 = g_3) / {MX_floor_run_1loop/1e3:.0f} TeV "
+            f"(PS1-EW 1-loop threshold-matched g_4), compared with 2369 TeV (frozen BM-LOW couplings) and "
+            f"Valencia & Willenbrock's (1994) ~1400 TeV using 1994 PDG inputs (BR < 3.3e-11 and larger m_s + m_d)."
+        ),
+    }
 
     bm_out: Dict[str, object] = {}
     for name in ("BM-LOW", "BM-GUT", "BM-LR"):
@@ -1881,6 +2122,7 @@ def run_target_3b_lfv_and_dipoles(
 
     return {
         "experimental_bounds": LFV_BOUNDS,
+        "running_valencia_willenbrock_aligned_floor": vw_running_floor,
         "textbook_sanity_checks": {
             "manifest_LRSM_xi4e3_b_to_s_gamma_abs_dC7_mb": bsg_3T["abs_Delta_C7_eff_mb"],
             "manifest_LRSM_xi4e3_exceeds_bsg_bound": bool(not bsg_3T["pass_b_to_s_gamma"]),
@@ -1901,9 +2143,12 @@ def _deltaL1_scattering_ratios_tabulated(
     gY: float,
     lam_H: float,
 ) -> Tuple[float, float, np.ndarray, np.ndarray, np.ndarray]:
-    """Precompute exact Giudice et al. (2004) / Buchmuller-Di Bari-Plumacher (2005) thermal mass
-    coefficients (m_H(T)/T, m_l(T)/T) and dimensionless Delta L = 1 top-Yukawa scattering ratios
-    (r_s(z) = S_s(z)/D_vac(z), r_t(z) = S_t(z)/D_vac(z)) on a dense log-z grid for fast ODE interpolation."""
+    """Precompute Giudice et al. (NPB 685 (2004) 89) / Buchmuller-Di Bari-Plumacher (2005) thermal mass
+    coefficients (m_H(T)/T, m_l(T)/T) and dimensionless single-channel Delta L = 1 top-Yukawa scattering
+    ratios (r_s(z) = S_s(z)/D_vac(z), r_t(z) = S_t(z)/D_vac(z)) on a dense log-z grid.
+
+    Exact prefactor: gamma_{H_s}/gamma_D = (3 y_t^2 / (32 pi^2)) * (1/K_1(z)) * int dx sqrt(x) K_1(z sqrt(x)) f_s(x),
+    so that D_tot = D_th + 2 S_s + 4 S_t accounts for particle+antiparticle and t/u channels without double counting."""
     c_H_sq = (3.0 / 16.0) * (g2**2) + (1.0 / 16.0) * (gY**2) + 0.25 * (yt**2) + 0.5 * max(lam_H, 0.0)
     c_l_sq = (3.0 / 32.0) * (g2**2) + (1.0 / 32.0) * (gY**2)
     c_H = math.sqrt(c_H_sq)
@@ -1912,7 +2157,8 @@ def _deltaL1_scattering_ratios_tabulated(
     z_grid = np.geomspace(0.15, 60.0, 90)
     rs_grid = np.zeros_like(z_grid)
     rt_grid = np.zeros_like(z_grid)
-    pref = (3.0 * (yt**2)) / (16.0 * (math.pi**2))
+    # Exact single-channel Giudice et al. prefactor 3 y_t^2 / (32 pi^2) (avoids 2x double counting with 2 S_s + 4 S_t!)
+    pref = (3.0 * (yt**2)) / (32.0 * (math.pi**2))
 
     for idx, z in enumerate(z_grid):
         k1z = float(kn(1, z))
@@ -2106,88 +2352,16 @@ def audit_upgraded_resonant_leptogenesis(
         def pack_h2(M2: np.ndarray) -> np.ndarray:
             return np.array([M2[0, 0].real, M2[1, 1].real, M2[0, 1].real, M2[0, 1].imag], dtype=np.float64)
 
-        # Evaluate BOTH the exact DMPT oscillation-only source AND mixing+oscillation total!
-        # Note: in the strongly oscillatory regime (omega_0 >> K_1), Radau solves the exact ODE seamlessly
-        # when we decompose into smooth adiabatic + fast phase or direct stiff Radau on [z_rh, 40]!
-        # Let's check: at BM-GUT, omega_0 = delta_M * M_1 / H(M_1) ~ 6e-5 * 7e9 ~ 4e5; at BM-LOW,
-        # delta_M * M_1 / H(M_1) ~ 1.25e-7 * 3.6e12 ~ 4.5e5! Both have omega_0 / K ~ 1.8e4 >> 1!
-        # Wait: in the stiff limit omega_0 >> K, Radau with analytic Jacobian OR exact Bogoliubov/steady-state
-        # oscillation source (DMPT 2014 Eq. 5.16) gives machine-precision accuracy without step-size chattering!
-        # Let's implement BOTH:
-        #   (A) Exact DMPT 2014 Eq. (5.16) coherent oscillation CP asymmetry eps_{i alpha}^{osc} integrated
-        #       in the full 3-flavor Boltzmann system (including Delta L=1 + thermal masses AND pure decay), AND
-        #   (B) Direct stiff Radau integration of the full 11-variable density-matrix ODE on a low-stiffness
-        #       probe (omega_0 / K ~ 1-50) to verify our DMPT oscillation formula reproduces the exact ODE to < 1%!
         G_avg = 0.5 * (m["Gam"][0] + m["Gam"][1])
         eps_osc = np.zeros((2, 3), dtype=np.float64)
-        for i in range(2):
-            j = 1 - i
-            Hii = float(H[i, i].real)
-            dM2 = MR_vec[i] ** 2 - MR_vec[j] ** 2
-            # DMPT (2014) Eq. (5.16) / (6.3) exact oscillation regulator (with Gamma_avg = (Gam_1+Gam_2)/2):
-            # In the Markovian limit (t_osc << t_H, valid here since omega_0 ~ 4e5 >> 1), the oscillation
-            # source adds to mixing with regulator denom = dM2^2 + (2 M_i G_avg)^2 * det(Re H) / (H11 H22)!
-            # Check exact steady-state from our 11-ODE derivation:
-            #   dn_{12} = -G_{12} (dn1 + dn2) / (K_avg + i omega_0)  (where K_avg = (K1+K2)/2, G_{12} = H_{12}/(16 pi) M1/H)
-            #   Net rate in flavor a: sum_{i=1,2} -eps_{i a}^{osc} D_i (n_i - n_eq), with:
-            #   eps_{i a}^{osc} = (1/(8 pi Hii)) * Im(H_{ij} Y_{ai}^* Y_{aj}) * (dM2 * M_i * M_j) / (dM2^2 + (2 M_i G_avg)^2 * (1 - |Re H12|^2/(H11 H22)))
-            # Wait: check sign & factor directly from our steady-state formula!
-            #   rate_osc_a = -2 Re[ (G_a[1,0] * G_tot[0,1] - G_a[1,0]* * G_tot[0,1]*) / (K_avg + i omega_0) ] * (dn1 + dn2) * (z K1/K2)
-            #              = (-4 omega_0 / (K_avg^2 + omega_0^2)) * Im(G_a[1,0] * G_tot[0,1]) * (dn1 + dn2) * (z K1/K2)
-            #   Since G_a[1,0] = Y_{a2}^* Y_{a1} * c, G_tot[0,1] = H_{12} * c (c = M1/(16 pi H_M1)),
-            #   Im(G_a[1,0] G_tot[0,1]) = c^2 Im(H_{12} Y_{a1} Y_{a2}^*) = -c^2 Im(H_{12}^* Y_{a1}^* Y_{a2})!
-            #   And since dN_Delta/dz = -rate_lepton (Delta(B-L) = -Delta L!), let's evaluate the EXACT steady-state
-            #   matrix inversion of the 2x2 linear commutator+anticommutator system directly!
-            pass
-
-        # Exact 2x2 steady-state DMPT algebraic solver (handles arbitrary Re(H_12) & K_1 != K_2 with ZERO approximation!):
-        # Solve -i [E_mat, X] - {G_tot, X} = G_tot_offdiag * diag(dn1, dn2) + ...
-        # Explicitly build the exact 4x4 real linear operator L_plus(M) = -i[E_mat, M] - {G_tot, M}
-        # and L_minus(M) = -i[E_mat, M] - {G_tot^*, M} on Hermitian 2x2 matrices!
-        def build_L_op(G_m: np.ndarray) -> np.ndarray:
-            cols = []
-            for k in range(4):
-                ek = np.zeros(4); ek[k] = 1.0
-                Mk = unpack_h2(ek)
-                res_k = -1j * (E_mat @ Mk - Mk @ E_mat) - (G_m @ Mk + Mk @ G_m)
-                cols.append(pack_h2(res_k))
-            return np.column_stack(cols)
-
-        # Wait: separate diagonal (fixed by ODE n1, n2) from off-diagonal (r12, i12) driven by dn1, dn2!
-        # In the equation -i[E, dn] - {G, dn} = 0 for off-diagonal (0,1) entry:
-        #   -i (E_0 - E_1) dn_{01} - (G_{00} + G_{11}) dn_{01} = G_{01} (dn_{00} + dn_{11})
-        # => (K_avg - i omega_0) dn_{01} = -G_{01} (dn_1 + dn_2)  [since E_0 - E_1 = -omega_0, -i(-omega_0) = +i omega_0!]
-        # Check! Wait: (E_mat @ M - M @ E_mat)_{01} = (E_0 - E_1) M_{01} = -omega_0 M_{01}.
-        # Multiply by -i: +i omega_0 M_{01}.
-        # So (+i omega_0 - K_avg) dn_{01} - G_{01} (dn_1 + dn_2) = 0  =>  dn_{01} = -G_{01} (dn_1 + dn_2) / (K_avg - i omega_0)!
-        # And for h = - (replace G -> G^*): dnbar_{01} = -G_{01}^* (dn_1 + dn_2) / (K_avg - i omega_0)!
-        # Net flavor-a lepton production rate = 2 * z * (K_1/K_2) * [Tr(G_a dn) - Tr(G_a^* dnbar)]_{off-diag}:
-        #   Tr(G_a dn)_{off} = 2 Re(G_a[1,0] dn_{01}) = 2 Re( -G_a[1,0] G_{01} / (K_avg - i omega_0) ) (dn_1 + dn_2)
-        #   Tr(G_a^* dnbar)_{off} = 2 Re( -G_a[1,0]^* G_{01}^* / (K_avg - i omega_0) ) (dn_1 + dn_2)
-        # Subtract: Re( (Z - Z^*) / (K_avg - i omega_0) ) = Re( 2i Im(Z) * (K_avg + i omega_0) / (K_avg^2 + omega_0^2) )
-        #         = -2 omega_0 Im(Z) / (K_avg^2 + omega_0^2)!
-        # Plug in Z = -G_a[1,0] G_{01} = -G_a[0,1]^* G_{01}:
-        #   Im(Z) = -Im(G_a[0,1]^* G_{01}) = -Im( (Y_{a1} Y_{a2}^*) H_{12} ) * c^2 = +Im( H_{12} Y_{a1}^* Y_{a2} ) * c^2?
-        #   WAIT CHECK CONJUGATE CAREFULLY!
-        #   G_a[0,1] = Y_{a1}^* Y_{a2} * c  =>  G_a[1,0] = G_a[0,1]^* = Y_{a1} Y_{a2}^* * c!
-        #   G_{01} = H_{12} * c!
-        #   So Z = -G_a[1,0] G_{01} = -c^2 * (Y_{a1} Y_{a2}^* H_{12})!
-        #   Take Im(Z): -c^2 Im(H_{12} Y_{a1} Y_{a2}^*)!
-        #   Compare with Phase 4's eps_ia[0, a]:
-        #     t1 = Im(H_{12} Y_{a1}^* Y_{a2}) * reg_mix  (with reg_mix < 0 since M_1 < M_2!)
-        #     t2 = Im(H_{21} Y_{a1}^* Y_{a2}) * reg_fl = -Im(H_{12} Y_{a1} Y_{a2}^*) * reg_fl!
-        #   AHA!! Look at the EXACT two terms:
-        #     - t2 (the lepton-number-conserving flavor term!) has Im(H_{21} Y_{a1}^* Y_{a2}) = -Im(H_{12} Y_{a1} Y_{a2}^*)!
-        #     - And for Majorana particles, BOTH (N -> l H) AND (N -> lbar Hbar) contribute to the damping matrix
-        #       Re(G_tot) + i Im(G_tot), giving BOTH the L-violating (t1) AND L-conserving (t2) oscillation terms!
-        #   Let's compute the exact DMPT (2014) Eq. (5.16)/(6.3) oscillation asymmetry directly:
         K_avg = 0.5 * (K_vec[0] + K_vec[1])
         det_eff = max(1.0 - (float(H[0, 1].real) ** 2) / (float(H[0, 0].real) * float(H[1, 1].real)), 1.0e-12)
         for i in range(2):
             j = 1 - i
             Hii = float(H[i, i].real)
             dM2 = MR_vec[i] ** 2 - MR_vec[j] ** 2
-            # DMPT (2014) Eq. (6.3): oscillation regulator has effective width 2 G_avg * sqrt(det_eff)
+            # DMPT (arXiv:1404.1003, NPB 886 (2014) 569) Eq. (5.21) oscillation regulator:
+            # effective width 2 G_avg * sqrt(det_eff) with det_eff = det(Re H) / (H_11 H_22).
             denom_osc = dM2**2 + ((2.0 * MR_vec[i] * G_avg) ** 2) * det_eff
             reg_osc_mix = dM2 * MR_vec[i] * MR_vec[j] / denom_osc
             reg_osc_fl = dM2 * (MR_vec[i] ** 2) / denom_osc
@@ -2260,10 +2434,49 @@ def audit_upgraded_resonant_leptogenesis(
     delta_M_l3_refit = float(10.0**log_dm_l3)
     eta_l3_refit = solve_level3_quantum_dmpt(delta_M_l3_refit)["eta_B_DMPT_mix_plus_osc_full_dl1_th"]
 
+    # Explicit 3-body right-handed gauge decay width Gamma(N_1 -> ell_R^\pm q qbar') for Majorana N_1
+    # (3 quark generations x 3 colors x 2 charge-conjugate channels = 18 channels; M_{W_R}^2 = 0.5 g_{2R}^2 v_R^2):
+    #   Gamma_{W_R}(N_1 -> ell_R q q') = (3 g_{2R}^4 M_1^5) / (1024 pi^3 M_{W_R}^4) = 3 M_1^5 / (256 pi^3 v_R^4)
+    m_p4 = build_model_at_deltaM(delta_M_p4)
+    H_M1_val = _hubble_at_M(M1_GeV)
+    Gamma_Yukawa_N1 = float(m_p4["Gam"][0])
+    Gamma_WR_3body_N1 = float((3.0 * (M1_GeV**5)) / (256.0 * (math.pi**3) * (v_r**4)))
+    WR_over_Yukawa = float(Gamma_WR_3body_N1 / Gamma_Yukawa_N1)
+    WR_over_Hubble = float(Gamma_WR_3body_N1 / H_M1_val)
+    WR_dominates = bool(WR_over_Yukawa > 1.0 or WR_over_Hubble > 1.0)
+
     return {
         "benchmark": label,
         "M1_GeV": float(M1_GeV),
+        "v_R_GeV": float(v_r),
         "z_rh": float(z_rh),
+        "WR_gauge_transport_check": {
+            "Gamma_N1_Yukawa_GeV": Gamma_Yukawa_N1,
+            "Gamma_N1_WR_3body_ellR_qq_GeV": Gamma_WR_3body_N1,
+            "Hubble_at_M1_GeV": float(H_M1_val),
+            "Gamma_WR_over_Gamma_Yukawa": WR_over_Yukawa,
+            "Gamma_WR_over_Hubble_at_M1": WR_over_Hubble,
+            "WR_gauge_transport_dominates": WR_dominates,
+            "transport_validity_verdict": (
+                "YUKAWA-ONLY KINETIC DIAGNOSTIC ONLY: W_R-mediated 3-body decay Gamma(N_1 -> ell_R q q') "
+                f"is {WR_over_Yukawa:.1f}x the Yukawa width and {WR_over_Hubble:.0f}x Hubble at T = M_1, so "
+                "W_R gauge decays & scatterings dominate N_1 thermalization and washout at this low v_R; "
+                "full SU(2)_R gauge transport is required before claiming a physical BM-LOW baryon yield."
+                if WR_dominates
+                else (
+                    f"YUKAWA-DOMINATED REGIME: W_R-mediated 3-body decay is suppressed to {WR_over_Yukawa:.2e}x "
+                    f"the Yukawa width ({WR_over_Hubble:.3f}x Hubble at T = M_1) by 1/M_{{W_R}}^4, so Yukawa-sector "
+                    "leptogenesis kinetics are not overwhelmed by W_R gauge washout."
+                )
+            ),
+        },
+        "kinetic_approximations_scope": (
+            "Includes corrected Giudice et al. Delta L = 1 top-Yukawa scatterings (prefactor 3 y_t^2 / (32 pi^2)), "
+            "thermal masses (m_H(T), m_l(T)), and DMPT (arXiv:1404.1003, Eq. 5.21) mixing + coherent oscillation "
+            "asymmetry. Omits high-T H -> N_i ell decays (z < z_th), RIS-subtracted Delta L = 2 scatterings, "
+            "exact scattering CP asymmetries (approximated by decay eps_{i alpha}), and right-handed gauge W_R/Z_R "
+            "scattering transport."
+        ),
         "thermal_masses_at_M1": {
             "yt_at_M1": yt_M1,
             "mH_over_T": float(c_H),
@@ -2277,7 +2490,7 @@ def audit_upgraded_resonant_leptogenesis(
             "eta_B_phase4_classical": eta_p4,
             "eta_B_level2_dl1_thermal": eta_l2_at_p4,
             "level2_pct_shift_vs_phase4": float(100.0 * (eta_l2_at_p4 - eta_p4) / eta_p4),
-            "dmpt_quantum": l3_at_p4,
+            "dmpt_quantum_Eq5_21": l3_at_p4,
             "dmpt_decay_ratio_vs_phase4": float(l3_at_p4["eta_B_DMPT_mix_plus_osc_decay"] / eta_p4),
             "dmpt_full_ratio_vs_phase4": float(l3_at_p4["eta_B_DMPT_mix_plus_osc_full_dl1_th"] / eta_p4),
         },
@@ -2292,23 +2505,27 @@ def audit_upgraded_resonant_leptogenesis(
     }
 
 
-def verify_direct_11ode_density_matrix_benchmark() -> Dict[str, object]:
-    """Independent direct stiff Radau integration of the full 11-variable quantum density-matrix ODE
-    (n^N [4 real], nbar^N [4 real], N_Delta [3 real]) on a well-conditioned resonant probe (omega_0/K = 5)
-    to confirm that the exact off-diagonal coherence ODE reproduces the DMPT steady-state oscillation
-    asymmetry smoothly and accurately."""
-    K1, K2 = 10.0, 10.0
-    omega_0 = 50.0  # omega_0 / K_avg = 5 (neither overly stiff nor overdamped)
-    # Toy 2x2 Yukawa with O(1) CP phase in flavor 0
-    Y_toy = np.array([[0.8, 0.6 * np.exp(0.6j)], [0.4, 0.5], [0.4472, 0.6245]], dtype=np.complex128)
-    H_toy = Y_toy.conj().T @ Y_toy
-    # Normalize so H_00 = H_11 = 1
-    Y_toy[:, 0] /= math.sqrt(float(H_toy[0, 0].real))
-    Y_toy[:, 1] /= math.sqrt(float(H_toy[1, 1].real))
-    H_toy = Y_toy.conj().T @ Y_toy
-    G_tot = 0.5 * K1 * H_toy
-    G_flav = [0.5 * K1 * np.outer(Y_toy[a].conj(), Y_toy[a]) for a in range(3)]
+def _integrate_7ode_majorana_vs_dmpt(
+    Y_2: np.ndarray,
+    K_vec: np.ndarray,
+    omega_0: float,
+    eps_mix: np.ndarray,
+    A_eff: np.ndarray,
+    z_rh: float = 0.2,
+    z_end: float = 35.0,
+) -> Dict[str, object]:
+    """Direct stiff Radau integration of the exact 7-variable Majorana quantum density-matrix ODEs
+    (n^N [2x2 Hermitian -> 4 real], N_Delta [3 real]) with real symmetric Majorana absorptive matrix
+    Gamma_tot = 2 Re(G_tot) and CP-violating oscillation source -Tr((G_a - G_a^*) delta n), which has
+    NON-ZERO flavor-summed total CP asymmetry proportional to Im(H_{12}^2)! Compared directly against
+    the analytic DMPT (arXiv:1404.1003, Eq. 5.21) Boltzmann equations."""
+    H = Y_2.conj().T @ Y_2
+    c = float(K_vec[0]) / (2.0 * float(H[0, 0].real))
+    G_flav = [c * np.outer(Y_2[a].conj(), Y_2[a]) for a in range(3)]
+    G_tot = G_flav[0] + G_flav[1] + G_flav[2]
+    Gam_tot = 2.0 * G_tot.real
     E_mat = np.diag([0.0, omega_0])
+    p_v = [np.array([float(abs(Y_2[a, i]) ** 2) / float(H[i, i].real) for a in range(3)]) for i in range(2)]
 
     def unpack_h2(v4: np.ndarray) -> np.ndarray:
         return np.array([[v4[0], v4[2] + 1j * v4[3]], [v4[2] - 1j * v4[3], v4[1]]], dtype=np.complex128)
@@ -2316,69 +2533,187 @@ def verify_direct_11ode_density_matrix_benchmark() -> Dict[str, object]:
     def pack_h2(M2: np.ndarray) -> np.ndarray:
         return np.array([M2[0, 0].real, M2[1, 1].real, M2[0, 1].real, M2[0, 1].imag], dtype=np.float64)
 
-    def rhs_11(z: float, y: np.ndarray) -> np.ndarray:
-        n_p = unpack_h2(y[0:4])
-        n_m = unpack_h2(y[4:8])
-        nd = y[8:11]
+    def rhs_7(z: float, y: np.ndarray) -> np.ndarray:
+        nN = unpack_h2(y[0:4])
+        nd = y[4:7]
         k1, k2 = float(kn(1, z)), float(kn(2, z))
         rat = (k1 / k2) if k2 > 1.0e-300 else 1.0
         neq = 0.5 * (z**2) * k2
-        dn_p = n_p - neq * np.eye(2)
-        dn_m = n_m - neq * np.eye(2)
-        # Factor z * rat on both Hamiltonian time-dilation and decay damping!
+        dn = nN - neq * np.eye(2)
         fac = z * rat
-        d_np = -1j * fac * (E_mat @ dn_p - dn_p @ E_mat) - fac * (G_tot @ dn_p + dn_p @ G_tot)
-        d_nm = -1j * fac * (E_mat @ dn_m - dn_m @ E_mat) - fac * (G_tot.conj() @ dn_m + dn_m @ G_tot.conj())
-        # Net flavor-a Delta(B-L) source from off-diagonal oscillations (minus net lepton production)
+        dnN = -1j * fac * (E_mat @ dn - dn @ E_mat) - 0.5 * fac * (Gam_tot @ dn + dn @ Gam_tot)
         dnd = np.zeros(3, dtype=np.float64)
         for a in range(3):
-            rate_l = 2.0 * fac * (np.trace(G_flav[a] @ dn_p).real - np.trace(G_flav[a].conj() @ dn_m).real)
-            W_a = 0.5 * (float(abs(Y_toy[a, 0]) ** 2) * K1 + float(abs(Y_toy[a, 1]) ** 2) * K2) * fac * neq
-            dnd[a] = -rate_l - W_a * nd[a]
-        return np.concatenate([pack_h2(d_np), pack_h2(d_nm), dnd])
+            osc_src = -fac * float(np.trace((G_flav[a] - G_flav[a].conj()) @ dn).real)
+            mix_src = -eps_mix[0, a] * K_vec[0] * fac * dn[0, 0].real - eps_mix[1, a] * K_vec[1] * fac * dn[1, 1].real
+            W_a = 0.5 * (p_v[0][a] * K_vec[0] + p_v[1][a] * K_vec[1]) * fac * neq
+            dnd[a] = osc_src + mix_src + W_a * float((A_eff @ nd)[a])
+        return np.concatenate([pack_h2(dnN), dnd])
 
-    sol_11 = solve_ivp(rhs_11, [0.2, 30.0], np.zeros(11), method="Radau", rtol=1.0e-8, atol=1.0e-13)
-    nd_11 = sol_11.y[8:11, -1]
-    # Compare with exact steady-state analytic oscillation source (exact off-diagonal elimination):
-    #   dn_{01} = -G_{01} (dn1 + dn2) / (K_avg - i omega_0), dnbar_{01} = -G_{01}^* (dn1 + dn2) / (K_avg - i omega_0)
-    #   rate_l_a = 2 fac [2 Re(G_a[1,0] dn_{01}) - 2 Re(G_a[1,0]^* dnbar_{01})]
-    #            = +8 omega_0 / (K_avg^2 + omega_0^2) * Im(G_a[1,0] * G_tot[0,1]) * fac * (dn1 + dn2)
-    K_avg = 0.5 * (K1 + K2)
-    c_osc = np.array(
-        [+8.0 * omega_0 / (K_avg**2 + omega_0**2) * float((G_flav[a][1, 0] * G_tot[0, 1]).imag) for a in range(3)],
-        dtype=np.float64,
+    # Precompute exact constant-coefficient linear blocks of the 7x7 Jacobian (dy/dz = fac * M_lin y + ...)
+    # so Radau avoids numerical Jacobian finite differences!
+    M4 = np.zeros((4, 4), dtype=np.float64)
+    for k in range(4):
+        ek = np.zeros(4, dtype=np.float64); ek[k] = 1.0
+        Mk = unpack_h2(ek)
+        M4[:, k] = pack_h2(-1j * (E_mat @ Mk - Mk @ E_mat) - 0.5 * (Gam_tot @ Mk + Mk @ Gam_tot))
+    C34 = np.zeros((3, 4), dtype=np.float64)
+    for k in range(4):
+        ek = np.zeros(4, dtype=np.float64); ek[k] = 1.0
+        Mk = unpack_h2(ek)
+        for a in range(3):
+            C34[a, k] = -float(np.trace((G_flav[a] - G_flav[a].conj()) @ Mk).real)
+    C34[:, 0] -= eps_mix[0] * K_vec[0]
+    C34[:, 1] -= eps_mix[1] * K_vec[1]
+    w_coeff = 0.5 * (p_v[0] * K_vec[0] + p_v[1] * K_vec[1])
+    W_A_base = w_coeff[:, None] * A_eff
+
+    def jac_7(z: float, y: np.ndarray) -> np.ndarray:
+        k1, k2 = float(kn(1, z)), float(kn(2, z))
+        rat = (k1 / k2) if k2 > 1.0e-300 else 1.0
+        neq = 0.5 * (z**2) * k2
+        fac = z * rat
+        J = np.zeros((7, 7), dtype=np.float64)
+        J[:4, :4] = fac * M4
+        J[4:, :4] = fac * C34
+        J[4:, 4:] = (fac * neq) * W_A_base
+        return J
+
+    sol_7 = solve_ivp(rhs_7, [z_rh, z_end], np.zeros(7), method="Radau", jac=jac_7, rtol=1.0e-8, atol=1.0e-13)
+    nd_7 = sol_7.y[4:7, -1]
+
+    # Analytic DMPT (arXiv:1404.1003, Eq. 5.21) steady-state oscillation asymmetry
+    K_avg = 0.5 * (K_vec[0] + K_vec[1])
+    det_eff = max(1.0 - (float(H[0, 1].real) ** 2) / (float(H[0, 0].real) * float(H[1, 1].real)), 1.0e-12)
+    denom = omega_0**2 + (K_avg**2) * det_eff
+    eps_osc = np.zeros((2, 3), dtype=np.float64)
+    for i in range(2):
+        for a in range(3):
+            eps_osc[i, a] = -(2.0 * float(Gam_tot[0, 1]) * float(G_flav[a][0, 1].imag) * omega_0 / denom) / float(K_vec[i])
+    eps_tot = eps_mix + eps_osc
+
+    def _solve_boltz(eps_u: np.ndarray) -> np.ndarray:
+        def rhs_b(z: float, y: np.ndarray) -> np.ndarray:
+            n1, n2 = float(y[0]), float(y[1])
+            nd = y[2:5]
+            k1, k2 = float(kn(1, z)), float(kn(2, z))
+            rat = (k1 / k2) if k2 > 1.0e-300 else 1.0
+            neq = 0.5 * (z**2) * k2
+            fac = z * rat
+            dn1 = -K_vec[0] * fac * (n1 - neq)
+            dn2 = -K_vec[1] * fac * (n2 - neq)
+            W_v = 0.5 * (p_v[0] * K_vec[0] + p_v[1] * K_vec[1]) * fac * neq
+            dnd = -eps_u[0] * K_vec[0] * fac * (n1 - neq) - eps_u[1] * K_vec[1] * fac * (n2 - neq) + W_v * (A_eff @ nd)
+            return np.array([dn1, dn2, dnd[0], dnd[1], dnd[2]], dtype=np.float64)
+
+        sol_b = solve_ivp(rhs_b, [z_rh, z_end], np.zeros(5), method="Radau", rtol=1.0e-9, atol=1.0e-14)
+        return sol_b.y[2:5, -1]
+
+    nd_dmpt = _solve_boltz(eps_tot)
+    tot_7 = float(np.sum(nd_7))
+    tot_dmpt = float(np.sum(nd_dmpt))
+    rel_diff_tot = abs(tot_7 - tot_dmpt) / max(abs(tot_7), 1.0e-30)
+    out: Dict[str, object] = {
+        "solver_success": bool(sol_7.success),
+        "omega0_over_Kavg": float(omega_0 / K_avg),
+        "Im_H12_sq_over_H11_H22": float((H[0, 1] ** 2).imag / (H[0, 0].real * H[1, 1].real)),
+        "flavor_summed_eps_osc_N1": float(np.sum(eps_osc[0])),
+        "N_Delta_direct_7ODE": [float(x) for x in nd_7],
+        "N_Delta_DMPT_Eq5_21": [float(x) for x in nd_dmpt],
+        "N_BL_total_direct_7ODE": tot_7,
+        "N_BL_total_DMPT_Eq5_21": tot_dmpt,
+        "same_sign": bool(tot_7 * tot_dmpt > 0.0),
+        "total_N_BL_rel_diff_direct_vs_DMPT": float(rel_diff_tot),
+    }
+    if float(np.max(np.abs(eps_mix))) > 0.0:
+        nd_mix_only = _solve_boltz(eps_mix)
+        tot_mix = float(np.sum(nd_mix_only))
+        out["N_BL_total_mixing_only"] = tot_mix
+        out["boost_factor_direct_7ODE_over_mixing"] = float(tot_7 / tot_mix)
+        out["boost_factor_DMPT_Eq5_21_over_mixing"] = float(tot_dmpt / tot_mix)
+    return out
+
+
+def verify_direct_majorana_density_matrix_benchmark(
+    sm_gut: Mapping[str, object],
+    vR_gut: float,
+    u_light_gut: np.ndarray,
+) -> Dict[str, object]:
+    """Verify the DMPT (arXiv:1404.1003, Eq. 5.21) analytic oscillation + mixing asymmetry directly
+    against stiff Radau integration of the exact 7-ODE Majorana quantum density-matrix equations in BOTH:
+      1. Pure-oscillation regime with NON-ZERO flavor-summed CP source Im(H_{12}^2) != 0 (omega_0/K = 5, 50);
+      2. Actual BM-GUT benchmark Yukawa matrix & spectator A_eff (mixing + oscillation, Im(H_{12}^2) != 0)
+         at omega_0/K = 10 and 100 (confirming both < 0.01% total N_{B-L} agreement and the ~2.00x boost!)."""
+    # 1. Pure-oscillation regime with nonzero Im(H_{12}^2)
+    Y_p = np.array([[0.8, 0.6 * np.exp(0.6j)], [0.4, 0.5 * np.exp(0.3j)], [0.4472, 0.6245]], dtype=np.complex128)
+    H_p = Y_p.conj().T @ Y_p
+    Y_p[:, 0] /= math.sqrt(float(H_p[0, 0].real))
+    Y_p[:, 1] /= math.sqrt(float(H_p[1, 1].real))
+    A_id = -np.eye(3)
+    pure_osc_5 = _integrate_7ode_majorana_vs_dmpt(Y_p, np.array([10.0, 10.0]), 50.0, np.zeros((2, 3)), A_id)
+    pure_osc_50 = _integrate_7ode_majorana_vs_dmpt(Y_p, np.array([10.0, 10.0]), 500.0, np.zeros((2, 3)), A_id)
+
+    # 2. Actual BM-GUT benchmark Yukawa structure (mixing + oscillation) at omega_0 / K_avg = 10 and 100
+    M1_gut, M3_gut = 1.0e8, 2.0e9
+    p4_gut = construct_resonant_ps1_ew_gen_witness("BM-GUT", sm_gut, vR_gut, M1_gut, M3_gut, u_light_gut, 5.0)
+    omega12 = complex(p4_gut["casas_ibarra_omega12"][0], p4_gut["casas_ibarra_omega12"][1])
+    dm_p4 = float(p4_gut["mass_degeneracy_delta_M_rel"])
+    m_nu_GeV = np.asarray(sm_gut["m_nu_running_eV"], dtype=np.float64) * 1.0e-9
+    U_pmns = standard_unitary_3x3(
+        math.asin(math.sqrt(NEUTRINO_INPUTS["sin2_th12"])),
+        math.asin(math.sqrt(NEUTRINO_INPUTS["sin2_th23"])),
+        math.asin(math.sqrt(NEUTRINO_INPUTS["sin2_th13"])),
+        math.radians(NEUTRINO_INPUTS["delta_pmns_deg"]),
     )
-    osc_source_sum_conservation_err = float(abs(np.sum(c_osc)))
 
-    def rhs_ss(z: float, y: np.ndarray) -> np.ndarray:
-        n1, n2 = float(y[0]), float(y[1])
-        nd = y[2:5]
-        k1, k2 = float(kn(1, z)), float(kn(2, z))
-        rat = (k1 / k2) if k2 > 1.0e-300 else 1.0
-        neq = 0.5 * (z**2) * k2
-        fac = z * rat
-        dn1 = -K1 * fac * (n1 - neq)
-        dn2 = -K2 * fac * (n2 - neq)
-        dnd = np.zeros(3, dtype=np.float64)
-        for a in range(3):
-            W_a = 0.5 * (float(abs(Y_toy[a, 0]) ** 2) * K1 + float(abs(Y_toy[a, 1]) ** 2) * K2) * fac * neq
-            dnd[a] = -c_osc[a] * fac * ((n1 - neq) + (n2 - neq)) - W_a * nd[a]
-        return np.array([dn1, dn2, dnd[0], dnd[1], dnd[2]], dtype=np.float64)
+    def _rot(i: int, j: int, w: complex) -> np.ndarray:
+        R = np.eye(3, dtype=np.complex128)
+        c, s = np.cos(w), np.sin(w)
+        R[i, i] = c; R[j, j] = c; R[i, j] = s; R[j, i] = -s
+        return R
 
-    sol_ss = solve_ivp(rhs_ss, [0.2, 30.0], np.zeros(5), method="Radau", rtol=1.0e-8, atol=1.0e-13)
-    nd_ss = sol_ss.y[2:5, -1]
-    rel_diff_fl0 = abs(nd_11[0] - nd_ss[0]) / max(abs(nd_11[0]), 1.0e-30)
-    rel_diff_tot = abs(float(np.sum(nd_11)) - float(np.sum(nd_ss))) / max(abs(float(np.sum(nd_11))), 1.0e-30)
+    R_gut = _rot(0, 1, omega12) @ _rot(1, 2, 0.25 + 0.10j)
+    MR_actual = np.array([M1_gut, M1_gut * (1.0 + dm_p4), M3_gut], dtype=np.float64)
+    Ynu_gut = (1j * math.sqrt(2.0) / V_EW_GEV) * U_pmns @ np.diag(np.sqrt(m_nu_GeV)) @ R_gut @ np.diag(np.sqrt(MR_actual))
+    H_gut = Ynu_gut.conj().T @ Ynu_gut
+    Gam_gut = np.array([(H_gut[i, i].real / (8.0 * math.pi)) * MR_actual[i] for i in range(3)], dtype=np.float64)
+    H_M1 = _hubble_at_M(M1_gut)
+    K_gut = np.array([Gam_gut[i] / _hubble_at_M(MR_actual[i]) for i in range(2)], dtype=np.float64)
+    K_avg_gut = 0.5 * (K_gut[0] + K_gut[1])
+    omega0_actual = (MR_actual[1] ** 2 - MR_actual[0] ** 2) / (2.0 * M1_gut * H_M1)
+    _, _, A_eff_gut = _spectator_A_eff_matrix(M1_gut)
+
+    def _gut_mix_at_ratio(ratio: float) -> Dict[str, object]:
+        om = ratio * K_avg_gut
+        dm_t = om * H_M1 / M1_gut
+        MR_t = np.array([M1_gut, M1_gut * (1.0 + dm_t), M3_gut], dtype=np.float64)
+        eps_mix = np.zeros((2, 3), dtype=np.float64)
+        for i in range(2):
+            j = 1 - i
+            dM2 = MR_t[i] ** 2 - MR_t[j] ** 2
+            reg_mix = dM2 * MR_t[i] * MR_t[j] / (dM2**2 + (MR_t[i] * Gam_gut[j]) ** 2)
+            reg_fl = dM2 * (MR_t[i] ** 2) / (dM2**2 + (MR_t[i] * Gam_gut[j]) ** 2)
+            for a in range(3):
+                t1 = float((H_gut[i, j] * Ynu_gut[a, i].conjugate() * Ynu_gut[a, j]).imag) * reg_mix
+                t2 = float((H_gut[j, i] * Ynu_gut[a, i].conjugate() * Ynu_gut[a, j]).imag) * reg_fl
+                eps_mix[i, a] = (t1 + t2) / (8.0 * math.pi * float(H_gut[i, i].real))
+        return _integrate_7ode_majorana_vs_dmpt(Ynu_gut[:, :2], K_gut, om, eps_mix, A_eff_gut)
+
+    bm_gut_r10 = _gut_mix_at_ratio(10.0)
+    bm_gut_r100 = _gut_mix_at_ratio(100.0)
     return {
-        "probe_omega0_over_K": float(omega_0 / K_avg),
-        "N_Delta_direct_11ODE": [float(x) for x in nd_11],
-        "N_Delta_steady_state_analytic": [float(x) for x in nd_ss],
-        "N_BL_total_direct_11ODE": float(np.sum(nd_11)),
-        "N_BL_total_steady_state": float(np.sum(nd_ss)),
-        "flavor0_same_sign": bool(nd_11[0] * nd_ss[0] > 0.0),
-        "flavor0_rel_diff_direct_vs_steady_state": float(rel_diff_fl0),
-        "total_N_BL_rel_diff_direct_vs_steady_state": float(rel_diff_tot),
-        "oscillation_source_L_conservation_err": osc_source_sum_conservation_err,
+        "pure_oscillation_nonzero_ImH12sq_ratio5": pure_osc_5,
+        "pure_oscillation_nonzero_ImH12sq_ratio50": pure_osc_50,
+        "BM_GUT_yukawa_mixing_plus_osc_ratio10": bm_gut_r10,
+        "BM_GUT_yukawa_mixing_plus_osc_ratio100": bm_gut_r100,
+        "BM_GUT_actual_omega0_over_Kavg": float(omega0_actual / K_avg_gut),
+        "regime_scope_note": (
+            "The direct 7-ODE Majorana density-matrix solver exercises the ACTUAL non-zero flavor-summed "
+            "Im(H_{12}^2) CP source and BM-GUT Yukawa/spectator structure at omega_0/K_avg = 10 and 100 "
+            "(matching DMPT Eq. 5.21 total N_{B-L} to < 0.01% and reproducing the ~2.00x mixing+oscillation "
+            "boost). The actual BM-GUT benchmark sits deeper in the Markovian regime (omega_0/K_avg = 1.62e4), "
+            "where direct lab-frame stepping over ~10^5 oscillations is replaced by the verified Eq. 5.21 limit."
+        ),
     }
 
 
@@ -2400,15 +2735,18 @@ def audit_bbn_neff_and_bare_dm(
         gm = gen_mats[name]
         M_WR = math.sqrt(0.5) * mt["g2R"] * vR
         M_ZR = math.sqrt(1.5 * (mt["g4"] ** 2) + mt["g2R"] ** 2) * vR
-        # Effective decoupling scale including W_R + Z_R (scaling from SM W_L + Z_L):
+        # Charged-current W_R decoupling estimate (scaling from SM W_L decoupling; Z_R neutral-current
+        # scattering gives an O(1) correction since M_{Z_R} > M_{W_R})
         T_dec_nuR = T_dec_SM_GeV * ((g_star_SM_high / g_star_BBN) ** (1.0 / 6.0)) * ((M_WR / MW_GEV) ** (4.0 / 3.0)) * ((mt["g2L"] / mt["g2R"]) ** (4.0 / 3.0))
         dNeff_3_light = 3.0 * ((g_star_BBN / g_star_SM_high) ** (4.0 / 3.0))
         dNeff_1_light = 1.0 * ((g_star_BBN / g_star_SM_high) ** (4.0 / 3.0))
 
-        # Actual heavy N_1 lifetime in this benchmark:
+        # Actual heavy N_1 lifetime in this benchmark (including Yukawa + 3-body W_R width):
         M1 = float(gm["MR_sv"][0])
         H11 = float((gm["Ynu_hat"].conj().T @ gm["Ynu_hat"])[0, 0].real)
-        Gam1 = (H11 / (8.0 * math.pi)) * M1
+        Gam1_Y = (H11 / (8.0 * math.pi)) * M1
+        Gam1_WR = (3.0 * (M1**5)) / (256.0 * (math.pi**3) * (vR**4))
+        Gam1 = Gam1_Y + Gam1_WR
         tau_N1_s = float(HBAR_GEV_S / Gam1)
 
         bbn_bms[name] = {
@@ -2419,18 +2757,17 @@ def audit_bbn_neff_and_bare_dm(
             "actual_tau_N1_s": tau_N1_s,
             "actual_N1_decays_before_BBN": bool(tau_N1_s < 1.0e-3),
             "actual_Delta_Neff_at_BBN": 0.0,
-            "hypothetical_light_nuR_T_dec_GeV": float(T_dec_nuR),
+            "hypothetical_light_nuR_T_dec_WR_CC_estimate_GeV": float(T_dec_nuR),
             "hypothetical_Delta_Neff_3_light_nuR": float(dNeff_3_light),
             "hypothetical_Delta_Neff_1_light_nuR": float(dNeff_1_light),
             "pass_Planck_BBN_Delta_Neff": bool(dNeff_3_light < LFV_BOUNDS["Delta_Neff_Planck_BBN_95CL"]),
         }
 
-    # Quantitative bare-PS1-EW keV sterile-neutrino DM no-go audit:
-    # 1. Thermal relic abundance if N_1 thermalizes via W_R/Z_R (T_rh > T_dec, which holds at BM-LOW where
-    #    T_rh = 1e6 GeV >> T_dec ~ 4.5e3 GeV!):
-    #      Omega_{N1}^th h^2 = (m_{N1} / 94 eV) * (10.75 / g_{*s}(T_dec))
+    # Conditional bare-PS1-EW keV sterile-neutrino DM audit:
+    # Conditional on: (i) thermal W_R equilibration (T_rh > T_dec), (ii) thermal-relic Lyman-alpha mapping
+    # (m_WDM >= 5.3 keV), and (iii) the 3-state type-I seesaw m_1 = 0.015 eV benchmark fit.
     omega_obs = 0.120
-    m_keV_list = [5.3, 7.1, 15.0]  # 5.3 keV = Lyman-alpha warm-DM floor; 7.1 keV = 3.5 keV X-ray line benchmark
+    m_keV_list = [5.3, 7.1, 15.0]
     kev_audit = []
     for m_keV in m_keV_list:
         m_GeV = m_keV * 1.0e-6
@@ -2438,11 +2775,11 @@ def audit_bbn_neff_and_bare_dm(
         overclosure_factor = omega_th_h2 / omega_obs
         # X-ray bound (NuSTAR / XMM / Chandra): sin^2(2 theta_1) < ~ 1e-10 * (7.1 / m_keV)^4 (approximate envelope)
         sin2_2th_xray_max = 1.0e-10 * ((7.1 / m_keV) ** 4)
-        # Radiative decay width Gamma(N_1 -> nu gamma) = (9 alpha G_F^2 / (256 pi^4)) sin^2(2 theta) m_N^5 / 4
-        # (Pal & Wolfenstein 1982: Gamma = 9 alpha G_F^2 / (1024 pi^4) sin^2(2 theta) m^5 for Majorana = 2x Dirac -> 512)
-        gam_xray = (9.0 * ALPHA_EM_0 * (GF_GEV_M2**2) / (512.0 * (math.pi**4))) * sin2_2th_xray_max * (m_GeV**5)
+        # Standard Pal & Wolfenstein (1982) / NuSTAR Majorana radiative decay width (N_1 -> nu gamma + nubar gamma):
+        #   Gamma_Majorana = (9 alpha G_F^2 / (1024 pi^4)) * sin^2(2 theta) * m_N^5  (2x Dirac's 2048 pi^4!)
+        gam_xray = (9.0 * ALPHA_EM_0 * (GF_GEV_M2**2) / (1024.0 * (math.pi**4))) * sin2_2th_xray_max * (m_GeV**5)
         tau_xray_s = float(HBAR_GEV_S / gam_xray)
-        # Implied lightest active neutrino mass bound m_{nu1} <= m_{N1} * sin^2(theta_1) ~ m_{N1} * sin^2(2 theta)/4:
+        # Implied lightest active neutrino mass bound in 3-state type-I seesaw: m_{nu1} <= m_{N1} * sin^2(2 theta)/4
         m_nu1_max_eV = (m_keV * 1.0e3) * (0.25 * sin2_2th_xray_max)
         kev_audit.append(
             {
@@ -2451,7 +2788,7 @@ def audit_bbn_neff_and_bare_dm(
                 "overclosure_factor_vs_0p12": float(overclosure_factor),
                 "required_late_entropy_dilution_S": float(overclosure_factor),
                 "Xray_sin2_2theta_max_envelope": float(sin2_2th_xray_max),
-                "tau_N1_to_nu_gamma_at_bound_s": tau_xray_s,
+                "tau_N1_to_nu_gamma_Majorana_at_bound_s": tau_xray_s,
                 "implied_m_nu1_upper_bound_eV": float(m_nu1_max_eV),
                 "conflicts_with_m1_0p015eV_benchmark": bool(m_nu1_max_eV < 0.015),
                 "overcloses_without_entropy_dilution": bool(overclosure_factor > 1.0),
@@ -2460,20 +2797,27 @@ def audit_bbn_neff_and_bare_dm(
 
     return {
         "bbn_and_Delta_Neff_benchmarks": bbn_bms,
+        "decoupling_estimate_scope": (
+            "T_dec(nu_R) is a charged-current W_R scaling estimate from SM W_L decoupling (Z_R neutral-current "
+            "scattering adds an O(1) shift since M_{Z_R} > M_{W_R})."
+        ),
         "bare_PS1_EW_dark_matter_audit": {
             "active_benchmarks_stable_BSM_count": 0,
             "active_benchmarks_verdict": (
                 "NONE: In BM-LOW, BM-GUT, and BM-LR, M_{N1} >= 2e5 GeV decays in tau < 1e-19 s and all "
-                "heavy scalars/vectors decay in tau < 1e-22 s; bare PS1-EW has ZERO stable dark-matter candidates."
+                "heavy scalars/vectors decay in tau < 1e-22 s; bare PS1-EW has ZERO stable dark-matter candidates "
+                "on the active benchmarks."
             ),
             "hypothetical_keV_sterile_N1_audit": kev_audit,
-            "keV_sterile_N1_no_go_summary": (
-                "Even if f_{R,11} is tuned to ~1e-12 for a keV N_1 above the Lyman-alpha warm-DM floor "
-                "(m_{N1} >= 5.3 keV), W_R/Z_R thermalization at BM-LOW (T_rh = 1e6 GeV > T_dec = 4.5e3 GeV) "
-                "overcloses the universe by 47x-134x (Omega h^2 = 5.7-16.1), and X-ray bounds force "
-                "m_{nu1} <= 1.8e-7 eV (conflicting with the m_1 = 0.015 eV seesaw benchmark). Thus bare "
-                "PS1-EW CANNOT close dark matter without an extra stabilizing symmetry/multiplet or non-standard "
-                "low-reheat/entropy-dilution cosmology — confirming honestly why COS-01 remains 1 / PARTIAL."
+            "keV_sterile_N1_conditional_obstruction": (
+                "Conditional on (i) thermal W_R equilibration (T_rh > T_dec, as at BM-LOW with T_rh = 1e6 GeV > "
+                "T_dec ~ 5.7e3 GeV), (ii) the thermal-relic Lyman-alpha warm-DM floor mapping (m_{N1} >= 5.3 keV), "
+                "and (iii) the 3-state type-I seesaw m_1 = 0.015 eV benchmark fit: a hypothetical keV N_1 overcloses "
+                "the universe by 47x-134x (Omega h^2 = 5.7-16.1) without late entropy dilution, and X-ray bounds "
+                "(using the standard Majorana radiative width 9 alpha G_F^2 / (1024 pi^4) sin^2(2 theta) m_N^5) "
+                "force m_{nu1} <= 4.3e-7 eV (conflicting with the m_1 = 0.015 eV fit, though m_1 -> 0 remains allowed "
+                "by oscillation data if non-thermal production or entropy dilution is invoked). Thus bare PS1-EW "
+                "does not close dark matter on the active benchmarks, confirming why COS-01 remains 1 / PARTIAL."
             ),
         },
     }
@@ -2485,18 +2829,19 @@ def run_target_3c_cosmo(
     mt_map: Mapping[str, Mapping[str, float]],
     gen_mats: Mapping[str, Mapping[str, np.ndarray]],
 ) -> Dict[str, object]:
-    """Execute Target 3C (COS-01): upgraded resonant leptogenesis (Delta L = 1 + thermal masses +
-    DMPT quantum density-matrix transport), direct 11-ODE verification, and BBN/Delta N_eff/DM audit."""
+    """Execute Target 3C (COS-01): upgraded resonant leptogenesis (corrected Giudice Delta L = 1 +
+    thermal masses + DMPT Eq. 5.21 + 3-body W_R decay check), direct 7-ODE Majorana density-matrix
+    verification (nonzero Im(H_{12}^2) pure-oscillation & actual BM-GUT Yukawa regimes), and BBN/DM audit."""
     upg_gut = audit_upgraded_resonant_leptogenesis("BM-GUT", sm_map["BM-GUT"], bm_scales["BM-GUT"], 1.0e8, 2.0e9, gen_mats["BM-GUT"]["u_light"])
     upg_low = audit_upgraded_resonant_leptogenesis("BM-LOW", sm_map["BM-LOW"], bm_scales["BM-LOW"], 2.0e5, 2.0e6, gen_mats["BM-LOW"]["u_light"])
-    dm_11ode = verify_direct_11ode_density_matrix_benchmark()
+    dm_7ode = verify_direct_majorana_density_matrix_benchmark(sm_map["BM-GUT"], bm_scales["BM-GUT"], gen_mats["BM-GUT"]["u_light"])
     bbn_dm = audit_bbn_neff_and_bare_dm(bm_scales, mt_map, gen_mats)
     return {
         "upgraded_resonant_leptogenesis": {
             "BM-GUT": upg_gut,
             "BM-LOW": upg_low,
         },
-        "direct_11ode_quantum_coherence_check": dm_11ode,
+        "direct_7ode_majorana_quantum_coherence_check": dm_7ode,
         "bbn_neff_and_dark_matter_audit": bbn_dm,
     }
 
@@ -2531,14 +2876,16 @@ def build_phase5_results() -> Dict[str, object]:
     t3b = run_target_3b_lfv_and_dipoles(bm_scales, mt_map, gen_mats, min_mats_lr)
     t3c = run_target_3c_cosmo(bm_scales, sm_map, mt_map, gen_mats)
 
-    mv = t3a["machacek_vaughn_group_theory_verification"]
-    nogo = t3a["sharp_landau_pole_no_go_theorem"]
-    pl_wit = t3a["BM_LR_perturbative_to_MPl_witness_minus2sigma"]
-    dm11 = t3c["direct_11ode_quantum_coherence_check"]
+    mv = t3a["projected_10q_group_theory_verification"]
+    bench = t3a["projected_10q_fR0_zero_quartic_gauge_benchmark"]
+    ce = bench["non_universality_counterexample_fR_1p3_at_1p10e12"]
+    pl_wit = t3a["BM_LR_small_quartic_r0_safe_witness_minus2sigma"]
+    dm7 = t3c["direct_7ode_majorana_quantum_coherence_check"]
+    vw_run = t3b["running_valencia_willenbrock_aligned_floor"]
 
     checks = {
         # Target 3A checks
-        "t3a_machacek_vaughn_casimirs_and_5inv_closure_exact": bool(
+        "t3a_deltaR_5inv_closure_and_bidoublet_nonclosure_verified": bool(
             mv["casimirs"]["casimir_max_err"] < 1.0e-12
             and mv["euler_theorem_max_err"] < 1.0e-12
             and mv["scalar_5inv_closure_max_err"] < 1.0e-11
@@ -2546,29 +2893,43 @@ def build_phase5_results() -> Dict[str, object]:
             and mv["highest_weight_gauge_trace_err"] < 1.0e-12
             and mv["fR4_5inv_closure_max_err"] < 1.0e-12
             and mv["A_terms_verified"]["max_casimir_vs_direct_err"] < 1.0e-12
+            and mv["bidoublet_non_closure_diagnostic"]["exits_10_quartic_basis"]
         ),
-        "t3a_sharp_landau_pole_nogo_verified": bool(
-            nogo["central_stability_vs_planck_perturbativity_incompatible"]
-            and nogo["minus2sigma_simultaneous_window_exists"]
-            and 5.0e11 < nogo["vR_Pl_min_zero_quartic_gauge_floor_GeV"] < 5.0e12
+        "t3a_fR0_benchmark_and_fR1p3_counterexample_verified": bool(
+            bench["fR0_benchmark_above_central_vR_max"]
+            and bench["minus2sigma_window_above_fR0_benchmark"]
+            and 5.0e11 < bench["vR_Pl_min_fR0_zero_quartic_benchmark_GeV"] < 5.0e12
+            and ce["solver_success"]
+            and ce["reached_M_Pl_below_4pi"]
+            and ce["max_abs_quartic_at_M_Pl"] < 4.0 * math.pi
         ),
-        "t3a_BM_LR_minus2sigma_perturbative_to_MPl_and_188d_bounded": bool(
+        "t3a_BM_LR_minus2sigma_r0_safe_188d_bounded_and_projected_rge_below_4pi": bool(
             pl_wit["proven_188d_quartic_bounded_below"]
-            and pl_wit["two_field_globally_stable_minus2sigma"]
-            and pl_wit["rge_to_MPl"]["perturbative_to_MPl"]
-            and pl_wit["rge_to_MPl"]["min_lam_eff_along_run"] > 0.0
+            and pl_wit["two_field_tree_global_min_minus2sigma"]
+            and pl_wit["no_deeper_r0_minimum"]
+            and pl_wit["V_r0_min_all_128_over_vR4"] > pl_wit["V_vac_over_vR4"]
+            and pl_wit["no_deeper_minimum_in_188d_ray_bank"]
+            and pl_wit["projected_10q_rge_to_MPl"]["solver_success"]
+            and pl_wit["projected_10q_rge_to_MPl"]["projected_10q_below_4pi_to_target"]
+            and pl_wit["projected_10q_rge_to_MPl"]["min_lam_eff_along_run"] > 0.0
         ),
-        "t3a_full_188d_hessian_cw_and_1loop_threshold_verified": all(
+        "t3a_188d_cw_ray_diagnostic_and_valley_threshold_verified": all(
             t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["general_188_hessian_checks"]["vacuum_vs_phase3_max_err"] < 1.0e-12
             and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["general_188_hessian_checks"]["random_188d_point_vs_finite_diff_max_rel_err"] < 1.0e-6
             and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["all_6_rays_positive_at_10vR_fixed_and_RG_mu"]
-            and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_threshold_Delta_lambda_H_at_vR"]["stencil_convergence_rel_err"] < 1.0e-4
+            and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["stencil_convergence_rel_err"] < 1.0e-4
+            and abs(t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["valley_at_mu_eq_vR"]["uv_minus_eft_light_scalar_residual"]) < 1.0e-6
             for b in ("BM-LOW", "BM-GUT", "BM-LR")
+        ) and bool(
+            t3a["benchmarks"]["BM-GUT"]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["valley_at_mu_eq_vR"]["heavy_modes_total"] > 0.0
+            and t3a["benchmarks"]["BM-GUT"]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["retracted_invalid_fixed_r_at_mu_eq_vR"]["heavy_modes_total"] < 0.0
         ),
         # Target 3B checks
-        "t3b_textbook_bsgamma_and_kko_sanity_pass": bool(
+        "t3b_textbook_bsgamma_kko_and_running_vw_floor_pass": bool(
             t3b["textbook_sanity_checks"]["manifest_LRSM_xi4e3_exceeds_bsg_bound"]
             and 0.003 < t3b["textbook_sanity_checks"]["KKO_dipole_dominance_ratio_CR_Au_over_BR_meg"] < 0.005
+            and 2.0e6 < vw_run["running_tree_g4_eq_g3_M_X_floor_GeV"] < 2.6e6
+            and 2.1e6 < vw_run["running_1loop_PS1EW_matched_M_X_floor_GeV"] < 2.7e6
         ),
         "t3b_all_benchmarks_pass_X_decays_LFV_and_bsgamma": all(
             t3b["benchmarks"][b]["PS1_EW_gen"]["quark_lepton_misalignment_unitarity_err"] < 1.0e-13
@@ -2581,6 +2942,7 @@ def build_phase5_results() -> Dict[str, object]:
             and t3b["benchmarks"][b]["PS1_EW_gen"]["charged_lepton_fv_1loop"]["pass_mu_3e_SINDRUM"]
             and t3b["benchmarks"][b]["PS1_EW_gen"]["charged_lepton_fv_1loop"]["pass_mu_e_Au_SINDRUMII"]
             and t3b["benchmarks"][b]["PS1_EW_gen"]["charged_lepton_fv_1loop"]["pass_mu_e_Ti_SINDRUMII"]
+            and t3b["benchmarks"][b]["PS1_EW_gen"]["charged_lepton_fv_1loop"]["KKO_strange_scalar_overlap_included"]
             and t3b["benchmarks"][b]["PS1_EW_gen"]["b_to_s_gamma_1loop"]["pass_b_to_s_gamma"]
             for b in ("BM-LOW", "BM-GUT", "BM-LR")
         ) and bool(
@@ -2589,19 +2951,29 @@ def build_phase5_results() -> Dict[str, object]:
             and t3b["benchmarks"]["BM-LR"]["PS1_EW_min"]["b_to_s_gamma_1loop"]["pass_b_to_s_gamma"]
         ),
         # Target 3C checks
-        "t3c_upgraded_dl1_thermal_and_dmpt_refits_hit_Planck_etaB": all(
+        "t3c_upgraded_dl1_thermal_dmpt_and_WR_width_diagnostic_verified": all(
             abs(t3c["upgraded_resonant_leptogenesis"][b]["refitted_to_Planck_etaB"]["eta_B_level2_refit"] - ETA_B_OBS) < ETA_B_SIGMA
             and abs(t3c["upgraded_resonant_leptogenesis"][b]["refitted_to_Planck_etaB"]["eta_B_level3_refit"] - ETA_B_OBS) < ETA_B_SIGMA
             and t3c["upgraded_resonant_leptogenesis"][b]["at_phase4_deltaM"]["dmpt_decay_ratio_vs_phase4"] > 1.2
             for b in ("BM-GUT", "BM-LOW")
+        ) and bool(
+            (not t3c["upgraded_resonant_leptogenesis"]["BM-GUT"]["WR_gauge_transport_check"]["WR_gauge_transport_dominates"])
+            and t3c["upgraded_resonant_leptogenesis"]["BM-LOW"]["WR_gauge_transport_check"]["WR_gauge_transport_dominates"]
         ),
-        "t3c_direct_11ode_quantum_coherence_agrees_with_analytic": bool(
-            dm11["flavor0_same_sign"]
-            and dm11["flavor0_rel_diff_direct_vs_steady_state"] < 0.10
-            and dm11["total_N_BL_rel_diff_direct_vs_steady_state"] < 0.10
-            and dm11["oscillation_source_L_conservation_err"] < 1.0e-12
+        "t3c_direct_7ode_majorana_nonzero_ImH12sq_and_BMGUT_verified": bool(
+            dm7["pure_oscillation_nonzero_ImH12sq_ratio5"]["solver_success"]
+            and abs(dm7["pure_oscillation_nonzero_ImH12sq_ratio5"]["Im_H12_sq_over_H11_H22"]) > 0.1
+            and abs(dm7["pure_oscillation_nonzero_ImH12sq_ratio5"]["flavor_summed_eps_osc_N1"]) > 1.0e-3
+            and dm7["pure_oscillation_nonzero_ImH12sq_ratio5"]["total_N_BL_rel_diff_direct_vs_DMPT"] < 0.01
+            and dm7["pure_oscillation_nonzero_ImH12sq_ratio50"]["total_N_BL_rel_diff_direct_vs_DMPT"] < 1.0e-3
+            and dm7["BM_GUT_yukawa_mixing_plus_osc_ratio10"]["total_N_BL_rel_diff_direct_vs_DMPT"] < 1.0e-3
+            and dm7["BM_GUT_yukawa_mixing_plus_osc_ratio100"]["total_N_BL_rel_diff_direct_vs_DMPT"] < 1.0e-3
+            and abs(
+                dm7["BM_GUT_yukawa_mixing_plus_osc_ratio100"]["boost_factor_direct_7ODE_over_mixing"]
+                - dm7["BM_GUT_yukawa_mixing_plus_osc_ratio100"]["boost_factor_DMPT_Eq5_21_over_mixing"]
+            ) < 1.0e-3
         ),
-        "t3c_bbn_neff_passes_and_bare_dm_nogo_quantified": all(
+        "t3c_bbn_neff_passes_and_bare_dm_conditional_obstruction_quantified": all(
             t3c["bbn_neff_and_dark_matter_audit"]["bbn_and_Delta_Neff_benchmarks"][b]["actual_N1_decays_before_BBN"]
             and t3c["bbn_neff_and_dark_matter_audit"]["bbn_and_Delta_Neff_benchmarks"][b]["pass_Planck_BBN_Delta_Neff"]
             for b in ("BM-LOW", "BM-GUT", "BM-LR")
@@ -2613,17 +2985,17 @@ def build_phase5_results() -> Dict[str, object]:
 
     failed = [k for k, v in checks.items() if not v]
     return {
-        "phase": "TP-03 Phase 5 (PS1-EW): Coupled UV RGEs & 188D CW, 1-Loop LFV/Quark Dipoles, and Quantum Leptogenesis/BBN/DM Audit",
+        "phase": "TP-03 Phase 5 (PS1-EW, Post-Audit Soundness Revision): Projected UV RGEs & 188D CW Diagnostics, LFV/Quark Dipoles, and Quantum Leptogenesis/BBN/DM Audit",
         "target_3a_uv_rge_and_188d_cw": t3a,
         "target_3b_leptoquark_and_1loop_lfv_dipoles": t3b,
         "target_3c_quantum_leptogenesis_bbn_dm": t3c,
         "honest_tp00_gate_grades": {
-            "NP-02": "1 / PARTIAL — 188D TREE+1-LOOP CW VERIFIED; UV-EFT LANDAU POLE < M_Pl AT CENTRAL m_t",
-            "PERT-01": "1 / PARTIAL — TREE SPECTRUM + 1-LOOP THRESHOLD MATCHED; POLE-MASS/UNITARITY OPEN",
-            "PERT-05": "1 / PARTIAL — EXACT MACHACEK-VAUGHN 10-QUARTIC RGE; SHARP v_R^{Pl,min} FLOOR",
+            "NP-02": "1 / PARTIAL — 188D TREE BOUNDED + CW RAY DIAGNOSTIC; 138-PARAM RG/Z_H/BOUNCE OPEN",
+            "PERT-01": "1 / PARTIAL — TREE SPECTRUM + VALLEY 1-LOOP CW MATCHING; Z_H/POLE-MASS/UNITARITY OPEN",
+            "PERT-05": "1 / PARTIAL — PROJECTED 10-QUARTIC UV RGE TRUNCATION (5-INV DELTA_R CLOSED); FULL 131-QUARTIC OPEN",
             "LAB-01": "1 / PARTIAL — DECOUPLING & CALIBRATED HIGGS; GLOBAL EW LIKELIHOOD OPEN",
-            "LAB-02": "1 / PARTIAL — TREE SMEFT + X_mu + 1-LOOP BOX & LFV/bsg DIPOLES VERIFIED; FULL 1-LOOP SMEFT OPEN",
-            "COS-01": "1 / PARTIAL — DL=1/THERMAL/DMPT LEPTOGENESIS + BBN/Neff PASS; BARE DM NO-GO (EXTENSION OPEN)",
+            "LAB-02": "1 / PARTIAL — TREE SMEFT + X_mu + 1-LOOP BOX & LFV/bsg ESTIMATES VERIFIED; FULL 1-LOOP SMEFT OPEN",
+            "COS-01": "1 / PARTIAL — BM-GUT DL=1/DMPT + BBN/Neff PASS; BM-LOW W_R TRANSPORT & DM EXTENSION OPEN",
             "REP-01": "2 / PASS",
         },
         "checks": checks,
@@ -2636,54 +3008,52 @@ def write_phase5_summary(results: Mapping[str, object], path: Path) -> None:
     t3a = results["target_3a_uv_rge_and_188d_cw"]
     t3b = results["target_3b_leptoquark_and_1loop_lfv_dipoles"]
     t3c = results["target_3c_quantum_leptogenesis_bbn_dm"]
-    nogo = t3a["sharp_landau_pole_no_go_theorem"]
-    pl = t3a["BM_LR_perturbative_to_MPl_witness_minus2sigma"]
-    shift = t3a["vR_max_1loop_threshold_shift"]
+    mv = t3a["projected_10q_group_theory_verification"]
+    bench = t3a["projected_10q_fR0_zero_quartic_gauge_benchmark"]
+    ce = bench["non_universality_counterexample_fR_1p3_at_1p10e12"]
+    pl = t3a["BM_LR_small_quartic_r0_safe_witness_minus2sigma"]
 
     b_low_3a = t3a["benchmarks"]["BM-LOW"]
     b_gut_3a = t3a["benchmarks"]["BM-GUT"]
     b_lr_3a = t3a["benchmarks"]["BM-LR"]
+    gut_th = b_gut_3a["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]
 
+    vw_run = t3b["running_valencia_willenbrock_aligned_floor"]
     b_low_3b = t3b["benchmarks"]["BM-LOW"]["PS1_EW_gen"]
     b_gut_3b = t3b["benchmarks"]["BM-GUT"]["PS1_EW_gen"]
     b_lr_3b = t3b["benchmarks"]["BM-LR"]["PS1_EW_gen"]
 
     gut_3c = t3c["upgraded_resonant_leptogenesis"]["BM-GUT"]
     low_3c = t3c["upgraded_resonant_leptogenesis"]["BM-LOW"]
+    dm7 = t3c["direct_7ode_majorana_quantum_coherence_check"]
     bbn_low = t3c["bbn_neff_and_dark_matter_audit"]["bbn_and_Delta_Neff_benchmarks"]["BM-LOW"]
 
     lines = [
-        "# TP-03 Phase 5 (`PS1-EW`) Quantitative Summary",
+        "# TP-03 Phase 5 (`PS1-EW`, Post-Audit Revision) Quantitative Summary",
         "",
-        "## 1. Target 3A (`NP-02`, `PERT-01`, `PERT-05`) — Exact Machacek–Vaughn UV RGEs, Sharp Landau-Pole Floor & Full 188D CW",
-        f"- **Exact Machacek–Vaughn group-theory verification:** Casimir error `{t3a['machacek_vaughn_group_theory_verification']['casimirs']['casimir_max_err']:.2e}`, "
-        f"5-invariant $\\Delta_R^4$ Euler error `{t3a['machacek_vaughn_group_theory_verification']['euler_theorem_max_err']:.2e}`, "
-        f"scalar closure `{t3a['machacek_vaughn_group_theory_verification']['scalar_5inv_closure_max_err']:.2e}`, "
-        f"gauge closure `{t3a['machacek_vaughn_group_theory_verification']['gauge_5inv_closure_max_err']:.2e}`, "
-        f"portal Casimir $A$-term check `{t3a['machacek_vaughn_group_theory_verification']['A_terms_verified']['max_casimir_vs_direct_err']:.2e}`.",
-        f"- **Sharp Gauge-Generated Landau-Pole Floor:** Even at ZERO initial scalar quartics, $SU(4)_C\\times SU(2)_R$ gauge box loops into $\\Phi_{{15}}$ ($256\\lambda_{{15}}^2$) and $\\Delta_R$ ($136\\lambda_\\Delta^2$) force a sub-Planckian Landau pole for ALL $v_R < v_R^{{\\rm Pl,min}} = {nogo['vR_Pl_min_zero_quartic_gauge_floor_GeV']:.2e}$ GeV:",
-        f"  - `BM-LOW` ($10^7$ GeV): Phase 4 LP `{b_low_3a['machacek_vaughn_rge_phase4_benchmark']['landau_pole_GeV']:.2e}` GeV (zero-quartic floor `{b_low_3a['machacek_vaughn_rge_zero_quartic_gauge_floor']['landau_pole_GeV']:.2e}` GeV).",
-        f"  - `BM-GUT` ($7.32\\times 10^9$ GeV): Phase 4 LP `{b_gut_3a['machacek_vaughn_rge_phase4_benchmark']['landau_pole_GeV']:.2e}` GeV (zero-quartic floor `{b_gut_3a['machacek_vaughn_rge_zero_quartic_gauge_floor']['landau_pole_GeV']:.2e}` GeV $< M_{{\\rm GUT}} = 8.15\\times 10^{{16}}$ GeV).",
-        f"  - `BM-LR` ($5.08\\times 10^{{13}}$ GeV): Phase 4 uniform LP `{b_lr_3a['machacek_vaughn_rge_phase4_benchmark']['landau_pole_GeV']:.2e}` GeV; decoupled small-quartic witness ($\\lambda_1={pl['couplings_at_vR']['lam1']:.4f}, \\lambda_{{15}}=0.003, \\lambda_\\Delta=0.008, \\lambda_{{h\\Delta}}=0.025$) is **PERTURBATIVE TO $M_{{\\rm Pl}}$** (`max|lam(M_Pl)| = {pl['rge_to_MPl']['max_abs_quartic_at_end']:.4f}`) and **188D quartic bounded below** (`c_min = {pl['c_min_188d_analytic_lower_bound']:.5f} > 0`, globally stable at $-2\\sigma$).",
-        f"- **Full Direct $188\\times 188$ + $21\\times 21$ 1-Loop Coleman–Weinberg & Threshold $\\Delta\\lambda_H^{{(1\\text{{-loop}})}}(v_R)$:**",
-        f"  - Direct $H_{{188}}(\\phi)$ verified vs Phase 3 vacuum to `{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['vacuum_vs_phase3_max_err']:.2e}` and vs random 188D finite differences to `{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['random_188d_point_vs_finite_diff_max_rel_err']:.2e}`.",
-        f"  - All 6 physical & adversarial rays (radial $\\Delta_R$, Higgs $h$, $45^\\circ$ $(h,\\Delta_R)$, $\\Phi_{{15}}$–$\\Delta_R$, tilted $e_{{27}}+0.1e_0$, color-octet $\\Omega$–$\\Delta_R$) are strictly positive at $10\\,v_R$ (both $\\mu=v_R$ and $\\mu=\\rho$).",
-        f"  - Exact 1-loop finite threshold at `BM-GUT`: direct $\\Delta\\lambda_H^{{\\rm direct}}(v_R) = {shift['at_mu_eq_vR']['Delta_lamH_direct']:+.5f}$ (`175` heavy scalars `{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['one_loop_threshold_Delta_lambda_H_at_vR']['Delta_lamH_direct_at_vR_175_scalars']:+.5f}`, `9` heavy vectors `{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['one_loop_threshold_Delta_lambda_H_at_vR']['Delta_lamH_direct_at_vR_9_vectors']:+.5f}`); at the natural heavy-scalar scale $\\mu_S = {b_gut_3a['full_188d_coleman_weinberg_and_threshold']['one_loop_threshold_Delta_lambda_H_at_vR']['mu_geom_heavy_scalar_over_vR']:.3f}\\,v_R$, $\\Delta\\lambda_H^{{\\rm direct}}(\\mu_S) = {shift['at_mu_eq_heavy_scalar_scale']['Delta_lamH_direct']:+.5f}$, shifting $v_R^{{\\max}}$ from `{shift['vR_max_tree_GeV']:.2e}` GeV to `{shift['at_mu_eq_heavy_scalar_scale']['vR_max_shifted_GeV']:.2e}` GeV (status: `{shift['at_mu_eq_heavy_scalar_scale']['status']}`).",
+        "## 1. Target 3A (`NP-02`, `PERT-01`, `PERT-05`) — Projected 10-Quartic UV RGE Truncation, `r=0`-Safe `BM-LR` Witness & Valley 1-Loop CW Matching",
+        f"- **Projected 10-quartic UV RGE scope:** Closed 5-invariant $\\Delta_R^4$ subsector verified against matrix representations (Casimirs `{mv['casimirs']['casimir_max_err']:.2e}`, Euler `{mv['euler_theorem_max_err']:.2e}`, scalar/gauge/$f_R^4$ closure $\\le {mv['scalar_5inv_closure_max_err']:.2e}$); directional $g_{{2L}}^2 g_{{2R}}^2$ bidoublet non-closure explicitly recorded (`0.75` rank-1 vs `2.25` rank-2 $\\Phi_1$, `±1.5` mixed $\\Phi_1$–$\\Phi_{{15}}$), confirming the 10-quartic system is a **projected truncation** (full 131-quartic RGEs remain OPEN).",
+        f"- **$f_R=0$ zero-initial-quartic gauge-driven benchmark (NOT a universal floor):** Hits the $4\\pi$ perturbativity cutoff below $M_{{\\rm Pl}}$ for $v_R < {bench['vR_Pl_min_fR0_zero_quartic_benchmark_GeV']:.2e}$ GeV (`BM-LOW`: Phase 4 cutoff `{b_low_3a['projected_10q_rge_phase4_benchmark']['perturbativity_cutoff_4pi_GeV']:.2e}` / $f_R=0$ `{b_low_3a['projected_10q_rge_fR0_zero_quartic_benchmark']['perturbativity_cutoff_4pi_GeV']:.2e}` GeV; `BM-GUT`: `{b_gut_3a['projected_10q_rge_phase4_benchmark']['perturbativity_cutoff_4pi_GeV']:.2e}` / `{b_gut_3a['projected_10q_rge_fR0_zero_quartic_benchmark']['perturbativity_cutoff_4pi_GeV']:.2e}` GeV). **Universal floor retracted:** explicit counterexample at $v_R = 1.10\\times 10^{{12}}$ GeV with $f_R = 1.3$ reaches $M_{{\\rm Pl}}$ with `max|lam(M_Pl)| = {ce['max_abs_quartic_at_M_Pl']:.4f} < 4 pi` (`sol.success = {ce['solver_success']}`).",
+        f"- **`BM-LR` ($-2\\sigma$) `r=0`-safe small-quartic witness:** Uniform $\\lambda_{{\\rm bi}} = {pl['couplings_at_vR']['lam1']:.6f}$, $\\lambda_{{h\\Delta}} = {pl['couplings_at_vR']['lam_hDelta']:.3f}$, $\\lambda_\\Delta = 0.030$, $\\kappa_4 = 0.006$, $\\kappa_R = 0.0045$ ($0.20\\times$ heavy-mass-sq scale) satisfies analytic 188D quartic boundedness (`c_min = {pl['c_min_188d_analytic_lower_bound']:+.5f} > 0`), **`V_r0_min = {pl['V_r0_min_all_128_over_vR4']:+.6f} > V_vac = {pl['V_vac_over_vR4']:+.6f}` across ALL 128 bare bidoublet modes** (`no_deeper_r0_minimum = {pl['no_deeper_r0_minimum']}`), no deeper minimum in the `{pl['n_188d_rays_tested']}`-ray 188D bank, and projected 10-quartic flow below $4\\pi$ to $M_{{\\rm Pl}}$ (`max|lam| = {pl['projected_10q_rge_to_MPl']['max_abs_quartic_at_end']:.4f}`). Full 138-parameter perturbativity and RG-flow stability remain OPEN.",
+        f"- **Bosonic 188D+21D + simplified-fermion CW ray diagnostic & valley 1-loop threshold matching:**",
+        f"  - General $H_{{188}}(\\phi)$ verified vs Phase 3 vacuum (`{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['vacuum_vs_phase3_max_err']:.2e}`) and random 188D finite differences (`{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['random_188d_point_vs_finite_diff_max_rel_err']:.2e}`); all 6 rays positive at $10\\,v_R$ (real-part $\\ln|m^2|$ diagnostic, simplified fermions valid on vacuum/Higgs/radial rays).",
+        f"  - Valley matching along $r_{{\\rm tree}}(x) = r_0 - (\\lambda_{{h\\Delta}}/(2\\lambda_{{\\rm eff}})) x$ at `BM-GUT` ($\\mu = v_R$) gives $\\Delta\\lambda_H^{{\\rm valley}}(v_R) = {gut_th['valley_at_mu_eq_vR']['heavy_modes_total']:+.5f}$ (175 scalars `{gut_th['valley_at_mu_eq_vR']['heavy_175_scalars_total']:+.5f}`, 9 vectors `{gut_th['valley_at_mu_eq_vR']['heavy_9_vectors_total']:+.5f}`, 3 $N_R$ `{gut_th['valley_at_mu_eq_vR']['heavy_3_NR_total']:+.5f}`; UV-minus-EFT light-scalar residual `{gut_th['valley_at_mu_eq_vR']['uv_minus_eft_light_scalar_residual']:+.2e}`). **Invalid fixed-$r$ crossing `2.93e8 GeV` is RETRACTED** (fixed-$r$ gives `{gut_th['retracted_invalid_fixed_r_at_mu_eq_vR']['heavy_modes_total']:+.5f}`, opposite sign; $\\mu_S = {gut_th['mu_geom_heavy_scalar_over_vR']:.3f}\\,v_R$ vs $\\mu_V = {gut_th['mu_geom_heavy_vector_over_vR']:.3f}\\,v_R$ do not share a single log scale; Higgs $\\delta Z_H^{{(1\\ell)}}$ matching remains OPEN).",
         "",
-        "## 2. Target 3B (`LAB-02`) — Vector Leptoquark $X_\\mu$ Decays & 1-Loop LFV / $b\\to s\\gamma$ Dipoles",
+        "## 2. Target 3B (`LAB-02`) — Vector Leptoquark $X_\\mu$ Decays & 1-Loop LFV / $b\\to s\\gamma$ Estimates",
         f"- **Tree-level $X_\\mu$ ($\\eta_S(M_X\\to 2\\text{{ GeV}}) = {b_low_3b['eta_S_QCD_1loop_MX_to_2GeV']:.3f}$ at `BM-LOW`):**",
-        f"  - Aligned Valencia–Willenbrock floor: $M_X \\ge {b_low_3b['vector_leptoquark_X_decays']['M_X_floor_KL_aligned_GeV']/1e3:.0f}$ TeV ($v_R \\ge {b_low_3b['vector_leptoquark_X_decays']['v_R_floor_KL_aligned_GeV']:.2e}$ GeV).",
-        f"  - `BM-LOW` ($M_X = {b_low_3b['M_X_GeV']/1e3:.0f}$ TeV): $\\mathrm{{BR}}(K_L\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_fitted']:.2e}$ (`aligned: {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_aligned']:.2e} < 4.7e-12`), $\\mathrm{{BR}}(K^+\\to\\pi^+\\mu^+ e^-) = {b_low_3b['vector_leptoquark_X_decays']['BR_Kplus_pi_muplus_eminus_fitted']:.2e}$, $\\mathrm{{BR}}(B_s\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_Bs_mue_fitted']:.2e}$.",
-        f"- **1-Loop Charged-Lepton FV & $b\\to s\\gamma$ at `BM-LOW` (`BM-GUT` / `BM-LR` deeply suppressed):**",
-        f"  - $\\mathrm{{BR}}(\\mu\\to e\\gamma) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_egamma_total_coherent']:.2e}$ (`< 3.1e-13` MEG II; `< 1.5e-13` combined), $\\mathrm{{BR}}(\\mu\\to 3e) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_3e_total']:.2e}$ (`< 1.0e-12`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Au}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Au']:.2e}$ (`< 7.0e-13`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Ti}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Ti']:.2e}$ (`< 4.3e-12`).",
-        f"  - $b\\to s\\gamma$: $|\\Delta C_7^{{\\rm eff}}(m_b)| = {b_low_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}$ (`BM-LOW`), `{b_gut_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-GUT`), `{b_lr_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-LR`) — all $\\ll 0.05$ (manifest-LRSM $\\xi_{{LR}}=4\\times 10^{{-3}}$ sanity check gives `{t3b['textbook_sanity_checks']['manifest_LRSM_xi4e3_b_to_s_gamma_abs_dC7_mb']:.3f} > 0.05`).",
+        f"  - Running aligned floor (E871 $< 4.7\\times 10^{{-12}}$): $M_X \\ge {vw_run['running_tree_g4_eq_g3_M_X_floor_GeV']/1e3:.0f}$ TeV (tree $g_4=g_3$) / `{vw_run['running_1loop_PS1EW_matched_M_X_floor_GeV']/1e3:.0f}` TeV (1-loop matched $g_4$), vs `{b_low_3b['vector_leptoquark_X_decays']['M_X_floor_KL_aligned_frozen_GeV']/1e3:.0f}` TeV frozen and Valencia–Willenbrock (1994) ~1400 TeV (1994 inputs).",
+        f"  - `BM-LOW` ($M_X = {b_low_3b['M_X_GeV']/1e3:.0f}$ TeV): $\\mathrm{{BR}}(K_L\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_fitted']:.2e}$ (exact chirality-paired axial interference), leading scalar Dalitz $\\mathrm{{BR}}(K^+\\to\\pi^+\\mu^+ e^-) = {b_low_3b['vector_leptoquark_X_decays']['BR_Kplus_pi_muplus_eminus_fitted']:.2e}$, $\\mathrm{{BR}}(B_s\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_Bs_mue_fitted']:.2e}$.",
+        f"- **1-Loop Charged-Lepton FV & $b\\to s\\gamma$ at `BM-LOW` (repaired $G_\\gamma(1)=1/8$, HKZ $1/(32\\pi^2 M_a^2)$, coherent $\\mu\\to 3e$, rephasing-invariant KKO + $S^{{(s)}}$):**",
+        f"  - $\\mathrm{{BR}}(\\mu\\to e\\gamma) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_egamma_total_coherent']:.2e}$ (`< 1.5e-13`), $\\mathrm{{BR}}(\\mu\\to 3e) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_3e_total']:.2e}$ (`< 1.0e-12`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Au}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Au']:.2e}$ (`< 7.0e-13`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Ti}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Ti']:.2e}$ (`< 4.3e-12`).",
+        f"  - Leading $b\\to s\\gamma$ ($W_L$–$W_R$ mixing at $|\\xi_{{LR}}|$ + pure-$W_R$): $|\\Delta C_7^{{\\rm eff}}(m_b)| = {b_low_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}$ (`BM-LOW`), `{b_gut_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-GUT`), `{b_lr_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-LR`) $\\ll 0.05$.",
         "",
-        "## 3. Target 3C (`COS-01`) — $\\Delta L=1$ Scatterings + Thermal Masses + DMPT Quantum Transport & BBN / DM Audit",
-        f"- **`BM-GUT` ($M_1 = 10^8$ GeV, $z_{{\\rm rh}} = 0.2$):** adding $\\Delta L=1$ scatterings + thermal masses shifts $\\eta_B$ at fixed Phase 4 $\\delta_M$ by `{gut_3c['at_phase4_deltaM']['level2_pct_shift_vs_phase4']:+.1f}%` (refit $\\delta_M = {gut_3c['refitted_to_Planck_etaB']['delta_M_level2_dl1_thermal']:.3e}$); adding DMPT coherent oscillations boosts $\\eta_B$ by `{gut_3c['at_phase4_deltaM']['dmpt_decay_ratio_vs_phase4']:.2f}x` (decay-only) / `{gut_3c['at_phase4_deltaM']['dmpt_full_ratio_vs_phase4']:.2f}x` (full $\\Delta L=1$+thermal), relaxing degeneracy tuning to $\\delta_M = {gut_3c['refitted_to_Planck_etaB']['delta_M_level3_dmpt_full']:.3e}$ (`{gut_3c['refitted_to_Planck_etaB']['delta_M_level3_ratio_vs_phase4']:.2f}x` Phase 4).",
-        f"- **`BM-LOW` ($M_1 = 2\\times 10^5$ GeV, $z_{{\\rm rh}} = 0.2$):** $\\Delta L=1$ + thermal masses shifts $\\eta_B$ by `{low_3c['at_phase4_deltaM']['level2_pct_shift_vs_phase4']:+.1f}%` (refit $\\delta_M = {low_3c['refitted_to_Planck_etaB']['delta_M_level2_dl1_thermal']:.3e}$); DMPT coherent oscillations boost $\\eta_B$ by `{low_3c['at_phase4_deltaM']['dmpt_decay_ratio_vs_phase4']:.2f}x` (decay-only) / `{low_3c['at_phase4_deltaM']['dmpt_full_ratio_vs_phase4']:.2f}x` (full), relaxing tuning to $\\delta_M = {low_3c['refitted_to_Planck_etaB']['delta_M_level3_dmpt_full']:.3e}$ (`{low_3c['refitted_to_Planck_etaB']['delta_M_level3_ratio_vs_phase4']:.2f}x` Phase 4).",
-        f"- **BBN / $\\Delta N_{{\\rm eff}}$ & Bare-`PS1-EW` DM No-Go:** Active benchmarks have $\\tau_{{N_1}} \\le {bbn_low['actual_tau_N1_s']:.2e}$ s ($\\Delta N_{{\\rm eff}} = 0$); even 3 hypothetical light $\\nu_R$ decouple at $T_{{\\rm dec}} \\ge {bbn_low['hypothetical_light_nuR_T_dec_GeV']:.2e}$ GeV giving $\\Delta N_{{\\rm eff}} = {bbn_low['hypothetical_Delta_Neff_3_light_nuR']:.3f} < 0.285$. Bare `PS1-EW` has **zero** stable DM particles on the active benchmarks, and a hypothetical thermal keV $N_1$ ($\\ge 5.3$ keV Ly-$\\alpha$ floor) overcloses by `>= 47x` and violates X-ray bounds against $m_1 = 0.015$ eV — confirming honestly why `COS-01` stays `1 / PARTIAL`.",
+        "## 3. Target 3C (`COS-01`) — $\\Delta L=1$ + Thermal Masses + DMPT Eq. (5.21) Quantum Transport, $W_R$ Width & BBN / DM Audit",
+        f"- **`BM-GUT` ($M_1 = 10^8$ GeV, Yukawa-dominated: $\\Gamma_{{W_R}}/\\Gamma_Y = {gut_3c['WR_gauge_transport_check']['Gamma_WR_over_Gamma_Yukawa']:.2e}$, $\\Gamma_{{W_R}}/H(M_1) = {gut_3c['WR_gauge_transport_check']['Gamma_WR_over_Hubble_at_M1']:.3f}$):** Corrected Giudice $\\Delta L=1$ ($3 y_t^2 / (32\\pi^2)$) + thermal masses shifts $\\eta_B$ by `{gut_3c['at_phase4_deltaM']['level2_pct_shift_vs_phase4']:+.2f}%` (refit $\\delta_M = {gut_3c['refitted_to_Planck_etaB']['delta_M_level2_dl1_thermal']:.3e}$); DMPT (arXiv:1404.1003, Eq. 5.21) oscillations boost $\\eta_B$ by `{gut_3c['at_phase4_deltaM']['dmpt_decay_ratio_vs_phase4']:.2f}x` / `{gut_3c['at_phase4_deltaM']['dmpt_full_ratio_vs_phase4']:.2f}x` (refit $\\delta_M = {gut_3c['refitted_to_Planck_etaB']['delta_M_level3_dmpt_full']:.3e}$).",
+        f"- **`BM-LOW` ($M_1 = 2\\times 10^5$ GeV — YUKAWA-ONLY DIAGNOSTIC):** 3-body $W_R$ width $\\Gamma(N_1\\to\\ell_R q\\bar{{q}}') = {low_3c['WR_gauge_transport_check']['Gamma_N1_WR_3body_ellR_qq_GeV']:.2e}$ GeV is **`{low_3c['WR_gauge_transport_check']['Gamma_WR_over_Gamma_Yukawa']:.1f}x` the Yukawa width and `{low_3c['WR_gauge_transport_check']['Gamma_WR_over_Hubble_at_M1']:.0f}x` Hubble** at $T=M_1$, so $W_R$ gauge transport dominates thermalization/washout and full $SU(2)_R$ transport remains OPEN (Yukawa-only diagnostic shifts $\\eta_B$ by `{low_3c['at_phase4_deltaM']['level2_pct_shift_vs_phase4']:+.2f}%` and DMPT boosts by `{low_3c['at_phase4_deltaM']['dmpt_full_ratio_vs_phase4']:.2f}x`).",
+        f"- **Direct 7-ODE Majorana density-matrix check (nonzero $\\operatorname{{Im}}(H_{{12}}^2)$):** Matches DMPT Eq. (5.21) to `{dm7['pure_oscillation_nonzero_ImH12sq_ratio5']['total_N_BL_rel_diff_direct_vs_DMPT']:.3%}` / `{dm7['pure_oscillation_nonzero_ImH12sq_ratio50']['total_N_BL_rel_diff_direct_vs_DMPT']:.4%}` (pure oscillation, $\\omega_0/K = 5, 50$) and `{dm7['BM_GUT_yukawa_mixing_plus_osc_ratio100']['total_N_BL_rel_diff_direct_vs_DMPT']:.4%}` on the actual `BM-GUT` Yukawa/spectator structure ($\\omega_0/K = 100$, reproducing the `{dm7['BM_GUT_yukawa_mixing_plus_osc_ratio100']['boost_factor_direct_7ODE_over_mixing']:.4f}x` vs `{dm7['BM_GUT_yukawa_mixing_plus_osc_ratio100']['boost_factor_DMPT_Eq5_21_over_mixing']:.4f}x` boost).",
+        f"- **BBN / $\\Delta N_{{\\rm eff}}$ & Conditional Bare-`PS1-EW` DM Obstruction:** Active benchmarks have $\\tau_{{N_1}} \\le {bbn_low['actual_tau_N1_s']:.2e}$ s ($\\Delta N_{{\\rm eff}} = 0$); charged-current $W_R$ decoupling estimate gives $T_{{\\rm dec}} \\ge {bbn_low['hypothetical_light_nuR_T_dec_WR_CC_estimate_GeV']:.2e}$ GeV ($\\Delta N_{{\\rm eff}} = {bbn_low['hypothetical_Delta_Neff_3_light_nuR']:.3f} < 0.285$ even for 3 light $\\nu_R$). Zero stable BSM states exist on active benchmarks; conditional on thermal equilibration, thermal-relic Ly-$\\alpha$ mapping ($\\ge 5.3$ keV), and the $m_1 = 0.015$ eV seesaw fit, a keV $N_1$ overcloses by `>= 47x` and conflicts with X-ray bounds (standard Majorana width denominator $1024\\pi^4$).",
         "",
-        f"All Phase 5 executable mathematical checks pass (`all_pass = {results['all_pass']}`, `failed_checks = {results['failed_checks']}`).",
+        f"All Phase 5 executable checks pass (`all_pass = {results['all_pass']}`, `failed_checks = {results['failed_checks']}`).",
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
