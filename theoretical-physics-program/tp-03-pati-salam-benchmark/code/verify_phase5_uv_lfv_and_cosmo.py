@@ -623,14 +623,52 @@ def run_machacek_vaughn_coupled_uv_rge(
         dtype=np.float64,
     )
     t_end = math.log(max(mu_target, v_r * 1.0001) / v_r)
+    init_max_q = float(np.max(np.abs(y0[7:])))
+    if init_max_q >= 4.0 * math.pi:
+        driver_idx = int(np.argmax(np.abs(y0[7:])))
+        leff_0 = float(y0[12] - 1.5 * y0[13] - y0[14])
+        return {
+            "solver_success": True,
+            "reached_mu_target": False,
+            "projected_10q_below_4pi_to_target": False,
+            "perturbativity_cutoff_4pi_GeV": float(v_r),
+            "perturbativity_cutoff_ratio_over_vR": 1.0,
+            "leading_quartic_driver": q_names[driver_idx],
+            "max_abs_quartic_at_end": init_max_q,
+            "min_lam1_along_run": float(y0[7]),
+            "min_lam15_along_run": float(y0[8]),
+            "min_lam_eff_along_run": leff_0,
+            "final_couplings": {
+                "mu_end_GeV": float(v_r),
+                "g4": float(y0[0]),
+                "g2L": float(y0[1]),
+                "g2R": float(y0[2]),
+                "yt": float(y0[3]),
+                "yb": float(y0[4]),
+                "ytau": float(y0[5]),
+                "fR": float(y0[6]),
+                "lam1": float(y0[7]),
+                "lam15": float(y0[8]),
+                "lam115": float(y0[9]),
+                "lam1D": float(y0[10]),
+                "lam15D": float(y0[11]),
+                "lamD": float(y0[12]),
+                "kap4": float(y0[13]),
+                "kapR": float(y0[14]),
+                "rho1": float(y0[15]),
+                "rho2": float(y0[16]),
+            },
+        }
+
     sol = solve_ivp(rhs, [0.0, t_end], y0, method="DOP853", events=pert_cutoff, rtol=1.0e-9, atol=1.0e-11)
     hit_cutoff = sol.t_events[0].size > 0
     cutoff_gev = float(v_r * math.exp(sol.t_events[0][0])) if hit_cutoff else None
     y_end = sol.y[:, -1]
     t_reached = float(sol.t[-1])
     mu_reached = float(v_r * math.exp(t_reached))
-    # Require explicit solver success AND reaching mu_target (never treat integration failure as perturbative!)
-    reached_target = bool(sol.success and (not hit_cutoff) and (t_reached >= t_end - 1.0e-7))
+    max_abs_all = float(np.max(np.abs(sol.y[7:, :])))
+    # Require explicit solver success, reaching mu_target, AND staying strictly below 4*pi throughout!
+    reached_target = bool(sol.success and (not hit_cutoff) and (t_reached >= t_end - 1.0e-7) and (max_abs_all < 4.0 * math.pi))
     driver_idx = int(np.argmax(np.abs(y_end[7:])))
 
     # Track effective Delta_R radial quartic lam_eff(mu) = lamD - 1.5*kap4 - kapR along trajectory
@@ -1147,27 +1185,80 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
         ray_reports[rname] = pts
 
     # 2. Valley-matched 1-loop heavy-mode effective-potential threshold Delta lambda_H^{valley}(mu)
-    #    along the ACTUAL tree-level valley r_tree(x) = 0.5 - (lam_hD / (2 lam_eff)) * x:
-    #      V_eff^{UV}(x) - V_eff^{EFT}(x) = V_tree(x, r_tree(x)) + [V_CW^{UV}(x, r_tree(x)) - V_CW^{EFT}(x)] + O(2-loop)
+    #    along the FULL tree-level stationary valley solving ALL heavy-field stationarity equations
+    #    dV_tree/dr = 0 AND dV_tree/dc_a = 0 (a = 1..6 heavy neutral bidoublet modes; all other 168 heavy
+    #    modes vanish identically by symmetry, verified to < 1e-12!):
+    #      V_eff^{UV}(x) - V_eff^{EFT}(x) = V_tree(x, r_*(x), c_*(x)) + [V_CW^{UV}(x, r_*(x), c_*(x)) - V_CW^{EFT}(x)] + O(2-loop)
+    #    Note: Although c_*(x) = O(h^3) leaves V_tree unchanged at O(x^2), it shifts M_i^2(y) by O(h c_*) = O(x^2),
+    #    shifting Delta lambda_H^{valley} by ~18% vs the restricted 2-field path (+0.03171 vs +0.02693 at BM-GUT, mu = v_R)!
     #    Explicitly subtracts the EFT light modes (4 SM Higgs/Goldstone + 12 SM gauge modes with tree-matched g_Y)
-    #    and separates the 175 heavy scalars (natural scale mu_S ~ 0.10 v_R) from the 9 heavy gauge vectors
-    #    (natural scale mu_V ~ 0.48 v_R) and 3 heavy N_R cleanly!
-    #    Also records the INVALID fixed-r derivative solely as a diagnostic proving why fixed-r flips sign
-    #    (-0.01772 vs +0.02693 at BM-GUT, mu = v_R) and why the old fixed-r 2.93e8 GeV crossing is RETRACTED.
+    #    and separates the 175 heavy scalars (mu_S ~ 0.10 v_R) from the 9 heavy vectors (mu_V ~ 0.48 v_R) and 3 N_R.
+    #    Also records the restricted 2-field path AND the INVALID fixed-r derivative (retracting 2.93e8 GeV).
     ev_s_vac_heavy = np.asarray(vac_pt["ev_s_188"])[13:]
     ev_v_vac_heavy = np.asarray(vac_pt["ev_v_21"])[12:]
     mu_geom_heavy_scalar = float(math.exp(0.5 * float(np.mean(np.log(np.maximum(ev_s_vac_heavy, 1.0e-30))))))
     mu_geom_heavy_vector = float(math.exp(0.5 * float(np.mean(np.log(np.maximum(ev_v_vac_heavy, 1.0e-30))))))
     gY_tree = 1.0 / math.sqrt(1.0 / (g2R**2) + (2.0 / 3.0) / (g4**2))
 
-    _spec_cache: Dict[Tuple[float, float], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    # Build orthonormal 128 x 8 neutral bidoublet embedding and exact 8x8 neutral mass matrices at r=0 and r=1/2
+    E8_neut = np.zeros((128, 8), dtype=np.float64)
+    for j_n in range(8):
+        v4_b = np.zeros(4, dtype=np.complex128)
+        if j_n < 4:
+            v4_b[j_n] = 1.0
+        else:
+            v4_b[j_n - 4] = 1.0j
+        p1_b, p15_b = neutral_H_to_bidoublets(v4_b)
+        E8_neut[:, j_n] = pack_bidoublet_real(p1_b, p15_b)
 
-    def eval_V_cw_matching_parts(x: float, r_val: float, mu_ratio: float = 1.0) -> np.ndarray:
-        cache_key = (round(x, 12), round(r_val, 12))
+    _, H_r0_gen = assemble_general_188_hessian_and_Vtree(
+        np.zeros(30, dtype=np.complex128), np.zeros((2, 2), dtype=np.complex128), np.zeros((15, 2, 2), dtype=np.complex128),
+        lam_D, kap4, kapR, lam_bi, p_u, 1.0
+    )
+    M_vac_8 = 0.5 * (E8_neut.T @ H_vac_gen[60:, 60:] @ E8_neut + (E8_neut.T @ H_vac_gen[60:, 60:] @ E8_neut).T)
+    M0_8 = 0.5 * (E8_neut.T @ H_r0_gen[60:, 60:] @ E8_neut + (E8_neut.T @ H_r0_gen[60:, 60:] @ E8_neut).T)
+    P0_8 = 2.0 * (M_vac_8 - M0_8)
+    e_u_8 = np.concatenate([u.real, u.imag])
+    _, evecs_8 = np.linalg.eigh(M_vac_8)
+    U_heavy_6 = evecs_8[:, 2:]  # exact 6 heavy positive neutral bidoublet modes
+
+    def solve_full_stationary_valley(x: float) -> Tuple[float, np.ndarray, float]:
+        """Solve exact tree-level heavy-field stationarity dV_tree/dr = 0 and dV_tree/dc_a = 0 (a=1..6)
+        at fixed light-Higgs coordinate h = sqrt(2 x), returning (r_*(x), v4_*(x), max_heavy_grad)."""
+        h_val = math.sqrt(2.0 * x) if x > 0.0 else 0.0
+        r_cur = 0.5 - (lam_hD / (2.0 * lam_eff)) * x
+        c_cur = np.zeros(6, dtype=np.float64)
+        for _ in range(60):
+            y_cur = h_val * e_u_8 + U_heavy_6 @ c_cur
+            r_new = 0.5 - float(y_cur @ P0_8 @ y_cur) / (4.0 * lam_eff)
+            M_cur = M0_8 + r_new * P0_8 + (lam_bi * float(y_cur @ y_cur)) * np.eye(8)
+            c_new = np.linalg.solve(U_heavy_6.T @ M_cur @ U_heavy_6, -(U_heavy_6.T @ (M_cur @ (h_val * e_u_8))))
+            if abs(r_new - r_cur) + float(np.linalg.norm(c_new - c_cur)) < 1.0e-15:
+                r_cur, c_cur = r_new, c_new
+                break
+            r_cur, c_cur = r_new, c_new
+        y_fin = h_val * e_u_8 + U_heavy_6 @ c_cur
+        grad_r = abs(-lam_eff + 2.0 * lam_eff * r_cur + 0.5 * float(y_fin @ P0_8 @ y_fin))
+        M_fin = M0_8 + r_cur * P0_8 + (lam_bi * float(y_fin @ y_fin)) * np.eye(8)
+        grad_c = float(np.max(np.abs(U_heavy_6.T @ (M_fin @ y_fin))))
+        v4_fin = y_fin[:4] + 1.0j * y_fin[4:]
+        return float(r_cur), v4_fin, float(max(grad_r, grad_c))
+
+    _spec_cache: Dict[Tuple[str, float], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+    def eval_V_cw_matching_parts(x: float, path_mode: str, mu_ratio: float = 1.0) -> np.ndarray:
+        cache_key = (path_mode, round(x, 12))
         if cache_key not in _spec_cache:
+            if path_mode == "full_stationary":
+                r_val, v4_x, _ = solve_full_stationary_valley(x)
+            elif path_mode == "restricted_2field":
+                r_val = 0.5 - (lam_hD / (2.0 * lam_eff)) * x
+                v4_x = (math.sqrt(2.0 * x) if x > 0.0 else 0.0) * u
+            else:  # "fixed_r"
+                r_val = 0.5
+                v4_x = (math.sqrt(2.0 * x) if x > 0.0 else 0.0) * u
             d_x = math.sqrt(r_val) * highest
-            h_val = math.sqrt(2.0 * x) if x > 0.0 else 0.0
-            p1_x, p15_x = neutral_H_to_bidoublets(h_val * u)
+            p1_x, p15_x = neutral_H_to_bidoublets(v4_x)
             _, H188_x = assemble_general_188_hessian_and_Vtree(d_x, p1_x, p15_x, lam_D, kap4, kapR, lam_bi, p_u, 1.0)
             ev_s_all = np.linalg.eigvalsh(H188_x)
             M_V2_x = build_exact_gauge_mass_matrix_arbitrary(d_x, p1_x, p15_x, g4, g2L, g2R)
@@ -1209,12 +1300,8 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
             dtype=np.float64,
         )
 
-    def d2_x_at_zero(dx: float, along_valley: bool, mu_ratio: float) -> np.ndarray:
-        vals = []
-        for k in range(5):
-            xk = k * dx
-            rk = (0.5 - (lam_hD / (2.0 * lam_eff)) * xk) if along_valley else 0.5
-            vals.append(eval_V_cw_matching_parts(xk, rk, mu_ratio))
+    def d2_x_at_zero(dx: float, path_mode: str, mu_ratio: float) -> np.ndarray:
+        vals = [eval_V_cw_matching_parts(k * dx, path_mode, mu_ratio) for k in range(5)]
         d2 = (35.0 * vals[0] - 104.0 * vals[1] + 114.0 * vals[2] - 56.0 * vals[3] + 11.0 * vals[4]) / (12.0 * dx**2)
         return 0.5 * d2
 
@@ -1235,19 +1322,42 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
             "full_uv_minus_eft_total": float(v[3] + v[7] + v[8]),
         }
 
-    # Valley matching at mu = v_R, mu = mu_S (heavy scalar scale), and mu = mu_V (heavy vector scale)
-    val_vR_1 = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=1.0)
-    val_vR_2 = d2_x_at_zero(2.0e-4, along_valley=True, mu_ratio=1.0)
-    thresh_conv_err = abs(float(val_vR_1[3]) - float(val_vR_2[3])) / max(abs(float(val_vR_1[3])), 1.0e-12)
-    val_muS = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=mu_geom_heavy_scalar)
-    val_muV = d2_x_at_zero(1.0e-4, along_valley=True, mu_ratio=mu_geom_heavy_vector)
+    # Check tree-level heavy-field stationarity residual at x = 4e-4 (outer stencil node)
+    _, _, max_heavy_grad_stationary = solve_full_stationary_valley(4.0e-4)
+    # Compare with restricted 2-field heavy-bidoublet gradient at x = 4e-4
+    r_res_chk = 0.5 - (lam_hD / (2.0 * lam_eff)) * 4.0e-4
+    y_res_chk = math.sqrt(8.0e-4) * e_u_8
+    M_res_chk = M0_8 + r_res_chk * P0_8 + (lam_bi * float(y_res_chk @ y_res_chk)) * np.eye(8)
+    max_heavy_grad_restricted = float(np.max(np.abs(U_heavy_6.T @ (M_res_chk @ y_res_chk))))
 
-    # Diagnostic only: invalid fixed-r derivative at mu = v_R showing sign flip vs valley
-    inv_fixed_r_vR = d2_x_at_zero(1.0e-4, along_valley=False, mu_ratio=1.0)
+    # Full heavy-field stationary valley matching at mu = v_R, mu = mu_S, and mu = mu_V
+    val_vR_1 = d2_x_at_zero(1.0e-4, path_mode="full_stationary", mu_ratio=1.0)
+    val_vR_2 = d2_x_at_zero(2.0e-4, path_mode="full_stationary", mu_ratio=1.0)
+    thresh_conv_err = abs(float(val_vR_1[3]) - float(val_vR_2[3])) / max(abs(float(val_vR_1[3])), 1.0e-12)
+    val_muS = d2_x_at_zero(1.0e-4, path_mode="full_stationary", mu_ratio=mu_geom_heavy_scalar)
+    val_muV = d2_x_at_zero(1.0e-4, path_mode="full_stationary", mu_ratio=mu_geom_heavy_vector)
+
+    # Diagnostic comparisons: restricted 2-field path (nonzero heavy-bidoublet gradient) & invalid fixed-r path
+    res_2field_vR = d2_x_at_zero(1.0e-4, path_mode="restricted_2field", mu_ratio=1.0)
+    inv_fixed_r_vR = d2_x_at_zero(1.0e-4, path_mode="fixed_r", mu_ratio=1.0)
 
     # Also isolate delta lam_eff^(1-loop) = (1/2) d^2 V_CW^{heavy} / dr^2 |_{r=0.5}
     dr = 1.0e-4
-    g_r = [eval_V_cw_matching_parts(0.0, 0.5 + (k - 2) * dr, 1.0) for k in range(5)]
+    g_r = []
+    for k in range(5):
+        r_k = 0.5 + (k - 2) * dr
+        d_k = math.sqrt(r_k) * highest
+        p1_0 = np.zeros((2, 2), dtype=np.complex128)
+        p15_0 = np.zeros((15, 2, 2), dtype=np.complex128)
+        _, H188_k = assemble_general_188_hessian_and_Vtree(d_k, p1_0, p15_0, lam_D, kap4, kapR, lam_bi, p_u, 1.0)
+        ev_s_k = np.linalg.eigvalsh(H188_k)
+        ev_v_k = np.linalg.eigvalsh(build_exact_gauge_mass_matrix_arbitrary(d_k, p1_0, p15_0, g4, g2L, g2R))
+        mNR2_k = np.array([(f_i**2) * r_k for f_i in fR_sv], dtype=np.float64)
+        fac = 1.0 / (64.0 * math.pi**2)
+        cws, _ = _cw_sum(ev_s_k[13:], 1.0, 1.5)
+        cwv, _ = _cw_sum(ev_v_k[12:], 1.0, 5.0 / 6.0)
+        cwN, _ = _cw_sum(mNR2_k, 1.0, 1.5)
+        g_r.append(np.array([fac * cws, fac * 3.0 * cwv, -fac * 2.0 * cwN, fac * (cws + 3.0 * cwv - 2.0 * cwN)], dtype=np.float64))
     d_leff_vec = 0.5 * (-g_r[0] + 16.0 * g_r[1] - 30.0 * g_r[2] + 16.0 * g_r[3] - g_r[4]) / (12.0 * dr**2)
 
     return {
@@ -1271,9 +1381,12 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
         "one_loop_valley_threshold_matching": {
             "mu_geom_heavy_scalar_over_vR": mu_geom_heavy_scalar,
             "mu_geom_heavy_vector_over_vR": mu_geom_heavy_vector,
+            "full_stationary_max_heavy_tree_grad_at_4e_4": float(max_heavy_grad_stationary),
+            "restricted_2field_max_heavy_tree_grad_at_4e_4": float(max_heavy_grad_restricted),
             "valley_at_mu_eq_vR": pack_valley_breakdown(val_vR_1),
             "valley_at_mu_eq_mu_S": pack_valley_breakdown(val_muS),
             "valley_at_mu_eq_mu_V": pack_valley_breakdown(val_muV),
+            "diagnostic_restricted_2field_at_mu_eq_vR": pack_valley_breakdown(res_2field_vR),
             "retracted_invalid_fixed_r_at_mu_eq_vR": {
                 "heavy_175_scalars": float(inv_fixed_r_vR[0]),
                 "heavy_9_vectors": float(inv_fixed_r_vR[1]),
@@ -1281,10 +1394,10 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
                 "heavy_modes_total": float(inv_fixed_r_vR[3]),
                 "light_scalar_mismatch": float(inv_fixed_r_vR[7]),
                 "retraction_note": (
-                    "INVALID fixed-r curvature omits the tree-level radial response r'(x) = -lam_{hDelta}/(2 lam_eff) "
-                    "and does not match EFT light Higgs curvature; its sign flips relative to the actual tree-level "
-                    "valley (e.g. -0.01772 fixed-r vs +0.02693 valley at BM-GUT, mu = v_R). The earlier fixed-r "
-                    "2.93e8 GeV stability crossing is RETRACTED."
+                    "INVALID fixed-r curvature omits the tree-level heavy-field response (r_*(x), c_*(x)) "
+                    "and does not match EFT light Higgs curvature; its sign flips relative to the true stationary "
+                    "valley (e.g. -0.01772 fixed-r vs +0.03171 full stationary valley at BM-GUT, mu = v_R). "
+                    "The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
                 ),
             },
             "delta_lam_eff_1loop_at_vR": {
@@ -1295,11 +1408,12 @@ def evaluate_full_188d_coleman_weinberg_and_threshold(
             },
             "stencil_convergence_rel_err": float(thresh_conv_err),
             "matching_scope_note": (
-                "Computed along the actual tree-level valley r_tree(x) = 0.5 - (lam_{hDelta}/(2 lam_eff)) x with "
-                "explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs "
-                "(mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating "
-                "at mu_S does NOT remove heavy vector logs (it enlarges them). Higgs wave-function renormalization "
-                "matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
+                "Computed along the FULL tree-level stationary valley solving dV_tree/dr = 0 AND dV_tree/dc_a = 0 "
+                "for all 6 heavy neutral bidoublets (heavy-field tree gradient < 1e-13; all other 168 heavy modes "
+                "vanish by symmetry), with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). "
+                "Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, "
+                "so evaluating at mu_S enlarges heavy vector logs. Higgs wave-function renormalization matching "
+                "(delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
             ),
         },
     }
@@ -1784,8 +1898,18 @@ def compute_leptoquark_and_lfv_observables(
     )
     mix_KL_aligned, _ = kl_mue_mixing_sq(np.eye(3), np.eye(3), eps_vec)
     mix_KL_fitted, _ = kl_mue_mixing_sq(V_L_dl, V_R_dl, eps_vec)
+    # Exact quark-rephasing-invariant upper envelope over relative (d, s) vector phase exp(i theta)
+    # (which shifts K^0 vs Kbar^0 relative phase tied to the arg(M_{12}^K) convention):
+    mix_KL_qphase_max = mix_KL_fitted
+    for k_th in range(360):
+        th = (2.0 * math.pi * k_th) / 360.0
+        D_q = np.diag([complex(math.cos(th), math.sin(th)), 1.0 + 0.0j, 1.0 + 0.0j])
+        val_th, _ = kl_mue_mixing_sq(D_q @ V_L_dl, D_q @ V_R_dl, eps_vec)
+        if val_th > mix_KL_qphase_max:
+            mix_KL_qphase_max = val_th
     BR_KL_aligned = float(pref_KL * mix_KL_aligned / Gamma_KL)
     BR_KL_fitted = float(pref_KL * mix_KL_fitted / Gamma_KL)
+    BR_KL_fitted_quark_phase_max = float(pref_KL * mix_KL_qphase_max / Gamma_KL)
     M_X_floor_KL_aligned_frozen = float(M_X * ((BR_KL_aligned / LFV_BOUNDS["BR_KL_mue_E871_90CL"]) ** 0.25))
     v_R_floor_KL_aligned_frozen = float(math.sqrt(2.0) * M_X_floor_KL_aligned_frozen / g4)
 
@@ -1854,12 +1978,14 @@ def compute_leptoquark_and_lfv_observables(
     cR_WR = 0.0 + 0.0j
 
     # 2c. Leading chirality-enhanced (m_{d_k}/m_mu) 1-loop Pati-Salam leptoquark X_mu + d_k dipole:
-    #   c_L^{X} = (N_c g_4^2 / (32 pi^2 M_X^2)) * (-2/3) * sum_{k=d,s,b} (m_{d_k}/m_mu) V_{L, k e}^* V_{R, k mu}
-    #   c_R^{X} = (N_c g_4^2 / (32 pi^2 M_X^2)) * (-2/3) * sum_{k=d,s,b} (m_{d_k}/m_mu) V_{R, k e}^* V_{L, k mu}
+    #   Incoming mu_R -> d_{kR} (V_{R, k mu}) -> mass flip m_{d_k} -> d_{kL} -> outgoing e_L (V_{L, k e}^*)
+    #   connects bar{e}_L sigma^{mu nu} mu_R = bar{e} sigma^{mu nu} P_R mu => enters c_R^X (same chiral weight as g_{LS,q}!).
+    #   Incoming mu_L -> d_{kL} (V_{L, k mu}) -> mass flip m_{d_k} -> d_{kR} -> outgoing e_R (V_{R, k e}^*)
+    #   connects bar{e}_R sigma^{mu nu} mu_L = bar{e} sigma^{mu nu} P_L mu => enters c_L^X (same chiral weight as g_{RS,q}!).
     m_d_list = (0.00467, 0.093, 4.18)
     pref_X_dip = (3.0 * (g4**2) / (32.0 * (math.pi**2) * (M_X**2))) * (-2.0 / 3.0)
-    cL_X = pref_X_dip * sum((m_d_list[k] / M_MU_GEV) * V_L_dl[k, 0].conjugate() * V_R_dl[k, 1] for k in range(3))
-    cR_X = pref_X_dip * sum((m_d_list[k] / M_MU_GEV) * V_R_dl[k, 0].conjugate() * V_L_dl[k, 1] for k in range(3))
+    cR_X = pref_X_dip * sum((m_d_list[k] / M_MU_GEV) * V_L_dl[k, 0].conjugate() * V_R_dl[k, 1] for k in range(3))
+    cL_X = pref_X_dip * sum((m_d_list[k] / M_MU_GEV) * V_R_dl[k, 0].conjugate() * V_L_dl[k, 1] for k in range(3))
 
     # 2d. 1-loop heavy-bidoublet neutral scalars (all 6 actual diagonalized mixed eigenstates S_a!)
     V6 = np.asarray(heavy_neutral_eigvecs_6, dtype=np.float64)
@@ -1970,10 +2096,18 @@ def compute_leptoquark_and_lfv_observables(
         "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": BR_KL_aligned,
             "BR_KL_mue_fitted": BR_KL_fitted,
+            "BR_KL_mue_fitted_quark_phase_max": BR_KL_fitted_quark_phase_max,
+            "KL_quark_phase_scope_note": (
+                "BR_KL_mue_fitted uses the raw SVD quark phase convention (K^0-Kbar^0 mixing phase arg M_{12}^K not fixed); "
+                "BR_KL_mue_fitted_quark_phase_max maximizes over the relative (d, s) vector rephasing phase."
+            ),
             "M_X_floor_KL_aligned_frozen_GeV": M_X_floor_KL_aligned_frozen,
             "v_R_floor_KL_aligned_frozen_GeV": v_R_floor_KL_aligned_frozen,
             "pass_KL_mue_aligned": bool(BR_KL_aligned < LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
-            "pass_KL_mue_fitted": bool(BR_KL_fitted < LFV_BOUNDS["BR_KL_mue_E871_90CL"]),
+            "pass_KL_mue_fitted": bool(
+                BR_KL_fitted < LFV_BOUNDS["BR_KL_mue_E871_90CL"]
+                and BR_KL_fitted_quark_phase_max < LFV_BOUNDS["BR_KL_mue_E871_90CL"]
+            ),
             "BR_Kplus_pi_muplus_eminus_fitted": BR_Kp_mup_em_fitted,
             "BR_Kplus_pi_muminus_eplus_fitted": BR_Kp_mum_ep_fitted,
             "BR_Kplus_pi_muplus_eminus_aligned": BR_Kp_mup_em_aligned,
@@ -2311,10 +2445,10 @@ def audit_upgraded_resonant_leptogenesis(
         return float(+CONV_NBL_TO_ETAB * np.sum(sol.y[2:5, -1]))
 
     def solve_level3_quantum_dmpt(delta_M_rel: float) -> Dict[str, float]:
-        """Integrate the 2-species 3-flavor DMPT (2014, arXiv:1404.1003) quantum density-matrix equations
-        for quasi-degenerate (N_1, N_2) tracking BOTH helicity density matrices (n^N, nbar^N) explicitly
-        (off-diagonal coherence delta n_{12}, delta nbar_{12} with exact thermal time-dilation K_1/K_2)
-        combining direct Pilaftsis-Underwood mixing AND coherent N_1-N_2 oscillation sources!"""
+        """Integrate the five reduced Boltzmann variables (n_{N_1}, n_{N_2}, n_{Delta_e}, n_{Delta_mu}, n_{Delta_tau})
+        using the analytical DMPT (2014, arXiv:1404.1003, Eq. 5.21) mixing + coherent-oscillation CP asymmetry
+        (whose Markovian oscillation regulator is validated separately to <= 0.0028% by the explicit 7-ODE Majorana
+        density-matrix integrator `verify_direct_7ode_majorana_quantum_coherence`)."""
         m = build_model_at_deltaM(delta_M_rel)
         Ynu_hat = m["Ynu_hat"]
         H = m["H"]
@@ -2918,6 +3052,7 @@ def build_phase5_results() -> Dict[str, object]:
             and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["general_188_hessian_checks"]["random_188d_point_vs_finite_diff_max_rel_err"] < 1.0e-6
             and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["all_6_rays_positive_at_10vR_fixed_and_RG_mu"]
             and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["stencil_convergence_rel_err"] < 1.0e-4
+            and t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["full_stationary_max_heavy_tree_grad_at_4e_4"] < 1.0e-12
             and abs(t3a["benchmarks"][b]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]["valley_at_mu_eq_vR"]["uv_minus_eft_light_scalar_residual"]) < 1.0e-6
             for b in ("BM-LOW", "BM-GUT", "BM-LR")
         ) and bool(
@@ -3037,12 +3172,12 @@ def write_phase5_summary(results: Mapping[str, object], path: Path) -> None:
         f"- **`BM-LR` ($-2\\sigma$) `r=0`-safe small-quartic witness:** Uniform $\\lambda_{{\\rm bi}} = {pl['couplings_at_vR']['lam1']:.6f}$, $\\lambda_{{h\\Delta}} = {pl['couplings_at_vR']['lam_hDelta']:.3f}$, $\\lambda_\\Delta = 0.030$, $\\kappa_4 = 0.006$, $\\kappa_R = 0.0045$ ($0.20\\times$ heavy-mass-sq scale) satisfies analytic 188D quartic boundedness (`c_min = {pl['c_min_188d_analytic_lower_bound']:+.5f} > 0`), **`V_r0_min = {pl['V_r0_min_all_128_over_vR4']:+.6f} > V_vac = {pl['V_vac_over_vR4']:+.6f}` across ALL 128 bare bidoublet modes** (`no_deeper_r0_minimum = {pl['no_deeper_r0_minimum']}`), no deeper minimum in the `{pl['n_188d_rays_tested']}`-ray 188D bank, and projected 10-quartic flow below $4\\pi$ to $M_{{\\rm Pl}}$ (`max|lam| = {pl['projected_10q_rge_to_MPl']['max_abs_quartic_at_end']:.4f}`). Full 138-parameter perturbativity and RG-flow stability remain OPEN.",
         f"- **Bosonic 188D+21D + simplified-fermion CW ray diagnostic & valley 1-loop threshold matching:**",
         f"  - General $H_{{188}}(\\phi)$ verified vs Phase 3 vacuum (`{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['vacuum_vs_phase3_max_err']:.2e}`) and random 188D finite differences (`{b_gut_3a['full_188d_coleman_weinberg_and_threshold']['general_188_hessian_checks']['random_188d_point_vs_finite_diff_max_rel_err']:.2e}`); all 6 rays positive at $10\\,v_R$ (real-part $\\ln|m^2|$ diagnostic, simplified fermions valid on vacuum/Higgs/radial rays).",
-        f"  - Valley matching along $r_{{\\rm tree}}(x) = r_0 - (\\lambda_{{h\\Delta}}/(2\\lambda_{{\\rm eff}})) x$ at `BM-GUT` ($\\mu = v_R$) gives $\\Delta\\lambda_H^{{\\rm valley}}(v_R) = {gut_th['valley_at_mu_eq_vR']['heavy_modes_total']:+.5f}$ (175 scalars `{gut_th['valley_at_mu_eq_vR']['heavy_175_scalars_total']:+.5f}`, 9 vectors `{gut_th['valley_at_mu_eq_vR']['heavy_9_vectors_total']:+.5f}`, 3 $N_R$ `{gut_th['valley_at_mu_eq_vR']['heavy_3_NR_total']:+.5f}`; UV-minus-EFT light-scalar residual `{gut_th['valley_at_mu_eq_vR']['uv_minus_eft_light_scalar_residual']:+.2e}`). **Invalid fixed-$r$ crossing `2.93e8 GeV` is RETRACTED** (fixed-$r$ gives `{gut_th['retracted_invalid_fixed_r_at_mu_eq_vR']['heavy_modes_total']:+.5f}`, opposite sign; $\\mu_S = {gut_th['mu_geom_heavy_scalar_over_vR']:.3f}\\,v_R$ vs $\\mu_V = {gut_th['mu_geom_heavy_vector_over_vR']:.3f}\\,v_R$ do not share a single log scale; Higgs $\\delta Z_H^{{(1\\ell)}}$ matching remains OPEN).",
+        f"  - Full heavy-field stationary valley matching (solving $\\partial V_{{\\rm tree}}/\\partial r = 0$ and $\\partial V_{{\\rm tree}}/\\partial c_a = 0$ for all 6 heavy neutral bidoublets, max heavy tree gradient `{gut_th['full_stationary_max_heavy_tree_grad_at_4e_4']:.2e}`) at `BM-GUT` ($\\mu = v_R$) gives $\\Delta\\lambda_H^{{\\rm valley}}(v_R) = {gut_th['valley_at_mu_eq_vR']['heavy_modes_total']:+.5f}$ (175 scalars `{gut_th['valley_at_mu_eq_vR']['heavy_175_scalars_total']:+.5f}`, 9 vectors `{gut_th['valley_at_mu_eq_vR']['heavy_9_vectors_total']:+.5f}`, 3 $N_R$ `{gut_th['valley_at_mu_eq_vR']['heavy_3_NR_total']:+.5f}`; UV-minus-EFT light-scalar residual `{gut_th['valley_at_mu_eq_vR']['uv_minus_eft_light_scalar_residual']:+.2e}`; restricted 2-field path `{gut_th['diagnostic_restricted_2field_at_mu_eq_vR']['heavy_modes_total']:+.5f}`). **Invalid fixed-$r$ crossing `2.93e8 GeV` is RETRACTED** (fixed-$r$ gives `{gut_th['retracted_invalid_fixed_r_at_mu_eq_vR']['heavy_modes_total']:+.5f}`, opposite sign; $\\mu_S = {gut_th['mu_geom_heavy_scalar_over_vR']:.3f}\\,v_R$ vs $\\mu_V = {gut_th['mu_geom_heavy_vector_over_vR']:.3f}\\,v_R$ do not share a single log scale; Higgs $\\delta Z_H^{{(1\\ell)}}$ matching remains OPEN).",
         "",
         "## 2. Target 3B (`LAB-02`) — Vector Leptoquark $X_\\mu$ Decays & 1-Loop LFV / $b\\to s\\gamma$ Estimates",
         f"- **Tree-level $X_\\mu$ ($\\eta_S(M_X\\to 2\\text{{ GeV}}) = {b_low_3b['eta_S_QCD_1loop_MX_to_2GeV']:.3f}$ at `BM-LOW`):**",
         f"  - Running aligned floor (E871 $< 4.7\\times 10^{{-12}}$): $M_X \\ge {vw_run['running_tree_g4_eq_g3_M_X_floor_GeV']/1e3:.0f}$ TeV (tree $g_4=g_3$) / `{vw_run['running_1loop_PS1EW_matched_M_X_floor_GeV']/1e3:.0f}` TeV (1-loop matched $g_4$), vs `{b_low_3b['vector_leptoquark_X_decays']['M_X_floor_KL_aligned_frozen_GeV']/1e3:.0f}` TeV frozen and Valencia–Willenbrock (1994) ~1400 TeV (1994 inputs).",
-        f"  - `BM-LOW` ($M_X = {b_low_3b['M_X_GeV']/1e3:.0f}$ TeV): $\\mathrm{{BR}}(K_L\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_fitted']:.2e}$ (exact chirality-paired axial interference), leading scalar Dalitz $\\mathrm{{BR}}(K^+\\to\\pi^+\\mu^+ e^-) = {b_low_3b['vector_leptoquark_X_decays']['BR_Kplus_pi_muplus_eminus_fitted']:.2e}$, $\\mathrm{{BR}}(B_s\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_Bs_mue_fitted']:.2e}$.",
+        f"  - `BM-LOW` ($M_X = {b_low_3b['M_X_GeV']/1e3:.0f}$ TeV): $\\mathrm{{BR}}(K_L\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_fitted']:.2e}$ (quark-rephasing envelope $\\le {b_low_3b['vector_leptoquark_X_decays']['BR_KL_mue_fitted_quark_phase_max']:.2e}$, exact chirality-paired axial interference), leading scalar Dalitz $\\mathrm{{BR}}(K^+\\to\\pi^+\\mu^+ e^-) = {b_low_3b['vector_leptoquark_X_decays']['BR_Kplus_pi_muplus_eminus_fitted']:.2e}$, $\\mathrm{{BR}}(B_s\\to\\mu e) = {b_low_3b['vector_leptoquark_X_decays']['BR_Bs_mue_fitted']:.2e}$.",
         f"- **1-Loop Charged-Lepton FV & $b\\to s\\gamma$ at `BM-LOW` (repaired $G_\\gamma(1)=1/8$, HKZ $1/(32\\pi^2 M_a^2)$, coherent $\\mu\\to 3e$, rephasing-invariant KKO + $S^{{(s)}}$):**",
         f"  - $\\mathrm{{BR}}(\\mu\\to e\\gamma) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_egamma_total_coherent']:.2e}$ (`< 1.5e-13`), $\\mathrm{{BR}}(\\mu\\to 3e) = {b_low_3b['charged_lepton_fv_1loop']['BR_mu_3e_total']:.2e}$ (`< 1.0e-12`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Au}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Au']:.2e}$ (`< 7.0e-13`), $\\mathrm{{CR}}(\\mu\\to e,\\mathrm{{Ti}}) = {b_low_3b['charged_lepton_fv_1loop']['CR_mu_e_Ti']:.2e}$ (`< 4.3e-12`).",
         f"  - Leading $b\\to s\\gamma$ ($W_L$–$W_R$ mixing at $|\\xi_{{LR}}|$ + pure-$W_R$): $|\\Delta C_7^{{\\rm eff}}(m_b)| = {b_low_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}$ (`BM-LOW`), `{b_gut_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-GUT`), `{b_lr_3b['b_to_s_gamma_1loop']['abs_Delta_C7_eff_mb']:.2e}` (`BM-LR`) $\\ll 0.05$.",

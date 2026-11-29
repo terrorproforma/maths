@@ -336,7 +336,54 @@
           "one_loop_valley_threshold_matching": {
             "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
             "mu_geom_heavy_vector_over_vR": 0.5335112914286088,
+            "full_stationary_max_heavy_tree_grad_at_4e_4": 1.8634724839594607e-19,
+            "restricted_2field_max_heavy_tree_grad_at_4e_4": 1.6881724589110773e-08,
             "valley_at_mu_eq_vR": {
+              "heavy_175_scalars_total": -0.0011620858210899716,
+              "heavy_175_scalars_nonlog_const": -0.00042166205829708906,
+              "heavy_175_scalars_log_part": -0.0007404237627928825,
+              "heavy_9_vectors_total": 0.0682000620907952,
+              "heavy_9_vectors_nonlog_const": -0.08152702639143324,
+              "heavy_9_vectors_log_part": 0.14972708848222843,
+              "heavy_3_NR_total": 0.005526748835781487,
+              "heavy_3_NR_nonlog_const": 0.0074954644270833195,
+              "heavy_3_NR_log_part": -0.0019687155913018324,
+              "heavy_modes_total": 0.07256472621860095,
+              "uv_minus_eft_light_scalar_residual": 9.029854417363543e-08,
+              "uv_minus_eft_light_vector_residual": 1.2864332169526444e-07,
+              "full_uv_minus_eft_total": 0.07256494516046681
+            },
+            "valley_at_mu_eq_mu_S": {
+              "heavy_175_scalars_total": 0.00012411371211011368,
+              "heavy_175_scalars_nonlog_const": -0.00042166205829708906,
+              "heavy_175_scalars_log_part": 0.0005457757704072027,
+              "heavy_9_vectors_total": 0.5158287514720842,
+              "heavy_9_vectors_nonlog_const": -0.08152702639143324,
+              "heavy_9_vectors_log_part": 0.5973557778635175,
+              "heavy_3_NR_total": -0.01733673234630371,
+              "heavy_3_NR_nonlog_const": 0.0074954644270833195,
+              "heavy_3_NR_log_part": -0.02483219677338703,
+              "heavy_modes_total": 0.49861613009756955,
+              "uv_minus_eft_light_scalar_residual": 9.030162524481754e-08,
+              "uv_minus_eft_light_vector_residual": 1.2864088046837077e-07,
+              "full_uv_minus_eft_total": 0.49861634904007524
+            },
+            "valley_at_mu_eq_mu_V": {
+              "heavy_175_scalars_total": -0.0008088594383040894,
+              "heavy_175_scalars_nonlog_const": -0.00042166205829708906,
+              "heavy_175_scalars_log_part": -0.00038719738000700035,
+              "heavy_9_vectors_total": 0.19113141159464903,
+              "heavy_9_vectors_nonlog_const": -0.08152702639143324,
+              "heavy_9_vectors_log_part": 0.27265843798608225,
+              "heavy_3_NR_total": -0.0007522022103858641,
+              "heavy_3_NR_nonlog_const": 0.0074954644270833195,
+              "heavy_3_NR_log_part": -0.008247666637469184,
+              "heavy_modes_total": 0.1895703500137217,
+              "uv_minus_eft_light_scalar_residual": 9.029939032035742e-08,
+              "uv_minus_eft_light_vector_residual": 1.286426512665762e-07,
+              "full_uv_minus_eft_total": 0.18957056895576327
+            },
+            "diagnostic_restricted_2field_at_mu_eq_vR": {
               "heavy_175_scalars_total": -0.001237686136305177,
               "heavy_175_scalars_nonlog_const": -0.0004425141401132442,
               "heavy_175_scalars_log_part": -0.0007951719961919328,
@@ -351,43 +398,13 @@
               "uv_minus_eft_light_vector_residual": 1.2862796493104928e-07,
               "full_uv_minus_eft_total": 0.0651666305109701
             },
-            "valley_at_mu_eq_mu_S": {
-              "heavy_175_scalars_total": 0.00011211865131334023,
-              "heavy_175_scalars_nonlog_const": -0.0004425141401132442,
-              "heavy_175_scalars_log_part": 0.0005546327914265844,
-              "heavy_9_vectors_total": 0.5340378310865941,
-              "heavy_9_vectors_nonlog_const": -0.08618957567328259,
-              "heavy_9_vectors_log_part": 0.6202274067598766,
-              "heavy_3_NR_total": -0.017416239500925298,
-              "heavy_3_NR_nonlog_const": 0.007543885680346094,
-              "heavy_3_NR_log_part": -0.024960125181271393,
-              "heavy_modes_total": 0.5167337203959564,
-              "uv_minus_eft_light_scalar_residual": 8.980479949277792e-08,
-              "uv_minus_eft_light_vector_residual": 1.2862578946177002e-07,
-              "full_uv_minus_eft_total": 0.5167339388265454
-            },
-            "valley_at_mu_eq_mu_V": {
-              "heavy_175_scalars_total": -0.0008669920160125678,
-              "heavy_175_scalars_nonlog_const": -0.0004425141401132442,
-              "heavy_175_scalars_log_part": -0.0004244778758993236,
-              "heavy_9_vectors_total": 0.19077097914976338,
-              "heavy_9_vectors_nonlog_const": -0.08618957567328259,
-              "heavy_9_vectors_log_part": 0.27696055482304593,
-              "heavy_3_NR_total": -0.0007245720372075122,
-              "heavy_3_NR_nonlog_const": 0.007543885680346094,
-              "heavy_3_NR_log_part": -0.008268457717553607,
-              "heavy_modes_total": 0.1891794148562118,
-              "uv_minus_eft_light_scalar_residual": 8.980251441217457e-08,
-              "uv_minus_eft_light_vector_residual": 1.2862736749774487e-07,
-              "full_uv_minus_eft_total": 0.18917963328609375
-            },
             "retracted_invalid_fixed_r_at_mu_eq_vR": {
               "heavy_175_scalars": -0.025292552606340567,
               "heavy_9_vectors": -0.0031154380001711477,
               "heavy_3_NR": 1.445602896647339e-11,
               "heavy_modes_total": -0.028407990890211284,
               "light_scalar_mismatch": -0.0027266517403219414,
-              "retraction_note": "INVALID fixed-r curvature omits the tree-level radial response r'(x) = -lam_{hDelta}/(2 lam_eff) and does not match EFT light Higgs curvature; its sign flips relative to the actual tree-level valley (e.g. -0.01772 fixed-r vs +0.02693 valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
+              "retraction_note": "INVALID fixed-r curvature omits the tree-level heavy-field response (r_*(x), c_*(x)) and does not match EFT light Higgs curvature; its sign flips relative to the true stationary valley (e.g. -0.01772 fixed-r vs +0.03171 full stationary valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
             },
             "delta_lam_eff_1loop_at_vR": {
               "scalars": -0.007019866601032794,
@@ -395,8 +412,8 @@
               "NR": 0.0016924697338772709,
               "total": 0.01001541318051043
             },
-            "stencil_convergence_rel_err": 9.09513296910588e-09,
-            "matching_scope_note": "Computed along the actual tree-level valley r_tree(x) = 0.5 - (lam_{hDelta}/(2 lam_eff)) x with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S does NOT remove heavy vector logs (it enlarges them). Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
+            "stencil_convergence_rel_err": 2.7690974965366363e-08,
+            "matching_scope_note": "Computed along the FULL tree-level stationary valley solving dV_tree/dr = 0 AND dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets (heavy-field tree gradient < 1e-13; all other 168 heavy modes vanish by symmetry), with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S enlarges heavy vector logs. Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
           }
         }
       },
@@ -631,7 +648,54 @@
           "one_loop_valley_threshold_matching": {
             "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
             "mu_geom_heavy_vector_over_vR": 0.4817740211335867,
+            "full_stationary_max_heavy_tree_grad_at_4e_4": 3.9979955110402976e-19,
+            "restricted_2field_max_heavy_tree_grad_at_4e_4": 1.688172458910031e-08,
             "valley_at_mu_eq_vR": {
+              "heavy_175_scalars_total": -0.0012739261342145877,
+              "heavy_175_scalars_nonlog_const": -0.00044853355648773527,
+              "heavy_175_scalars_log_part": -0.0008253925777268523,
+              "heavy_9_vectors_total": 0.027458069209544224,
+              "heavy_9_vectors_nonlog_const": -0.05038609995090351,
+              "heavy_9_vectors_log_part": 0.07784416916044773,
+              "heavy_3_NR_total": 0.005526731394582539,
+              "heavy_3_NR_nonlog_const": 0.007495420896366094,
+              "heavy_3_NR_log_part": -0.001968689501783555,
+              "heavy_modes_total": 0.03171087472469968,
+              "uv_minus_eft_light_scalar_residual": 1.4768953588407264e-09,
+              "uv_minus_eft_light_vector_residual": 1.090564101126673e-07,
+              "full_uv_minus_eft_total": 0.03171098525800515
+            },
+            "valley_at_mu_eq_mu_S": {
+              "heavy_175_scalars_total": 9.423976762802307e-05,
+              "heavy_175_scalars_nonlog_const": -0.00044853355648773527,
+              "heavy_175_scalars_log_part": 0.0005427733241157583,
+              "heavy_9_vectors_total": 0.30410576603208855,
+              "heavy_9_vectors_nonlog_const": -0.05038609995090351,
+              "heavy_9_vectors_log_part": 0.3544918659829921,
+              "heavy_3_NR_total": -0.017336617261857108,
+              "heavy_3_NR_nonlog_const": 0.007495420896366094,
+              "heavy_3_NR_log_part": -0.024832038158223203,
+              "heavy_modes_total": 0.2868633866328259,
+              "uv_minus_eft_light_scalar_residual": 1.4768662636892495e-09,
+              "uv_minus_eft_light_vector_residual": 1.0905513921672654e-07,
+              "full_uv_minus_eft_total": 0.28686349716483134
+            },
+            "valley_at_mu_eq_mu_V": {
+              "heavy_175_scalars_total": -0.0008371859141261677,
+              "heavy_175_scalars_nonlog_const": -0.00044853355648773527,
+              "heavy_175_scalars_log_part": -0.00038865235763843245,
+              "heavy_9_vectors_total": 0.11576838923263442,
+              "heavy_9_vectors_nonlog_const": -0.05038609995090351,
+              "heavy_9_vectors_log_part": 0.16615448918353792,
+              "heavy_3_NR_total": -0.0017716110624228323,
+              "heavy_3_NR_nonlog_const": 0.007495420896366094,
+              "heavy_3_NR_log_part": -0.009267031958788927,
+              "heavy_modes_total": 0.11315959227234845,
+              "uv_minus_eft_light_scalar_residual": 1.4768860713025583e-09,
+              "uv_minus_eft_light_vector_residual": 1.09056004449485e-07,
+              "full_uv_minus_eft_total": 0.11315970280523897
+            },
+            "diagnostic_restricted_2field_at_mu_eq_vR": {
               "heavy_175_scalars_total": -0.0013495266500071952,
               "heavy_175_scalars_nonlog_const": -0.0004693857001937644,
               "heavy_175_scalars_log_part": -0.0008801409498134308,
@@ -646,43 +710,13 @@
               "uv_minus_eft_light_vector_residual": 1.0904404285353487e-07,
               "full_uv_minus_eft_total": 0.02692995428973759
             },
-            "valley_at_mu_eq_mu_S": {
-              "heavy_175_scalars_total": 8.224468243670073e-05,
-              "heavy_175_scalars_nonlog_const": -0.0004693857001937644,
-              "heavy_175_scalars_log_part": 0.0005516303826304652,
-              "heavy_9_vectors_total": 0.3128368351405323,
-              "heavy_9_vectors_nonlog_const": -0.05284572221371056,
-              "heavy_9_vectors_log_part": 0.3656825573542428,
-              "heavy_3_NR_total": -0.017416124156270175,
-              "heavy_3_NR_nonlog_const": 0.0075438420484366655,
-              "heavy_3_NR_log_part": -0.024959966204706842,
-              "heavy_modes_total": 0.2955029549759717,
-              "uv_minus_eft_light_scalar_residual": 1.4162267032248544e-09,
-              "uv_minus_eft_light_vector_residual": 1.0904255275433462e-07,
-              "full_uv_minus_eft_total": 0.29550306543475113
-            },
-            "valley_at_mu_eq_mu_V": {
-              "heavy_175_scalars_total": -0.000892482633658755,
-              "heavy_175_scalars_nonlog_const": -0.0004693857001937644,
-              "heavy_175_scalars_log_part": -0.0004230969334649906,
-              "heavy_9_vectors_total": 0.11530567805539033,
-              "heavy_9_vectors_nonlog_const": -0.05284572221371056,
-              "heavy_9_vectors_log_part": 0.1681514002691009,
-              "heavy_3_NR_total": -0.0017505664561164034,
-              "heavy_3_NR_nonlog_const": 0.0075438420484366655,
-              "heavy_3_NR_log_part": -0.009294408504553068,
-              "heavy_modes_total": 0.11266262888610701,
-              "uv_minus_eft_light_scalar_residual": 1.4162450289859348e-09,
-              "uv_minus_eft_light_vector_residual": 1.0904356720929251e-07,
-              "full_uv_minus_eft_total": 0.11266273934591924
-            },
             "retracted_invalid_fixed_r_at_mu_eq_vR": {
               "heavy_175_scalars": -0.014742778265547372,
               "heavy_9_vectors": -0.002972524078733348,
               "heavy_3_NR": -7.228014483236695e-12,
               "heavy_modes_total": -0.017715302546665125,
               "light_scalar_mismatch": -0.0017748766385136366,
-              "retraction_note": "INVALID fixed-r curvature omits the tree-level radial response r'(x) = -lam_{hDelta}/(2 lam_eff) and does not match EFT light Higgs curvature; its sign flips relative to the actual tree-level valley (e.g. -0.01772 fixed-r vs +0.02693 valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
+              "retraction_note": "INVALID fixed-r curvature omits the tree-level heavy-field response (r_*(x), c_*(x)) and does not match EFT light Higgs curvature; its sign flips relative to the true stationary valley (e.g. -0.01772 fixed-r vs +0.03171 full stationary valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
             },
             "delta_lam_eff_1loop_at_vR": {
               "scalars": -0.007019866601032794,
@@ -690,8 +724,8 @@
               "NR": 0.0016924644944702723,
               "total": -0.0012583144776435091
             },
-            "stencil_convergence_rel_err": 2.684016572955806e-09,
-            "matching_scope_note": "Computed along the actual tree-level valley r_tree(x) = 0.5 - (lam_{hDelta}/(2 lam_eff)) x with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S does NOT remove heavy vector logs (it enlarges them). Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
+            "stencil_convergence_rel_err": 4.558697782564314e-09,
+            "matching_scope_note": "Computed along the FULL tree-level stationary valley solving dV_tree/dr = 0 AND dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets (heavy-field tree gradient < 1e-13; all other 168 heavy modes vanish by symmetry), with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S enlarges heavy vector logs. Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
           }
         }
       },
@@ -926,7 +960,54 @@
           "one_loop_valley_threshold_matching": {
             "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
             "mu_geom_heavy_vector_over_vR": 0.4465945867485391,
+            "full_stationary_max_heavy_tree_grad_at_4e_4": 1.9888333601530972e-18,
+            "restricted_2field_max_heavy_tree_grad_at_4e_4": 1.6881724589107292e-08,
             "valley_at_mu_eq_vR": {
+              "heavy_175_scalars_total": -0.0026901364798241852,
+              "heavy_175_scalars_nonlog_const": -0.0008926997505648061,
+              "heavy_175_scalars_log_part": -0.0017974367292593791,
+              "heavy_9_vectors_total": 0.01441409162167284,
+              "heavy_9_vectors_nonlog_const": -0.0383625179077122,
+              "heavy_9_vectors_log_part": 0.052776609529385045,
+              "heavy_3_NR_total": 0.005526709435874539,
+              "heavy_3_NR_nonlog_const": 0.007495365208128508,
+              "heavy_3_NR_log_part": -0.001968655772253969,
+              "heavy_modes_total": 0.017250664901176844,
+              "uv_minus_eft_light_scalar_residual": 1.2013228197589114e-08,
+              "uv_minus_eft_light_vector_residual": 9.299764751467151e-08,
+              "full_uv_minus_eft_total": 0.017250769912052554
+            },
+            "valley_at_mu_eq_mu_S": {
+              "heavy_175_scalars_total": 3.287342864284961e-05,
+              "heavy_175_scalars_nonlog_const": -0.0008926997505648061,
+              "heavy_175_scalars_log_part": 0.0009255731792076557,
+              "heavy_9_vectors_total": 0.22504563675547945,
+              "heavy_9_vectors_nonlog_const": -0.0383625179077122,
+              "heavy_9_vectors_log_part": 0.2634081546631917,
+              "heavy_3_NR_total": -0.017336469188752403,
+              "heavy_3_NR_nonlog_const": 0.007495365208128508,
+              "heavy_3_NR_log_part": -0.02483183439688091,
+              "heavy_modes_total": 0.20774204081512126,
+              "uv_minus_eft_light_scalar_residual": 1.2012499534565117e-08,
+              "uv_minus_eft_light_vector_residual": 9.299701658581474e-08,
+              "full_uv_minus_eft_total": 0.20774214582463738
+            },
+            "valley_at_mu_eq_mu_V": {
+              "heavy_175_scalars_total": -0.0017306579536439588,
+              "heavy_175_scalars_nonlog_const": -0.0008926997505648061,
+              "heavy_175_scalars_log_part": -0.0008379582030791526,
+              "heavy_9_vectors_total": 0.08863212587184124,
+              "heavy_9_vectors_nonlog_const": -0.0383625179077122,
+              "heavy_9_vectors_log_part": 0.12699464377955344,
+              "heavy_3_NR_total": -0.0025293497078344067,
+              "heavy_3_NR_nonlog_const": 0.007495365208128508,
+              "heavy_3_NR_log_part": -0.010024714915962914,
+              "heavy_modes_total": 0.08437211830523057,
+              "uv_minus_eft_light_scalar_residual": 1.2012971446509643e-08,
+              "uv_minus_eft_light_vector_residual": 9.299742519808979e-08,
+              "full_uv_minus_eft_total": 0.08437222331562722
+            },
+            "diagnostic_restricted_2field_at_mu_eq_vR": {
               "heavy_175_scalars_total": -0.002765736935985673,
               "heavy_175_scalars_nonlog_const": -0.0009135518558720083,
               "heavy_175_scalars_log_part": -0.0018521850801136647,
@@ -941,43 +1022,13 @@
               "uv_minus_eft_light_vector_residual": 9.298723386579947e-08,
               "full_uv_minus_eft_total": 0.014187811604749596
             },
-            "valley_at_mu_eq_mu_S": {
-              "heavy_175_scalars_total": 2.087834254802546e-05,
-              "heavy_175_scalars_nonlog_const": -0.0009135518558720083,
-              "heavy_175_scalars_log_part": 0.0009344301984200338,
-              "heavy_9_vectors_total": 0.22959132985981656,
-              "heavy_9_vectors_nonlog_const": -0.03974693881317325,
-              "heavy_9_vectors_log_part": 0.2693382686729898,
-              "heavy_3_NR_total": -0.01741597519411969,
-              "heavy_3_NR_nonlog_const": 0.00754378596627229,
-              "heavy_3_NR_log_part": -0.02495976116039198,
-              "heavy_modes_total": 0.2121962330385122,
-              "uv_minus_eft_light_scalar_residual": 1.2196213245441972e-08,
-              "uv_minus_eft_light_vector_residual": 9.298634315334539e-08,
-              "full_uv_minus_eft_total": 0.2121963382210686
-            },
-            "valley_at_mu_eq_mu_V": {
-              "heavy_175_scalars_total": -0.0017838464357276354,
-              "heavy_175_scalars_nonlog_const": -0.0009135518558720083,
-              "heavy_175_scalars_log_part": -0.000870294579855627,
-              "heavy_9_vectors_total": 0.08825494747626467,
-              "heavy_9_vectors_nonlog_const": -0.03974693881317325,
-              "heavy_9_vectors_log_part": 0.12800188628943793,
-              "heavy_3_NR_total": -0.0025132005345452715,
-              "heavy_3_NR_nonlog_const": 0.00754378596627229,
-              "heavy_3_NR_log_part": -0.010056986500817561,
-              "heavy_modes_total": 0.08395790042648361,
-              "uv_minus_eft_light_scalar_residual": 1.2196682270875026e-08,
-              "uv_minus_eft_light_vector_residual": 9.298692002402895e-08,
-              "full_uv_minus_eft_total": 0.08395800561008591
-            },
             "retracted_invalid_fixed_r_at_mu_eq_vR": {
               "heavy_175_scalars": -0.01013976069088052,
               "heavy_9_vectors": -0.002664679009852418,
               "heavy_3_NR": 2.1684043449710085e-11,
               "heavy_modes_total": -0.012804439568821675,
               "light_scalar_mismatch": -0.0011858810907821712,
-              "retraction_note": "INVALID fixed-r curvature omits the tree-level radial response r'(x) = -lam_{hDelta}/(2 lam_eff) and does not match EFT light Higgs curvature; its sign flips relative to the actual tree-level valley (e.g. -0.01772 fixed-r vs +0.02693 valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
+              "retraction_note": "INVALID fixed-r curvature omits the tree-level heavy-field response (r_*(x), c_*(x)) and does not match EFT light Higgs curvature; its sign flips relative to the true stationary valley (e.g. -0.01772 fixed-r vs +0.03171 full stationary valley at BM-GUT, mu = v_R). The earlier fixed-r 2.93e8 GeV stability crossing is RETRACTED."
             },
             "delta_lam_eff_1loop_at_vR": {
               "scalars": -0.007019866601032794,
@@ -985,8 +1036,8 @@
               "NR": 0.001692457686584131,
               "total": -0.004020795661118422
             },
-            "stencil_convergence_rel_err": 6.113473963137241e-08,
-            "matching_scope_note": "Computed along the actual tree-level valley r_tree(x) = 0.5 - (lam_{hDelta}/(2 lam_eff)) x with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S does NOT remove heavy vector logs (it enlarges them). Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
+            "stencil_convergence_rel_err": 4.0223921475825875e-08,
+            "matching_scope_note": "Computed along the FULL tree-level stationary valley solving dV_tree/dr = 0 AND dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets (heavy-field tree gradient < 1e-13; all other 168 heavy modes vanish by symmetry), with explicit UV-minus-EFT light-mode subtraction (light scalar residual ~1e-9). Heavy scalar logs (mu_S ~ 0.10 v_R) and heavy vector logs (mu_V ~ 0.48 v_R) sit at separated scales, so evaluating at mu_S enlarges heavy vector logs. Higgs wave-function renormalization matching (delta Z_H^(1-loop)) and 2-loop matching remain OPEN, so no shifted v_R^max boundary is claimed."
           }
         }
       }
@@ -1195,6 +1246,8 @@
           "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": 1.3662335688751982e-13,
             "BR_KL_mue_fitted": 1.366227815717249e-13,
+            "BR_KL_mue_fitted_quark_phase_max": 1.366227815717249e-13,
+            "KL_quark_phase_scope_note": "BR_KL_mue_fitted uses the raw SVD quark phase convention (K^0-Kbar^0 mixing phase arg M_{12}^K not fixed); BR_KL_mue_fitted_quark_phase_max maximizes over the relative (d, s) vector rephasing phase.",
             "M_X_floor_KL_aligned_frozen_GeV": 2369314.116905399,
             "v_R_floor_KL_aligned_frozen_GeV": 4129113.05010519,
             "pass_KL_mue_aligned": true,
@@ -1213,17 +1266,17 @@
             "BR_mu_egamma_WR_NR": 6.34534257600612e-26,
             "BR_mu_egamma_X_dk_chiral_leading": 5.401292380930502e-31,
             "BR_mu_egamma_heavy_scalars": 7.3583079961139645e-25,
-            "BR_mu_egamma_total_coherent": 7.991097494806405e-25,
+            "BR_mu_egamma_total_coherent": 8.00569813214919e-25,
             "mu_egamma_scope_note": "Coherent sum of W_L+N_R (smooth G_gamma), W_R+N_R, leading chirality-enhanced X_mu+d_k, and 6 heavy neutral scalars (HKZ 1/(32 pi^2 M_a^2)); omits subleading non-chiral X_mu, mixed W_L-W_R neutrino, and charged-scalar loops.",
             "pass_mu_egamma_MEGII_2024": true,
             "pass_mu_egamma_MEG_comb_2025": true,
-            "BR_mu_3e_dipole": 4.896126586156852e-27,
+            "BR_mu_3e_dipole": 4.9050723622176884e-27,
             "BR_mu_3e_DeltaR_pp_tree": 4.6999988713165105e-21,
             "BR_mu_3e_heavy_scalars_tree_coherent": 4.1249206052855796e-30,
-            "BR_mu_3e_total": 4.700003771568017e-21,
+            "BR_mu_3e_total": 4.700003780513793e-21,
             "pass_mu_3e_SINDRUM": true,
-            "CR_mu_e_Au": 1.4289141434938705e-24,
-            "CR_mu_e_Ti": 1.9142920633871237e-24,
+            "CR_mu_e_Au": 1.4287721900173018e-24,
+            "CR_mu_e_Ti": 1.9141244734462486e-24,
             "KKO_strange_scalar_overlap_included": true,
             "pass_mu_e_Au_SINDRUMII": true,
             "pass_mu_e_Ti_SINDRUMII": true
@@ -1264,6 +1317,8 @@
           "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": 6.68002702042213e-25,
             "BR_KL_mue_fitted": 6.679975370838918e-25,
+            "BR_KL_mue_fitted_quark_phase_max": 6.679975370838918e-25,
+            "KL_quark_phase_scope_note": "BR_KL_mue_fitted uses the raw SVD quark phase convention (K^0-Kbar^0 mixing phase arg M_{12}^K not fixed); BR_KL_mue_fitted_quark_phase_max maximizes over the relative (d, s) vector rephasing phase.",
             "M_X_floor_KL_aligned_frozen_GeV": 2185193.4759467565,
             "v_R_floor_KL_aligned_frozen_GeV": 4495526.7478603665,
             "pass_KL_mue_aligned": true,
@@ -1282,17 +1337,17 @@
             "BR_mu_egamma_WR_NR": 1.922869300249768e-37,
             "BR_mu_egamma_X_dk_chiral_leading": 3.3062451802133174e-42,
             "BR_mu_egamma_heavy_scalars": 1.4698702927935498e-36,
-            "BR_mu_egamma_total_coherent": 1.6625122255051793e-36,
+            "BR_mu_egamma_total_coherent": 1.6678037784922827e-36,
             "mu_egamma_scope_note": "Coherent sum of W_L+N_R (smooth G_gamma), W_R+N_R, leading chirality-enhanced X_mu+d_k, and 6 heavy neutral scalars (HKZ 1/(32 pi^2 M_a^2)); omits subleading non-chiral X_mu, mixed W_L-W_R neutrino, and charged-scalar loops.",
             "pass_mu_egamma_MEGII_2024": true,
             "pass_mu_egamma_MEG_comb_2025": true,
-            "BR_mu_3e_dipole": 1.0186173191350738e-38,
+            "BR_mu_3e_dipole": 1.0218594411688811e-38,
             "BR_mu_3e_DeltaR_pp_tree": 1.635514341518956e-32,
             "BR_mu_3e_heavy_scalars_tree_coherent": 1.790101382333835e-38,
-            "BR_mu_3e_total": 1.6355171502376572e-32,
+            "BR_mu_3e_total": 1.6355171534797794e-32,
             "pass_mu_3e_SINDRUM": true,
-            "CR_mu_e_Au": 1.3148226863444178e-35,
-            "CR_mu_e_Ti": 1.761823058990216e-35,
+            "CR_mu_e_Au": 1.3147157305167898e-35,
+            "CR_mu_e_Ti": 1.7616966144482211e-35,
             "KKO_strange_scalar_overlap_included": true,
             "pass_mu_e_Au_SINDRUMII": true,
             "pass_mu_e_Ti_SINDRUMII": true
@@ -1333,6 +1388,8 @@
           "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": 4.062393344570836e-40,
             "BR_KL_mue_fitted": 4.062342758097702e-40,
+            "BR_KL_mue_fitted_quark_phase_max": 4.062342758097702e-40,
+            "KL_quark_phase_scope_note": "BR_KL_mue_fitted uses the raw SVD quark phase convention (K^0-Kbar^0 mixing phase arg M_{12}^K not fixed); BR_KL_mue_fitted_quark_phase_max maximizes over the relative (d, s) vector rephasing phase.",
             "M_X_floor_KL_aligned_frozen_GeV": 2028415.6729497397,
             "v_R_floor_KL_aligned_frozen_GeV": 4895854.372032614,
             "pass_KL_mue_aligned": true,
@@ -1351,17 +1408,17 @@
             "BR_mu_egamma_WR_NR": 5.651669474664648e-53,
             "BR_mu_egamma_X_dk_chiral_leading": 2.1957377652642895e-57,
             "BR_mu_egamma_heavy_scalars": 4.2553297380378243e-50,
-            "BR_mu_egamma_total_coherent": 7.136322533289131e-50,
+            "BR_mu_egamma_total_coherent": 7.134356269643895e-50,
             "mu_egamma_scope_note": "Coherent sum of W_L+N_R (smooth G_gamma), W_R+N_R, leading chirality-enhanced X_mu+d_k, and 6 heavy neutral scalars (HKZ 1/(32 pi^2 M_a^2)); omits subleading non-chiral X_mu, mixed W_L-W_R neutrino, and charged-scalar loops.",
             "pass_mu_egamma_MEGII_2024": true,
             "pass_mu_egamma_MEG_comb_2025": true,
-            "BR_mu_3e_dipole": 4.372407983426013e-52,
+            "BR_mu_3e_dipole": 4.3712032583284785e-52,
             "BR_mu_3e_DeltaR_pp_tree": 7.07073670171896e-48,
             "BR_mu_3e_heavy_scalars_tree_coherent": 1.3857615584087618e-46,
-            "BR_mu_3e_total": 1.4564732978339348e-46,
+            "BR_mu_3e_total": 1.4564732966292098e-46,
             "pass_mu_3e_SINDRUM": true,
-            "CR_mu_e_Au": 1.5087606913725709e-50,
-            "CR_mu_e_Ti": 1.9835803270274684e-50,
+            "CR_mu_e_Au": 1.5086652292209522e-50,
+            "CR_mu_e_Ti": 1.9834683614420998e-50,
             "KKO_strange_scalar_overlap_included": true,
             "pass_mu_e_Au_SINDRUMII": true,
             "pass_mu_e_Ti_SINDRUMII": true
@@ -1400,6 +1457,8 @@
           "vector_leptoquark_X_decays": {
             "BR_KL_mue_aligned": 4.062393344570836e-40,
             "BR_KL_mue_fitted": 3.863052578242528e-40,
+            "BR_KL_mue_fitted_quark_phase_max": 3.9470455061228146e-40,
+            "KL_quark_phase_scope_note": "BR_KL_mue_fitted uses the raw SVD quark phase convention (K^0-Kbar^0 mixing phase arg M_{12}^K not fixed); BR_KL_mue_fitted_quark_phase_max maximizes over the relative (d, s) vector rephasing phase.",
             "M_X_floor_KL_aligned_frozen_GeV": 2028415.6729497397,
             "v_R_floor_KL_aligned_frozen_GeV": 4895854.372032614,
             "pass_KL_mue_aligned": true,
@@ -1418,17 +1477,17 @@
             "BR_mu_egamma_WR_NR": 1.1144994941247174e-55,
             "BR_mu_egamma_X_dk_chiral_leading": 9.547426679164164e-50,
             "BR_mu_egamma_heavy_scalars": 4.762562271366242e-52,
-            "BR_mu_egamma_total_coherent": 2.011205048818374e-45,
+            "BR_mu_egamma_total_coherent": 2.014359527221849e-45,
             "mu_egamma_scope_note": "Coherent sum of W_L+N_R (smooth G_gamma), W_R+N_R, leading chirality-enhanced X_mu+d_k, and 6 heavy neutral scalars (HKZ 1/(32 pi^2 M_a^2)); omits subleading non-chiral X_mu, mixed W_L-W_R neutrino, and charged-scalar loops.",
             "pass_mu_egamma_MEGII_2024": true,
             "pass_mu_egamma_MEG_comb_2025": true,
-            "BR_mu_3e_dipole": 1.2322605895038063e-47,
+            "BR_mu_3e_dipole": 1.2341933309810253e-47,
             "BR_mu_3e_DeltaR_pp_tree": 1.9885155380202222e-51,
             "BR_mu_3e_heavy_scalars_tree_coherent": 7.166978183306664e-55,
-            "BR_mu_3e_total": 1.2324595127273903e-47,
+            "BR_mu_3e_total": 1.2343922542046093e-47,
             "pass_mu_3e_SINDRUM": true,
-            "CR_mu_e_Au": 5.407899617230534e-43,
-            "CR_mu_e_Ti": 7.517328174434667e-43,
+            "CR_mu_e_Au": 5.4081083840690975e-43,
+            "CR_mu_e_Ti": 7.517571486403196e-43,
             "KKO_strange_scalar_overlap_included": true,
             "pass_mu_e_Au_SINDRUMII": true,
             "pass_mu_e_Ti_SINDRUMII": true

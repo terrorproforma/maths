@@ -21,6 +21,7 @@ from verify_phase5_uv_lfv_and_cosmo import (  # noqa: E402
     compute_b_to_s_gamma_LR,
     compute_leptoquark_and_lfv_observables,
     kl_mue_mixing_sq,
+    run_machacek_vaughn_coupled_uv_rge,
 )
 
 
@@ -92,6 +93,16 @@ class Phase5UVLFVCosmoTests(unittest.TestCase):
             self.assertFalse(bm["projected_10q_rge_phase4_benchmark"]["projected_10q_below_4pi_to_target"])
             self.assertFalse(bm["projected_10q_rge_fR0_zero_quartic_benchmark"]["projected_10q_below_4pi_to_target"])
 
+        # Round-2 regression: starting ALREADY above 4*pi (e.g. lam1_0 = 13.0) MUST return below_4pi = False!
+        rge_over = run_machacek_vaughn_coupled_uv_rge(
+            1.0e14, 0.55, 0.55, 0.55, 0.45, 0.01, 0.01, 0.0,
+            13.0, 0.01, 0.01, 0.01, 0.01, 0.03, 0.006, 0.0045,
+        )
+        self.assertFalse(rge_over["projected_10q_below_4pi_to_target"])
+        self.assertFalse(rge_over["reached_mu_target"])
+        self.assertAlmostEqual(rge_over["perturbativity_cutoff_4pi_GeV"], 1.0e14, places=2)
+        self.assertGreaterEqual(rge_over["max_abs_quartic_at_end"], 4.0 * math.pi)
+
     def test_t3a_BM_LR_small_quartic_witness_r0_safe(self):
         # FATAL #2 regression: BM-LR (-2sigma) small-quartic witness MUST satisfy V_r0_min > V_vac across ALL 128 modes!
         pl = self.t3a["BM_LR_small_quartic_r0_safe_witness_minus2sigma"]
@@ -132,14 +143,17 @@ class Phase5UVLFVCosmoTests(unittest.TestCase):
 
             th = cw["one_loop_valley_threshold_matching"]
             self.assertLess(th["stencil_convergence_rel_err"], 1.0e-4)
+            self.assertLess(th["full_stationary_max_heavy_tree_grad_at_4e_4"], 1.0e-12)
+            self.assertGreater(th["restricted_2field_max_heavy_tree_grad_at_4e_4"], 1.0e-9)
             self.assertGreater(th["mu_geom_heavy_vector_over_vR"], 3.0 * th["mu_geom_heavy_scalar_over_vR"])
             val_vR = th["valley_at_mu_eq_vR"]
             self.assertLess(abs(val_vR["uv_minus_eft_light_scalar_residual"]), 1.0e-6)
             self.assertIn("delta Z_H", th["matching_scope_note"])
 
-        # Explicit BM-GUT sign-flip check: valley +0.02693 vs invalid fixed-r -0.01772
+        # Explicit BM-GUT check: full heavy-field stationary valley +0.03171 vs restricted 2-field +0.02693 vs fixed-r -0.01772
         gut_th = self.t3a["benchmarks"]["BM-GUT"]["full_188d_coleman_weinberg_and_threshold"]["one_loop_valley_threshold_matching"]
-        self.assertAlmostEqual(gut_th["valley_at_mu_eq_vR"]["heavy_modes_total"], +0.02693, delta=5.0e-4)
+        self.assertAlmostEqual(gut_th["valley_at_mu_eq_vR"]["heavy_modes_total"], +0.03171, delta=5.0e-4)
+        self.assertAlmostEqual(gut_th["diagnostic_restricted_2field_at_mu_eq_vR"]["heavy_modes_total"], +0.02693, delta=5.0e-4)
         self.assertAlmostEqual(gut_th["retracted_invalid_fixed_r_at_mu_eq_vR"]["heavy_modes_total"], -0.01772, delta=5.0e-4)
 
     def test_t3b_codex_fixes_Ggamma_KL_rephasing_KKO_mu3e_bsg_and_running_vw(self):
@@ -251,6 +265,8 @@ class Phase5UVLFVCosmoTests(unittest.TestCase):
             lq = res["vector_leptoquark_X_decays"]
             self.assertTrue(lq["pass_KL_mue_aligned"])
             self.assertTrue(lq["pass_KL_mue_fitted"])
+            self.assertGreaterEqual(lq["BR_KL_mue_fitted_quark_phase_max"], lq["BR_KL_mue_fitted"])
+            self.assertLess(lq["BR_KL_mue_fitted_quark_phase_max"], LFV_BOUNDS["BR_KL_mue_E871_90CL"])
             self.assertTrue(lq["pass_Kplus_pi_mue"])
             self.assertTrue(lq["pass_Bs_mue"])
 
@@ -262,6 +278,11 @@ class Phase5UVLFVCosmoTests(unittest.TestCase):
             self.assertLess(lfv["CR_mu_e_Au"], LFV_BOUNDS["CR_mu_e_Au_SINDRUMII_90CL"])
             self.assertLess(lfv["CR_mu_e_Ti"], LFV_BOUNDS["CR_mu_e_Ti_SINDRUMII_90CL"])
             self.assertTrue(res["b_to_s_gamma_1loop"]["pass_b_to_s_gamma"])
+
+        # Round-2 regression: verify corrected X_mu dipole chirality (cR_X ~ V_L^* V_R interferes coherently with cR_WL!)
+        # BM-LOW BR(mu -> e gamma) is 8.0057e-25 (vs 7.9911e-25 before chirality fix).
+        low_meg = self.t3b["benchmarks"]["BM-LOW"]["PS1_EW_gen"]["charged_lepton_fv_1loop"]["BR_mu_egamma_total_coherent"]
+        self.assertAlmostEqual(low_meg, 8.0057e-25, delta=5.0e-28)
 
         res_min = self.t3b["benchmarks"]["BM-LR"]["PS1_EW_min"]
         self.assertTrue(res_min["vector_leptoquark_X_decays"]["pass_KL_mue_fitted"])
