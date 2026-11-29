@@ -9,6 +9,7 @@ verify:
 	$(PYTHON) code/verify_phase3_ew_matching.py --root .
 	$(PYTHON) code/verify_phase4_ew_closure.py --root .
 	$(PYTHON) code/verify_phase5_uv_lfv_and_cosmo.py --root .
+	$(PYTHON) code/verify_phase6_matching_wr_and_dm.py --root .
 	$(PYTHON) -m unittest discover -s code/tests -v
 
 manifest:

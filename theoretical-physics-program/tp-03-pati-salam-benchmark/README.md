@@ -1,8 +1,8 @@
 # TP-03 — Complete Pati–Salam benchmark
 
 **Author:** Angus Muffatti  
-**Project status:** **ACTIVE — Phase 5 post-audit revision complete (0 fatal/failed gates; `NP-02`, `PERT-01`, `PERT-05`, `LAB-01`, `LAB-02`, and `COS-01` honestly graded `1 / PARTIAL` with projected 10-quartic UV RGEs, `r=0`-safe `BM-LR` witness, 188D CW ray diagnostic & valley $\Delta\lambda_H^{(1\ell)}$, tree $X_\mu$ + 1-loop LFV/$b\to s\gamma$ estimates, and $\Delta L=1$/thermal/DMPT Eq. 5.21 + 7-ODE check + $W_R$ width + BBN/DM audit; 34/34 unit tests pass)**  
-**Current version:** 0.6.0
+**Project status:** **ACTIVE — Phase 6 complete (0 fatal/failed gates; `NP-02`, `PERT-01`, `PERT-05`, `LAB-01`, `LAB-02`, and `COS-01` honestly graded `1 / PARTIAL` with exact 1-loop Higgs wave-function matching $\delta Z_H^{(1\ell)}$ & RG-scale-invariance proof, complete $SU(2)_R$ $W_R$-mediated gauge transport in resonant leptogenesis, and minimal gauge-invariant `PS1-EW + DM` benchmark extensions; 40/40 unit tests pass)**  
+**Current version:** 0.7.0
 
 ## Research question
 
@@ -61,6 +61,14 @@ Phase 5 quantitatively audits the three open frontiers from Phase 4 as an additi
 - **Target 3B — Vector Leptoquark \(X_\mu\) Rare Decays & 1-Loop LFV / \(b\to s\gamma\) Estimates (`LAB-02` = `1 / PARTIAL`):** Verifies tree-level \(X_\mu\) rare decays (chirality-paired \(K_L\to\mu e\), leading scalar Dalitz \(K^+\to\pi^+\mu e\), axial-corrected \(B_s\to\mu e\); running aligned floor \(M_X \ge 2244\text{ TeV}\) tree / \(2403\text{ TeV}\) 1-loop matched vs \(2369\text{ TeV}\) frozen and VW 1994 \(\sim 1400\text{ TeV}\); `BM-LOW` passes at \(1.37\times 10^{-13} < 4.7\times 10^{-12}\)), coherent 1-loop \(\mu\to e\gamma\) (smooth \(G_\gamma(1)=1/8\), HKZ \(1/(32\pi^2 M_a^2)\), leading chiral \(X_\mu\): \(7.99\times 10^{-25} < 1.5\times 10^{-13}\)), \(\mu\to 3e\) with coherent complex-sum 6-scalar exchange (\(4.70\times 10^{-21} < 1.0\times 10^{-12}\)), rephasing-invariant KKO \(\mu\text{--}e\) conversion in Au/Ti including strange scalar overlap \(S^{(s)}\) (\(1.43\times 10^{-24} / 1.91\times 10^{-24}\)), and leading 1-loop \(b\to s\gamma\) \(W_L\)–\(W_R\) mixing + pure-\(W_R\) estimate (\(|\Delta C_7^{\rm eff}(m_b)| \le 6.53\times 10^{-9} \ll 0.05\)).
 - **Target 3C — \(\Delta L=1\)/Thermal/DMPT Eq. 5.21 Quantum Leptogenesis, \(W_R\) Width & BBN / Conditional DM Audit (`COS-01` = `1 / PARTIAL`):** Corrected Giudice \(\Delta L=1\) (\(3 y_t^2/(32\pi^2)\)) + thermal masses shift \(\eta_B\) by \(-0.68\%\) at `BM-GUT` (`-0.83%` Yukawa-only diagnostic at `BM-LOW`); DMPT (arXiv:1404.1003, Eq. 5.21) oscillations boost \(\eta_B\) by \(1.99\times\) (`BM-GUT` refit \(\delta_M = 1.23\times 10^{-4}\)), verified to \(0.0028\%\) by direct 7-ODE Majorana density-matrix integration with nonzero \(\operatorname{Im}(H_{12}^2)\) on the actual `BM-GUT` Yukawa/spectator structure. Explicit 3-body \(W_R\) width confirms `BM-GUT` is Yukawa-dominated whereas `BM-LOW` (\(\Gamma_{W_R} = 1.21\times 10^{-5}\text{ GeV} = 9.0\times\Gamma_Y = 215\times H\)) requires full \(W_R\) gauge transport (OPEN). BBN/\(\Delta N_{\rm eff}\) passes (\(\Delta N_{\rm eff}=0\) on active benchmarks; \(0.141 < 0.285\) under charged-current \(W_R\) decoupling estimate for 3 light \(\nu_R\)); active benchmarks have `0` stable DM states and conditional keV \(N_1\) overcloses by \(47\times\text{–}134\times\) and conflicts with X-ray bounds (Majorana width \(1024\pi^4\)).
 
+### Phase 6 (`PS1-EW` exact 1-loop $\delta Z_H$ & RG-scale invariance, full $W_R$ leptogenesis transport, and minimal `PS1-EW + DM` extensions)
+
+Phase 6 quantitatively closes the three sharpest open physics frontiers left by Phase 5 as a strictly additive layer (preserving all Phase 2B–5 code, results, and 34 tests untouched):
+
+- **Target 4A — Exact 1-Loop Higgs Wave-Function Matching ($\delta Z_H^{(1\ell)}$) & RG-Scale-Invariance Proof (`PERT-01`, `NP-02` = `1 / PARTIAL`):** Computes exact 1-loop MS-bar $\delta Z_H^{(1\ell)}(\mu) = -d\Sigma_{H,R}^{\rm heavy}/dp^2|_{p^2=0}$ across all 188 scalars (smooth $B_0'$, Goldstone Ward identity $V_{h, G_V, b} = \pm (m_b^2/M_V) g_{Vhb}$ to `1.90e-17`), 9 Landau-gauge ($\xi=0$) heavy vectors (heavy-gauge Casimir sum rule to `2.22e-16`, anomalous-dimension slope to `4.16e-16`), and 3 heavy Majorana $N_R$. Combining $\delta Z_H^{(1\ell)}(\mu)$ with full stationary-valley $\Delta\lambda_H^{\rm valley}(\mu)$ (exact $6\times 6$ seesaw eigenvalues) proves **1-loop RG-scale invariance** across $\mu \in [0.1\,v_R, 2\,v_R]$ (slope match `2.58e-08`, canceling raw `0.3341` scale variation by `777x` to $O(\text{2-loop})$ `4.30e-04` at `BM-GUT`, where matched $\lambda_{\rm bi}(v_R) = +0.0254 > 0$). 2-loop matching & full 131-quartic UV RGEs remain OPEN.
+- **Target 4B — Complete $SU(2)_R$ $W_R$-Mediated Gauge Transport in Resonant Leptogenesis (`COS-01` = `1 / PARTIAL`):** Couples exact 3-body decay ($f_3(r)$) AND 2-to-2 $s$-channel (Breit–Wigner) + $t_1/t_2$-channel $W_R$ scatterings (Fermi $T^8/M_{W_R}^4$, $t_1:t_2:s = 3:1:1$, and narrow-width pole limits verified) into the 5-ODE DMPT Eq. (5.21) + $\Delta L=1$ + thermal-mass network (with $\Gamma_{\rm tot} = \Gamma_Y + \Gamma_{W_R}$ in the resonant regulator). At `BM-GUT`, high-$T$ $2\to 2$ $W_R$ scattering shifts $\eta_B$ by `-5.76%` (refit $\delta_M = 1.159\times 10^{-4}$); at `BM-LOW`, full $W_R$ transport suppresses $\eta_B$ by `211x` at fixed $\delta_M$ yet **still reproduces Planck $\eta_B = +6.12\times 10^{-10}$** at $\delta_M = 1.17\times 10^{-9}$ (`11.9x` peak), with a slice-dependent floor $v_R^{\min,\rm lepto} = 4.18\times 10^6\text{ GeV}$ at $M_1/v_R = 0.02$ (relaxing at smaller $M_1/v_R$).
+- **Target 4C — Minimal Gauge-Invariant `PS1-EW + DM` Extensions (`COS-01` = `1 / PARTIAL`):** Compares two minimal candidates: (A) accidental fermionic triplet $\Sigma_L(1,3,1)$ has exact all-orders gauge matter-parity stability $P_{\rm DM} = (-1)^{2s} z_4^2$ (no ad-hoc $\mathbb{Z}_2$), $\Delta M = 166.9\text{ MeV}$, Boltzmann freeze-out $M_\Sigma = 2331$ (pert) / $2880\text{ GeV}$ (Somm), and clears LZ 2024 (`7.9x`), but **breaks `BM-GUT` 2-loop $SO(10)$ triple unification** ($M_{4=2L} \le 4.66\times 10^{13}\text{ GeV}$) and faces H.E.S.S. cuspy-halo $\gamma$-ray tension; (B) real scalar singlet $S(1,1,1)$ ($\mathbb{Z}_2$) at the Higgs-resonance funnel ($m_S = 62.0\text{ GeV}, \lambda_{HS} = 2.59\times 10^{-4}$) hits $\Omega h^2 = 0.1200$, passes LZ 2024 (`21.4x`), Higgs invisible (`1.10e-5 << 0.107`), Fermi-LAT dSph, stays perturbative to $M_{\rm Pl}$, and **preserves `BM-GUT` unification identically** (while LZ 2024 excludes the perturbative high-mass window `[0.065, 13.5] TeV`).
+
 ## Reproduce
 
 ```bash
@@ -68,7 +76,7 @@ python -m pip install -r requirements.txt
 make verify
 ```
 
-This runs all Phase 2B, Phase 3, Phase 4, and Phase 5 verifiers and thirty-four unit tests (12 Phase 2B + 10 Phase 3 + 6 Phase 4 + 6 Phase 5).
+This runs all Phase 2B, Phase 3, Phase 4, Phase 5, and Phase 6 verifiers and forty unit tests (12 Phase 2B + 10 Phase 3 + 6 Phase 4 + 6 Phase 5 + 6 Phase 6).
 
 ## Key files
 
@@ -78,6 +86,7 @@ This runs all Phase 2B, Phase 3, Phase 4, and Phase 5 verifiers and thirty-four 
 - `phase3_electroweak_and_fermion_matching.md`
 - `phase4_vacuum_smeft_and_cosmology.md`
 - `phase5_uv_lfv_and_cosmology.md`
+- `phase6_matching_wr_transport_and_dm.md`
 - `invariant_basis_multidegrees.csv`
 - `invariant_coupling_basis.csv`
 - `results/invariant_coupling_basis.json`
@@ -89,10 +98,12 @@ This runs all Phase 2B, Phase 3, Phase 4, and Phase 5 verifiers and thirty-four 
 - `code/verify_phase3_ew_matching.py`
 - `code/verify_phase4_ew_closure.py`
 - `code/verify_phase5_uv_lfv_and_cosmo.py`
+- `code/verify_phase6_matching_wr_and_dm.py`
 - `code/tests/test_phase2b.py`
 - `code/tests/test_phase3_ew.py`
 - `code/tests/test_phase4_ew_closure.py`
 - `code/tests/test_phase5_uv_lfv_and_cosmo.py`
+- `code/tests/test_phase6_matching_wr_and_dm.py`
 - `results/scalar_invariant_count.json`
 - `results/phase2b_vacuum_spectrum.json`
 - `results/phase3_ew_results.json`
@@ -101,9 +112,11 @@ This runs all Phase 2B, Phase 3, Phase 4, and Phase 5 verifiers and thirty-four 
 - `results/phase4_closure_summary.md`
 - `results/phase5_results.json`
 - `results/phase5_summary.md`
+- `results/phase6_results.json`
+- `results/phase6_summary.md`
 
 ## Next decisive calculation
 
-Complete the remaining partial/open items: full coupled 138-parameter 1-loop scalar quartic RGEs, 2-loop UV Yukawa gauge traces above \(v_R\), 1-loop Higgs wave-function matching (\(\delta Z_H\)), and multi-field RG-improved bounce analysis (`PERT-05` / `NP-02` / `PERT-01`); loop-level pole-mass, perturbative unitarity, and global EW/Higgs likelihood (`PERT-01`, `PERT-03`, `LAB-01`); full 1-loop SMEFT matching beyond leading dipole/box estimates and global flavour likelihood (`LAB-02`); full \(W_R/Z_R\) gauge-transport leptogenesis at `BM-LOW`, high-\(T\) \(H\to N\ell\) / \(\Delta L=2\) RIS terms, CMB/recombination, and a dark-matter sector (`COS-01`); and parity-completed `PS1P`. Concrete broken-generator, vector, scalar, and mixing structures also feed into **TP-04** (`../tp-04-quark-lepton-rotations/`).
+Complete the remaining partial/open items: full coupled 138-parameter 1-loop scalar quartic RGEs, 2-loop UV Yukawa gauge traces above \(v_R\), 2-loop matching / multi-scale decoupling between \(\mu_S\) and \(\mu_V\), and multi-field RG-improved bounce analysis (`PERT-05` / `NP-02` / `PERT-01`); loop-level pole-mass, perturbative unitarity, and global EW/Higgs likelihood (`PERT-01`, `PERT-03`, `LAB-01`); full 1-loop SMEFT matching beyond leading dipole/box estimates and global flavour likelihood (`LAB-02`); subleading \(Z_R\) / high-\(T\) \(H\to N\ell\) / RIS \(\Delta L=2\) leptogenesis terms and CMB/recombination closure (`COS-01`); and parity-completed `PS1P`. Concrete broken-generator, vector, scalar, and mixing structures also feed into **TP-04** (`../tp-04-quark-lepton-rotations/`).
 
 No aggregate TP-00 score is used. An applicable fatal zero terminates the claimed branch.

@@ -1,0 +1,836 @@
+{
+  "phase": "TP-03 Phase 6 (PS1-EW): 1-Loop Higgs delta Z_H & RG Invariance, Full W_R Leptogenesis Transport, and PS1-EW + DM Extensions",
+  "all_pass": true,
+  "failed_checks": [],
+  "checks": {
+    "t4a_ward_identity_casimir_and_anomalous_dimensions_exact": true,
+    "t4a_1loop_rg_scale_invariance_proved_across_all_benchmarks": true,
+    "t4b_WR_fermi_pole_and_3body_asymptotics_verified": true,
+    "t4b_BM_GUT_and_BM_LOW_full_WR_transport_and_vR_min_verified": true,
+    "t4c_candidate_A_SigmaL_stability_splitting_freezeout_and_unification_audited": true,
+    "t4c_candidate_B_real_scalar_S_resonance_LZ2024_and_high_mass_exclusion_audited": true
+  },
+  "target_4a_higgs_wf_matching_and_rg_invariance": {
+    "benchmarks": {
+      "BM-LOW": {
+        "benchmark": "BM-LOW",
+        "v_R_GeV": 10000000.0,
+        "lam_H_EFT_at_vR": 0.0231408997241489,
+        "tree_portal_shift_lamhD2_over_4lameff": 0.05454545454545455,
+        "w15_Phi15_weight_in_light_Higgs": 0.4766505636070856,
+        "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
+        "mu_geom_heavy_vector_over_vR": 0.5335112914286088,
+        "mu_geom_mixed_over_vR": 0.23270043843299676,
+        "exact_identities_verification": {
+          "V3_cubic_symmetry_err": 8.673617379884035e-19,
+          "V3_cubic_fd_convergence_err": 0.0,
+          "V3_light_light_max_abs": 1.0570971181733668e-18,
+          "V_hh_sigma_vs_lam_hDelta_err": 6.938893903907228e-18,
+          "goldstone_ward_identity_9x188_max_err": 1.903724399305946e-17,
+          "heavy_gauge_casimir_sum_rule_val": 1.3532847852815673,
+          "heavy_gauge_casimir_sum_rule_expected": 1.3532847852815668,
+          "heavy_gauge_casimir_sum_rule_err": 4.440892098500626e-16,
+          "light_gauge_casimir_sum_rule_err": 5.551115123125783e-17,
+          "dZ_gauge_lnmu_slope_vs_2gamma_err": 8.951173136040325e-16,
+          "dZ_NR_lnmu_slope_vs_2gamma_err": 4.782137916322191e-25,
+          "light_scalar_STr_vs_EFT_24lam2_err": 1.3467806243058073e-12,
+          "light_vector_STr_vs_EFT_gauge_box_err": 1.0671019189806286e-12
+        },
+        "delta_Z_H_at_mu_eq_vR": {
+          "scalar_heavy_heavy": 1.8254614012164476e-06,
+          "scalar_heavy_light": 0.00047211099376216704,
+          "scalar_total": 0.0004739364551633835,
+          "scalar_analytic_h_sigma_subcomponent": 0.0003454131260534243,
+          "scalar_goldstone_and_heavy_rest": 0.0001285233291099592,
+          "heavy_gauge_landau_xi0": -0.049341458377498794,
+          "heavy_NR_yukawa": 1.5140225120925082e-10,
+          "total": -0.04886752177093316,
+          "two_lam_H_EFT_delta_Z_H": -0.002261676842137655
+        },
+        "rg_scale_invariance_proof": {
+          "beta_lam_EFT_1loop": -0.004212672070058017,
+          "beta_lam_UV_tree_1loop": 0.17964070533547172,
+          "exact_beta_jump_UV_minus_EFT": 0.18385337740552973,
+          "heavy_STr_breakdown": {
+            "scalars_175": 0.0005622160799530272,
+            "vectors_9": 0.1956648618562391,
+            "NR_seesaw_6x6": -0.009993952606505459,
+            "four_Delta_gamma_H_lam_H": -0.0023797479241569196
+          },
+          "mu_d_dmu_Delta_lam_UV_from_EFT_fd": 0.18385335313637727,
+          "slope_matching_err": 2.426915246545036e-08,
+          "raw_Delta_lam_valley_span_0p1_to_2vR": 0.5579045755117418,
+          "reconstructed_lam_H_EFT_max_O2loop_residual_0p1_to_2vR": 0.0013488594460173836,
+          "scale_cancellation_suppression_factor": 413.6120906881737,
+          "envelope_theorem_tadpole_note": "Along the full heavy-field stationary valley (dV_tree/dr = 0 and dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets), dV_tree/dPhi_H = 0 identically, so 1-loop heavy-field VEV shifts delta Phi_H^(1) enter V_eff only at O(2-loop). Hence no extra 1-loop tadpole shift enters Delta lam_H^{EFT<-UV}(mu) = Delta lam_H^{valley}(mu) - 2 lam_H^{EFT} delta Z_H^(1-loop)(mu)."
+        },
+        "mu_scale_scan": [
+          {
+            "mu_over_vR": 0.1,
+            "Delta_lam_valley_175s": 0.00013246456611725602,
+            "Delta_lam_valley_9v": 0.5187350509786951,
+            "Delta_lam_valley_3NR": -0.017485177426316646,
+            "Delta_lam_valley_total": 0.5013823381184958,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.06905437264566701,
+            "delta_Z_H_NR": -1.0099645741889355e-10,
+            "delta_Z_H_total": 0.06952830899983393,
+            "two_lam_delta_Z_H": 0.0032178952531095933,
+            "Delta_lam_EFT_from_UV": 0.49816444286538614,
+            "Delta_lam_UV_from_EFT": -0.49816444286538614,
+            "matched_lam_bi_UV_at_mu": -0.4204780885957827,
+            "reconstructed_lam_H_EFT_at_vR": 0.021792040278131516,
+            "residual_vs_exact_lam_H_EFT": -0.0013488594460173836
+          },
+          {
+            "mu_over_vR": 0.2,
+            "Delta_lam_valley_175s": -0.0002572339278071369,
+            "Delta_lam_valley_9v": 0.3831105075541296,
+            "Delta_lam_valley_3NR": -0.010557897351520793,
+            "Delta_lam_valley_total": 0.3722953762748017,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.03341367614612999,
+            "delta_Z_H_NR": -2.5016875254968805e-11,
+            "delta_Z_H_total": 0.033887612576276496,
+            "two_lam_delta_Z_H": 0.0015683796890368432,
+            "Delta_lam_EFT_from_UV": 0.37072699658576486,
+            "Delta_lam_UV_from_EFT": -0.37072699658576486,
+            "matched_lam_bi_UV_at_mu": -0.2930406423161614,
+            "reconstructed_lam_H_EFT_at_vR": 0.02268138003119289,
+            "residual_vs_exact_lam_H_EFT": -0.00045951969295601053
+          },
+          {
+            "mu_over_vR": 0.5,
+            "Delta_lam_valley_175s": -0.0007723873325865895,
+            "Delta_lam_valley_9v": 0.20382460858003879,
+            "Delta_lam_valley_3NR": -0.001400531108910104,
+            "Delta_lam_valley_total": 0.2016516901385421,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.013700761877961718,
+            "delta_Z_H_NR": 7.542266904532607e-11,
+            "delta_Z_H_total": -0.013226825347375664,
+            "two_lam_delta_Z_H": -0.0006121612780649023,
+            "Delta_lam_EFT_from_UV": 0.202263851416607,
+            "Delta_lam_UV_from_EFT": -0.202263851416607,
+            "matched_lam_bi_UV_at_mu": -0.12457749714700354,
+            "reconstructed_lam_H_EFT_at_vR": 0.02321814364981123,
+            "residual_vs_exact_lam_H_EFT": 7.724392566232918e-05
+          },
+          {
+            "mu_over_vR": 1.0,
+            "Delta_lam_valley_175s": -0.0011620858210899716,
+            "Delta_lam_valley_9v": 0.0682000620907952,
+            "Delta_lam_valley_3NR": 0.0055267489008336175,
+            "Delta_lam_valley_total": 0.07256472517053884,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.049341458377498794,
+            "delta_Z_H_NR": 1.5140225120925082e-10,
+            "delta_Z_H_total": -0.04886752177093316,
+            "two_lam_delta_Z_H": -0.002261676842137655,
+            "Delta_lam_EFT_from_UV": 0.0748264020126765,
+            "Delta_lam_UV_from_EFT": -0.0748264020126765,
+            "matched_lam_bi_UV_at_mu": 0.0028599522569269513,
+            "reconstructed_lam_H_EFT_at_vR": 0.0231408997241489,
+            "residual_vs_exact_lam_H_EFT": 0.0
+          },
+          {
+            "mu_over_vR": 2.0,
+            "Delta_lam_valley_175s": -0.0015517843050758444,
+            "Delta_lam_valley_9v": -0.06742448220113198,
+            "Delta_lam_valley_3NR": 0.012454029112961746,
+            "Delta_lam_valley_total": -0.05652223739324608,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.08498215487703582,
+            "delta_Z_H_NR": 2.273818333731756e-10,
+            "delta_Z_H_total": -0.0845082181944906,
+            "two_lam_delta_Z_H": -0.0039111924062104056,
+            "Delta_lam_EFT_from_UV": -0.05261104498703567,
+            "Delta_lam_UV_from_EFT": 0.05261104498703567,
+            "matched_lam_bi_UV_at_mu": 0.13029739925663913,
+            "reconstructed_lam_H_EFT_at_vR": 0.022647374616428968,
+            "residual_vs_exact_lam_H_EFT": -0.0004935251077199318
+          }
+        ]
+      },
+      "BM-GUT": {
+        "benchmark": "BM-GUT",
+        "v_R_GeV": 7321675817.901456,
+        "lam_H_EFT_at_vR": 0.0028349519223628337,
+        "tree_portal_shift_lamhD2_over_4lameff": 0.05454545454545455,
+        "w15_Phi15_weight_in_light_Higgs": 0.4766505636070856,
+        "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
+        "mu_geom_heavy_vector_over_vR": 0.4817740211335867,
+        "mu_geom_mixed_over_vR": 0.22112970302894458,
+        "exact_identities_verification": {
+          "V3_cubic_symmetry_err": 8.673617379884035e-19,
+          "V3_cubic_fd_convergence_err": 0.0,
+          "V3_light_light_max_abs": 1.0570971181733668e-18,
+          "V_hh_sigma_vs_lam_hDelta_err": 6.938893903907228e-18,
+          "goldstone_ward_identity_9x188_max_err": 1.903724399305946e-17,
+          "heavy_gauge_casimir_sum_rule_val": 1.023986887533366,
+          "heavy_gauge_casimir_sum_rule_expected": 1.0239868875333658,
+          "heavy_gauge_casimir_sum_rule_err": 2.220446049250313e-16,
+          "light_gauge_casimir_sum_rule_err": 1.1102230246251565e-16,
+          "dZ_gauge_lnmu_slope_vs_2gamma_err": 4.163336342344337e-16,
+          "dZ_NR_lnmu_slope_vs_2gamma_err": 6.617444900424221e-23,
+          "light_scalar_STr_vs_EFT_24lam2_err": 1.2717914041161858e-14,
+          "light_vector_STr_vs_EFT_gauge_box_err": 5.555339174789786e-13
+        },
+        "delta_Z_H_at_mu_eq_vR": {
+          "scalar_heavy_heavy": 1.8254614012164476e-06,
+          "scalar_heavy_light": 0.00047211099376216704,
+          "scalar_total": 0.0004739364551633835,
+          "scalar_analytic_h_sigma_subcomponent": 0.0003454131260534243,
+          "scalar_goldstone_and_heavy_rest": 0.0001285233291099592,
+          "heavy_gauge_landau_xi0": -0.04305738466009075,
+          "heavy_NR_yukawa": 1.15975056423946e-07,
+          "total": -0.04258333222987094,
+          "two_lam_H_EFT_delta_Z_H": -0.0002414433991313757
+        },
+        "rg_scale_invariance_proof": {
+          "beta_lam_EFT_1loop": -0.001986260144205243,
+          "beta_lam_UV_tree_1loop": 0.10932405183468924,
+          "exact_beta_jump_UV_minus_EFT": 0.11131031197889449,
+          "heavy_STr_breakdown": {
+            "scalars_175": 0.0005980447457420597,
+            "vectors_9": 0.12092663935859305,
+            "NR_seesaw_6x6": -0.009993774580769747,
+            "four_Delta_gamma_H_lam_H": -0.000220597544670871
+          },
+          "mu_d_dmu_Delta_lam_UV_from_EFT_fd": 0.1113103377562541,
+          "slope_matching_err": 2.5777359607959127e-08,
+          "raw_Delta_lam_valley_span_0p1_to_2vR": 0.3341167443039851,
+          "reconstructed_lam_H_EFT_max_O2loop_residual_0p1_to_2vR": 0.0004299382821282131,
+          "scale_cancellation_suppression_factor": 777.1272254475521,
+          "envelope_theorem_tadpole_note": "Along the full heavy-field stationary valley (dV_tree/dr = 0 and dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets), dV_tree/dPhi_H = 0 identically, so 1-loop heavy-field VEV shifts delta Phi_H^(1) enter V_eff only at O(2-loop). Hence no extra 1-loop tadpole shift enters Delta lam_H^{EFT<-UV}(mu) = Delta lam_H^{valley}(mu) - 2 lam_H^{EFT} delta Z_H^(1-loop)(mu)."
+        },
+        "mu_scale_scan": [
+          {
+            "mu_over_vR": 0.1,
+            "Delta_lam_valley_175s": 0.00010312282440732427,
+            "Delta_lam_valley_9v": 0.305901945672297,
+            "Delta_lam_valley_3NR": -0.017484859675571948,
+            "Delta_lam_valley_total": 0.2885202088211324,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.04652891663059683,
+            "delta_Z_H_NR": -7.736377535134894e-08,
+            "delta_Z_H_total": 0.04700277572198486,
+            "two_lam_delta_Z_H": 0.0002665012187788602,
+            "Delta_lam_EFT_from_UV": 0.2882537076023535,
+            "Delta_lam_UV_from_EFT": -0.2882537076023535,
+            "matched_lam_bi_UV_at_mu": -0.23087330113453614,
+            "reconstructed_lam_H_EFT_at_vR": 0.0024050136402346206,
+            "residual_vs_exact_lam_H_EFT": -0.0004299382821282131
+          },
+          {
+            "mu_over_vR": 0.2,
+            "Delta_lam_valley_175s": -0.00031141021835864863,
+            "Delta_lam_valley_9v": 0.22208198769552154,
+            "Delta_lam_valley_3NR": -0.010557702934194228,
+            "Delta_lam_valley_total": 0.21121287454296866,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.019560752741509025,
+            "delta_Z_H_NR": -1.9162987660352712e-08,
+            "delta_Z_H_total": 0.020034670033684747,
+            "two_lam_delta_Z_H": 0.00011359465265179926,
+            "Delta_lam_EFT_from_UV": 0.21109927989031688,
+            "Delta_lam_UV_from_EFT": -0.21109927989031688,
+            "matched_lam_bi_UV_at_mu": -0.15371887342249949,
+            "reconstructed_lam_H_EFT_at_vR": 0.002706860176300721,
+            "residual_vs_exact_lam_H_EFT": -0.00012809174606211258
+          },
+          {
+            "mu_over_vR": 0.5,
+            "Delta_lam_valley_175s": -0.000859393118553669,
+            "Delta_lam_valley_9v": 0.11127802821269775,
+            "Delta_lam_valley_3NR": -0.0014004998549754786,
+            "Delta_lam_valley_total": 0.1090181352391686,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.01608922077100294,
+            "delta_Z_H_NR": 5.777426873294976e-08,
+            "delta_Z_H_total": -0.015615226541570822,
+            "two_lam_delta_Z_H": -8.853683300431469e-05,
+            "Delta_lam_EFT_from_UV": 0.10910667207217292,
+            "Delta_lam_UV_from_EFT": -0.10910667207217292,
+            "matched_lam_bi_UV_at_mu": -0.05172626560435553,
+            "reconstructed_lam_H_EFT_at_vR": 0.002877948915576075,
+            "residual_vs_exact_lam_H_EFT": 4.299699321324126e-05
+          },
+          {
+            "mu_over_vR": 1.0,
+            "Delta_lam_valley_175s": -0.0012739261342145877,
+            "Delta_lam_valley_9v": 0.027458069209544224,
+            "Delta_lam_valley_3NR": 0.0055266568592971885,
+            "Delta_lam_valley_total": 0.031710799934626825,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.04305738466009075,
+            "delta_Z_H_NR": 1.15975056423946e-07,
+            "delta_Z_H_total": -0.04258333222987094,
+            "two_lam_delta_Z_H": -0.0002414433991313757,
+            "Delta_lam_EFT_from_UV": 0.0319522433337582,
+            "Delta_lam_UV_from_EFT": -0.0319522433337582,
+            "matched_lam_bi_UV_at_mu": 0.025428163134059184,
+            "reconstructed_lam_H_EFT_at_vR": 0.002834951922362835,
+            "residual_vs_exact_lam_H_EFT": 1.3010426069826053e-18
+          },
+          {
+            "mu_over_vR": 2.0,
+            "Delta_lam_valley_175s": -0.0016884591327089719,
+            "Delta_lam_valley_9v": -0.05636188992371356,
+            "Delta_lam_valley_3NR": 0.012453813573569856,
+            "Delta_lam_valley_total": -0.04559653548285268,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.07002554854917847,
+            "delta_Z_H_NR": 1.741758441149422e-07,
+            "delta_Z_H_total": -0.06955143791817098,
+            "two_lam_delta_Z_H": -0.00039434996525843617,
+            "Delta_lam_EFT_from_UV": -0.045202185517594244,
+            "Delta_lam_UV_from_EFT": 0.045202185517594244,
+            "matched_lam_bi_UV_at_mu": 0.10258259198541163,
+            "reconstructed_lam_H_EFT_at_vR": 0.002643439233984928,
+            "residual_vs_exact_lam_H_EFT": -0.0001915126883779059
+          }
+        ]
+      },
+      "BM-LR": {
+        "benchmark": "BM-LR",
+        "v_R_GeV": 50775880435119.71,
+        "lam_H_EFT_at_vR": 0.0001277211508208531,
+        "tree_portal_shift_lamhD2_over_4lameff": 0.05454545454545455,
+        "w15_Phi15_weight_in_light_Higgs": 0.4766505636070856,
+        "mu_geom_heavy_scalar_over_vR": 0.10149643487752663,
+        "mu_geom_heavy_vector_over_vR": 0.4465945867485391,
+        "mu_geom_mixed_over_vR": 0.2129031666992744,
+        "exact_identities_verification": {
+          "V3_cubic_symmetry_err": 8.673617379884035e-19,
+          "V3_cubic_fd_convergence_err": 0.0,
+          "V3_light_light_max_abs": 1.0570971181733668e-18,
+          "V_hh_sigma_vs_lam_hDelta_err": 6.938893903907228e-18,
+          "goldstone_ward_identity_9x188_max_err": 1.9037243993059472e-17,
+          "heavy_gauge_casimir_sum_rule_val": 0.8373891591522299,
+          "heavy_gauge_casimir_sum_rule_expected": 0.8373891591522297,
+          "heavy_gauge_casimir_sum_rule_err": 2.220446049250313e-16,
+          "light_gauge_casimir_sum_rule_err": 5.551115123125783e-17,
+          "dZ_gauge_lnmu_slope_vs_2gamma_err": 5.134781488891349e-16,
+          "dZ_NR_lnmu_slope_vs_2gamma_err": 1.0842021724855044e-18,
+          "light_scalar_STr_vs_EFT_24lam2_err": 9.41604175815243e-17,
+          "light_vector_STr_vs_EFT_gauge_box_err": 3.386050120846029e-13
+        },
+        "delta_Z_H_at_mu_eq_vR": {
+          "scalar_heavy_heavy": 1.8254614012164476e-06,
+          "scalar_heavy_light": 0.00047211099376216704,
+          "scalar_total": 0.0004739364551633835,
+          "scalar_analytic_h_sigma_subcomponent": 0.0003454131260534243,
+          "scalar_goldstone_and_heavy_rest": 0.0001285233291099592,
+          "heavy_gauge_landau_xi0": -0.03847231030966433,
+          "heavy_NR_yukawa": 0.0008295493204068155,
+          "total": -0.03716882453409413,
+          "two_lam_H_EFT_delta_Z_H": -9.494490088305724e-06
+        },
+        "rg_scale_invariance_proof": {
+          "beta_lam_EFT_1loop": -0.0005091889703783601,
+          "beta_lam_UV_tree_1loop": 0.08310708104707638,
+          "exact_beta_jump_UV_minus_EFT": 0.08361627001745474,
+          "heavy_STr_breakdown": {
+            "scalars_175": 0.0007006654894603167,
+            "vectors_9": 0.09207004395064494,
+            "NR_seesaw_6x6": -0.009146465438878749,
+            "four_Delta_gamma_H_lam_H": -7.973983771778488e-06
+          },
+          "mu_d_dmu_Delta_lam_UV_from_EFT_fd": 0.0836162866214004,
+          "slope_matching_err": 1.6603945662829744e-08,
+          "raw_Delta_lam_valley_span_0p1_to_2vR": 0.2505158472484135,
+          "reconstructed_lam_H_EFT_max_O2loop_residual_0p1_to_2vR": 8.138900939404269e-05,
+          "scale_cancellation_suppression_factor": 3078.005852553725,
+          "envelope_theorem_tadpole_note": "Along the full heavy-field stationary valley (dV_tree/dr = 0 and dV_tree/dc_a = 0 for all 6 heavy neutral bidoublets), dV_tree/dPhi_H = 0 identically, so 1-loop heavy-field VEV shifts delta Phi_H^(1) enter V_eff only at O(2-loop). Hence no extra 1-loop tadpole shift enters Delta lam_H^{EFT<-UV}(mu) = Delta lam_H^{valley}(mu) - 2 lam_H^{EFT} delta Z_H^(1-loop)(mu)."
+        },
+        "mu_scale_scan": [
+          {
+            "mu_over_vR": 0.1,
+            "Delta_lam_valley_175s": 9.305207248541206e-05,
+            "Delta_lam_valley_9v": 0.22641320207572588,
+            "Delta_lam_valley_3NR": -0.016063448545859206,
+            "Delta_lam_valley_total": 0.2104428056023521,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.03478897694185114,
+            "delta_Z_H_NR": -0.0005533683475650415,
+            "delta_Z_H_total": 0.034709545049449474,
+            "two_lam_delta_Z_H": 8.866286076367864e-06,
+            "Delta_lam_EFT_from_UV": 0.21043393931627571,
+            "Delta_lam_UV_from_EFT": -0.21043393931627571,
+            "matched_lam_bi_UV_at_mu": -0.1557607636200003,
+            "reconstructed_lam_H_EFT_at_vR": 4.6332141426810424e-05,
+            "residual_vs_exact_lam_H_EFT": -8.138900939404269e-05
+          },
+          {
+            "mu_over_vR": 0.2,
+            "Delta_lam_valley_175s": -0.0003926122366668463,
+            "Delta_lam_valley_9v": 0.16259510925153983,
+            "Delta_lam_valley_3NR": -0.009723601795703222,
+            "Delta_lam_valley_total": 0.15247889521916977,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": 0.012735131958189767,
+            "delta_Z_H_NR": -0.00013706864797183036,
+            "delta_Z_H_total": 0.013071999765381322,
+            "two_lam_delta_Z_H": 3.3391417071288487e-06,
+            "Delta_lam_EFT_from_UV": 0.15247555607746263,
+            "Delta_lam_UV_from_EFT": -0.15247555607746263,
+            "matched_lam_bi_UV_at_mu": -0.09780238038118724,
+            "reconstructed_lam_H_EFT_at_vR": 0.00010629597344211593,
+            "residual_vs_exact_lam_H_EFT": -2.142517737873718e-05
+          },
+          {
+            "mu_over_vR": 0.5,
+            "Delta_lam_valley_175s": -0.0010346255744141917,
+            "Delta_lam_valley_9v": 0.07823218225396349,
+            "Delta_lam_valley_3NR": -0.0013427802092169185,
+            "Delta_lam_valley_total": 0.07585477647033237,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.01641846532600292,
+            "delta_Z_H_NR": 0.00041324962081360433,
+            "delta_Z_H_total": -0.01553127925002593,
+            "two_lam_delta_Z_H": -3.967345719066697e-06,
+            "Delta_lam_EFT_from_UV": 0.07585874381605144,
+            "Delta_lam_UV_from_EFT": -0.07585874381605144,
+            "matched_lam_bi_UV_at_mu": -0.02118556811977603,
+            "reconstructed_lam_H_EFT_at_vR": 0.0001386854900085507,
+            "residual_vs_exact_lam_H_EFT": 1.0964339187697594e-05
+          },
+          {
+            "mu_over_vR": 1.0,
+            "Delta_lam_valley_175s": -0.0015202898130933088,
+            "Delta_lam_valley_9v": 0.014414089886949364,
+            "Delta_lam_valley_3NR": 0.004997066410834804,
+            "Delta_lam_valley_total": 0.01789086648469086,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.03847231030966433,
+            "delta_Z_H_NR": 0.0008295493204068155,
+            "delta_Z_H_total": -0.03716882453409413,
+            "two_lam_delta_Z_H": -9.494490088305724e-06,
+            "Delta_lam_EFT_from_UV": 0.017900360974779164,
+            "Delta_lam_UV_from_EFT": -0.017900360974779164,
+            "matched_lam_bi_UV_at_mu": 0.03677281472149623,
+            "reconstructed_lam_H_EFT_at_vR": 0.0001277211508208533,
+            "residual_vs_exact_lam_H_EFT": 1.8973538018496328e-19
+          },
+          {
+            "mu_over_vR": 2.0,
+            "Delta_lam_valley_175s": -0.002005954114114051,
+            "Delta_lam_valley_9v": -0.04940400079774439,
+            "Delta_lam_valley_3NR": 0.011336913265796998,
+            "Delta_lam_valley_total": -0.04007304164606144,
+            "delta_Z_H_scalar": 0.0004739364551633835,
+            "delta_Z_H_gauge": -0.060526155293325674,
+            "delta_Z_H_NR": 0.0012458490200000266,
+            "delta_Z_H_total": -0.058806369818162264,
+            "two_lam_delta_Z_H": -1.5021634457544735e-05,
+            "Delta_lam_EFT_from_UV": -0.04005802001160389,
+            "Delta_lam_UV_from_EFT": 0.04005802001160389,
+            "matched_lam_bi_UV_at_mu": 0.0947311957078793,
+            "reconstructed_lam_H_EFT_at_vR": 8.621139466671618e-05,
+            "residual_vs_exact_lam_H_EFT": -4.150975615413693e-05
+          }
+        ]
+      }
+    },
+    "higgs_stability_window_1loop_matched": {
+      "eft_stability_vR_max_central_GeV": 31700452306.866722,
+      "eft_stability_vR_max_minus2sigma_GeV": 62962313043909.875,
+      "BM_GUT_at_mu_eq_vR_breakdown": {
+        "lam_H_EFT_vR": 0.0028349519223628337,
+        "tree_portal_boost": 0.05454545454545455,
+        "Delta_lam_valley_vR": 0.031710799934626825,
+        "two_lam_delta_Z_H_vR": -0.0002414433991313757,
+        "net_1loop_shift_UV_from_EFT": -0.0319522433337582,
+        "matched_lam_bi_UV_vR": 0.025428163134059184,
+        "lam_bi_remains_positive_at_vR": true
+      },
+      "BM_GUT_matching_scale_sensitivity_band": [
+        {
+          "mu_over_vR": 0.1,
+          "Delta_lam_EFT_from_UV": 0.2882537076023535,
+          "Delta_lam_UV_from_EFT": -0.2882537076023535,
+          "matched_lam_bi_UV_at_BM_GUT": -0.23087330113453614,
+          "lam_bi_positive_at_BM_GUT": false
+        },
+        {
+          "mu_over_vR": 0.2,
+          "Delta_lam_EFT_from_UV": 0.21109927989031688,
+          "Delta_lam_UV_from_EFT": -0.21109927989031688,
+          "matched_lam_bi_UV_at_BM_GUT": -0.15371887342249949,
+          "lam_bi_positive_at_BM_GUT": false
+        },
+        {
+          "mu_over_vR": 0.5,
+          "Delta_lam_EFT_from_UV": 0.10910667207217292,
+          "Delta_lam_UV_from_EFT": -0.10910667207217292,
+          "matched_lam_bi_UV_at_BM_GUT": -0.05172626560435553,
+          "lam_bi_positive_at_BM_GUT": false
+        },
+        {
+          "mu_over_vR": 1.0,
+          "Delta_lam_EFT_from_UV": 0.0319522433337582,
+          "Delta_lam_UV_from_EFT": -0.0319522433337582,
+          "matched_lam_bi_UV_at_BM_GUT": 0.025428163134059184,
+          "lam_bi_positive_at_BM_GUT": true
+        },
+        {
+          "mu_over_vR": 2.0,
+          "Delta_lam_EFT_from_UV": -0.045202185517594244,
+          "Delta_lam_UV_from_EFT": 0.045202185517594244,
+          "matched_lam_bi_UV_at_BM_GUT": 0.10258259198541163,
+          "lam_bi_positive_at_BM_GUT": true
+        }
+      ],
+      "mu_S_over_vR": 0.10149643487752663,
+      "mu_V_over_vR": 0.4817740211335867,
+      "sm_lam_H_central_at_1e17_GeV": -0.011251126235087037,
+      "diagnostic_lam_UV_tree_eq_0_without_portal_central_GeV": 1593223.6935194393,
+      "diagnostic_lam_UV_tree_eq_0_without_portal_minus2sigma_GeV": 4708020.170854434,
+      "honest_stability_scope_note": "1. EFT vacuum stability below v_R (lam_H^{EFT}(mu) > 0 for mu <= v_R) retains v_R^max = 3.17e+10 GeV (central PDG) and 6.30e+13 GeV (-2sigma). 2. At mu_m = v_R with the balanced positive portal (lam_{hDelta} = +0.06, tree boost +0.05455), the 1-loop physical shift Delta lam_H^{UV<-EFT}(v_R) = -0.03195 partially offsets the tree portal boost, leaving matched lam_bi(v_R) = +0.02543 > 0 at BM-GUT (and lam_bi(v_R) > 0 throughout the entire EFT stability window). 3. Matching at lower scales mu_m ~ mu_S = 0.10 v_R induces large heavy-vector logs (+0.289) that cancel to O(2-loop) ONLY when the UV couplings are evolved with the exact UV beta function (beta_{lam_H^{tree}}^{UV} ~ +0.112). Full 2-loop matching, multi-scale decoupling between mu_S and mu_V, and full 131-quartic UV RGEs remain OPEN."
+    }
+  },
+  "target_4b_full_WR_gauge_transport_leptogenesis": {
+    "WR_rate_asymptotics_verification": {
+      "fermi_limit_gs_num_over_analytic": 0.9992758248960599,
+      "fermi_limit_t1_over_s_expected_3": 3.0020300044088075,
+      "fermi_limit_t2_over_s_expected_1": 1.0007006830479521,
+      "fermi_limit_T8_scaling_ratio": 1.0002879092661179,
+      "narrow_width_pole_num_over_analytic": 1.0014316162543764,
+      "f3_3body_phase_space_err_at_r1e3": 2.1449508835758024e-13
+    },
+    "benchmarks": {
+      "BM-GUT": {
+        "benchmark": "BM-GUT",
+        "v_R_GeV": 7321675817.901456,
+        "M1_GeV": 100000000.0,
+        "M_WR_GeV": 2428261630.1686234,
+        "M_ZR_GeV": 7056268144.387912,
+        "ZR_over_WR_quartic_suppression": 0.01402431331937967,
+        "Gamma_WR_GeV": 42482423.54032936,
+        "f3_3body_phase_space": 1.0010187125026253,
+        "Gamma_3body_N1_GeV": 0.0013165334092967876,
+        "K_WR_3body": 0.09370860841962834,
+        "pR_flavor_branching_N1": [
+          0.73712296873343,
+          0.16146941190363062,
+          0.10140761936293924
+        ],
+        "pR_flavor_branching_N2": [
+          0.24982784633917052,
+          0.6223452514946889,
+          0.12782690216614065
+        ],
+        "WR_scattering_diagnostics": {
+          "S_s_1chg_at_z0p2": 3144438.761281155,
+          "S_t_1chg_at_z0p2": 82356.21835495518,
+          "S_s_1chg_at_z1": 103.46776623129803,
+          "S_t_1chg_at_z1": 308.22288672860026,
+          "S_s_1chg_at_z5": 0.4103011161258584,
+          "S_t_1chg_at_z5": 1.4366582646865493
+        },
+        "at_phase4_deltaM": {
+          "delta_M_phase4": 6.189786126934577e-05,
+          "eta_B_DMPT_no_WR": 1.2155159404532694e-09,
+          "eta_B_DMPT_full_WR": 1.1455208591036397e-09,
+          "eta_B_DMPT_full_WR_flavor_universal_pR": 1.1490048352619309e-09,
+          "WR_suppression_ratio": 0.9424153324360943,
+          "WR_suppression_factor": 1.0611032796071478,
+          "WR_pct_shift": -5.75846675639057
+        },
+        "resonant_peak_and_refit_with_WR": {
+          "max_achievable_eta_B_with_WR": 1.3098381142649308e-05,
+          "max_eta_B_over_Planck": 21402.58356642044,
+          "delta_M_at_resonant_peak": 2.154434690031878e-09,
+          "can_reproduce_Planck_eta_B": true,
+          "delta_M_refit_to_Planck_with_WR": 0.00011587372765019836,
+          "eta_B_refit_with_WR": 6.119980202621734e-10
+        },
+        "scope_note": "Includes exact 3-body W_R decay/inverse-decay (with finite-M_{W_R} phase space f_3) AND exact 2-to-2 s-channel (Breit-Wigner) and t1/t2-channel W_R scatterings for both N_i equilibration and Delta L = 1 washout (using exact chemical-potential identity mu_{ell_R}+mu_{u_R}-mu_{d_R} = mu_{ell_L}+mu_H) plus Gamma_tot = Gamma_Y + Gamma_{W_R} in the DMPT Eq. (5.21) regulator. Subleading Z_R Delta L=0 scattering (~(M_{W_R}/M_{Z_R})^4 ~ 2.4% of W_R), high-T H->N ell decays, and RIS-subtracted Delta L = 2 scatterings remain omitted."
+      },
+      "BM-LOW": {
+        "benchmark": "BM-LOW",
+        "v_R_GeV": 10000000.0,
+        "M1_GeV": 200000.0,
+        "M_WR_GeV": 3012134.5040034903,
+        "M_ZR_GeV": 10813059.816820854,
+        "ZR_over_WR_quartic_suppression": 0.006021476863427261,
+        "Gamma_WR_GeV": 43423.47957577162,
+        "f3_3body_phase_space": 1.0026530236427027,
+        "Gamma_3body_N1_GeV": 1.2126411943711578e-05,
+        "K_WR_3body": 215.78434325022968,
+        "pR_flavor_branching_N1": [
+          0.7371219417152035,
+          0.1614699905603664,
+          0.10140806772442983
+        ],
+        "pR_flavor_branching_N2": [
+          0.24982878459615598,
+          0.6223446848627708,
+          0.12782653054107274
+        ],
+        "WR_scattering_diagnostics": {
+          "S_s_1chg_at_z0p2": 2588049281.3351755,
+          "S_t_1chg_at_z0p2": 112884438.3169882,
+          "S_s_1chg_at_z1": 1353093.290638113,
+          "S_t_1chg_at_z1": 647238.9133835188,
+          "S_s_1chg_at_z5": 961.7571165956194,
+          "S_t_1chg_at_z5": 3283.013263518752
+        },
+        "at_phase4_deltaM": {
+          "delta_M_phase4": 1.2497745848690187e-07,
+          "eta_B_DMPT_no_WR": 1.213867473310094e-09,
+          "eta_B_DMPT_full_WR": 5.739800506688593e-12,
+          "eta_B_DMPT_full_WR_flavor_universal_pR": 4.363418415523549e-12,
+          "WR_suppression_ratio": 0.004728523197871623,
+          "WR_suppression_factor": 211.48251962687095,
+          "WR_pct_shift": -99.52714768021283
+        },
+        "resonant_peak_and_refit_with_WR": {
+          "max_achievable_eta_B_with_WR": 7.290173928653224e-09,
+          "max_eta_B_over_Planck": 11.912048903028145,
+          "delta_M_at_resonant_peak": 5.541748295160221e-11,
+          "can_reproduce_Planck_eta_B": true,
+          "delta_M_refit_to_Planck_with_WR": 1.1696757979206865e-09,
+          "eta_B_refit_with_WR": 6.119968619821352e-10
+        },
+        "scope_note": "Includes exact 3-body W_R decay/inverse-decay (with finite-M_{W_R} phase space f_3) AND exact 2-to-2 s-channel (Breit-Wigner) and t1/t2-channel W_R scatterings for both N_i equilibration and Delta L = 1 washout (using exact chemical-potential identity mu_{ell_R}+mu_{u_R}-mu_{d_R} = mu_{ell_L}+mu_H) plus Gamma_tot = Gamma_Y + Gamma_{W_R} in the DMPT Eq. (5.21) regulator. Subleading Z_R Delta L=0 scattering (~(M_{W_R}/M_{Z_R})^4 ~ 2.4% of W_R), high-T H->N ell decays, and RIS-subtracted Delta L = 2 scatterings remain omitted."
+      }
+    },
+    "vR_min_lepto_scan_M1_eq_0p02_vR": {
+      "casas_ibarra_omega12_used": [
+        0.5,
+        -0.4
+      ],
+      "scan_table": [
+        {
+          "v_R_GeV": 1500000.0,
+          "M1_GeV": 30000.0,
+          "K_WR_3body": 1438.7542149303836,
+          "max_eta_B_with_WR": 3.239048062293331e-11,
+          "ratio_to_Planck": 0.052925621932897564,
+          "delta_M_at_peak": 4.287906055510945e-11,
+          "viable_for_Planck_eta_B": false
+        },
+        {
+          "v_R_GeV": 2500000.0,
+          "M1_GeV": 50000.0,
+          "K_WR_3body": 863.2215302677151,
+          "max_eta_B_with_WR": 1.421426152909574e-10,
+          "ratio_to_Planck": 0.23225917531202192,
+          "delta_M_at_peak": 4.2877520803202425e-11,
+          "viable_for_Planck_eta_B": false
+        },
+        {
+          "v_R_GeV": 3500000.0,
+          "M1_GeV": 70000.0,
+          "K_WR_3body": 616.5722202726561,
+          "max_eta_B_with_WR": 3.706995735891573e-10,
+          "ratio_to_Planck": 0.6057182574986232,
+          "delta_M_at_peak": 4.2876506417194944e-11,
+          "viable_for_Planck_eta_B": false
+        },
+        {
+          "v_R_GeV": 5000000.0,
+          "M1_GeV": 100000.0,
+          "K_WR_3body": 431.58972865615425,
+          "max_eta_B_with_WR": 8.75042774172902e-10,
+          "ratio_to_Planck": 1.4298084545308856,
+          "delta_M_at_peak": 4.287543097578565e-11,
+          "viable_for_Planck_eta_B": true
+        },
+        {
+          "v_R_GeV": 7000000.0,
+          "M1_GeV": 140000.0,
+          "K_WR_3body": 308.271082086493,
+          "max_eta_B_with_WR": 2.2053429381234064e-09,
+          "ratio_to_Planck": 3.603501532881383,
+          "delta_M_at_peak": 4.28744163124059e-11,
+          "viable_for_Planck_eta_B": true
+        },
+        {
+          "v_R_GeV": 10000000.0,
+          "M1_GeV": 200000.0,
+          "K_WR_3body": 215.78434325022968,
+          "max_eta_B_with_WR": 5.7181997879430356e-09,
+          "ratio_to_Planck": 9.343463705789274,
+          "delta_M_at_peak": 4.2873340584299995e-11,
+          "viable_for_Planck_eta_B": true
+        }
+      ],
+      "vR_min_lepto_GeV_at_M1_0p02vR": 4181659.6247267183,
+      "smaller_M1_ratio_check_at_3p5e6_M1_0p01vR": {
+        "v_R_GeV": 3500000.0,
+        "M1_GeV": 35000.0,
+        "K_WR_3body": 76.91420332305348,
+        "max_eta_B_with_WR": 7.881881355061707e-08,
+        "ratio_to_Planck": 128.78891103042005,
+        "delta_M_at_peak": 2.674311478788328e-12,
+        "viable_for_Planck_eta_B": true
+      },
+      "interpretation_note": "On the Phase 4/5 BM-LOW resonant slice (M_1/v_R = 0.02), full W_R gauge transport suppresses eta_B by 211x at fixed delta_M, yet BM-LOW (v_R = 1e7 GeV) STILL reproduces Planck eta_B = +6.12e-10 after refitting to delta_M = 1.17e-09 (peak = 11.9x Planck). W_R washout imposes a slice-dependent floor v_R^{min, lepto} = 4.18e+06 GeV at M_1/v_R = 0.02 (comparable to the aligned K_L -> mu e floor), which relaxes if M_1/v_R is lowered (e.g. M_1/v_R = 0.01 restores viability at 3.5e6 GeV with K_WR = 76.9)."
+    }
+  },
+  "target_4c_dark_matter_extensions": {
+    "candidate_A_SigmaL_1_3_1": {
+      "candidate": "Candidate A: Minimal Accidental Fermionic Triplet Sigma_L ~ (1, 3, 1)",
+      "gauge_stability_and_anomalies": {
+        "P_DM_matter_parity_eigenvalues": {
+          "F_L(4,2,1)": 1,
+          "F_R^c(4bar,1,2)": 1,
+          "Phi_1(1,2,2)": 1,
+          "Phi_15(15,2,2)": 1,
+          "Delta_R(10,1,3)": 1,
+          "Sigma_L(1,3,1)": -1
+        },
+        "exact_all_orders_gauge_stability_without_adhoc_Z2": true,
+        "local_triangle_anomalies_zero": true,
+        "witten_SU2L_index_mod2": 0
+      },
+      "electroweak_mass_splitting": {
+        "Delta_M_1loop_MeV": 166.88370751523755,
+        "exceeds_charged_pion_mass": true,
+        "collider_signature": "Disappearing charged track (Sigma^+- -> Sigma^0 pi^+- , c*tau ~ 5.6 cm)"
+      },
+      "thermal_freezeout_boltzmann_ODE": {
+        "M_Sigma_perturbative_GeV": 2330.599522602966,
+        "Omega_h2_perturbative": 0.12000000228798284,
+        "x_freezeout_perturbative": 27.77765282567385,
+        "M_Sigma_sommerfeld_calibrated_GeV": 2879.756865199857,
+        "Omega_h2_sommerfeld_calibrated": 0.12000000003461753,
+        "x_freezeout_sommerfeld": 27.992770755043225,
+        "sommerfeld_boost_factor_used": 1.55
+      },
+      "experimental_constraints": {
+        "sigma_SI_1loop_NLO_cm2": 2.3e-47,
+        "LZ_2024_bound_at_M_somm_cm2": 1.8214104738029203e-46,
+        "pass_LZ_2024": true,
+        "LZ_2024_safety_margin": 7.919175973056176,
+        "pass_LHC_disappearing_track_660GeV": true,
+        "indirect_gamma_ray_status": "PARTIAL / HALO-PROFILE TENSION: H.E.S.S. Galactic Center gamma-ray line + continuum searches exclude a 100% thermal Wino at ~2.88 TeV for cuspy NFW/Einasto profiles due to Sommerfeld enhancement, while cored Burkert halo profiles remain viable."
+      },
+      "two_loop_gauge_unification_impact": {
+        "Delta_b_2L": 1.3333333333333333,
+        "Delta_B_2L_2L": 21.333333333333332,
+        "preserves_SO10_BM_GUT_triple_unification": false,
+        "max_M_g4_eq_g2L_GeV": 46639917157276.14,
+        "min_abs_g2R_minus_g2L_at_crossing": 0.05688706023790835,
+        "scan_table": [
+          {
+            "v_R_GeV": 10000000.0,
+            "M_g4_eq_g2L_GeV": 46639917157276.14,
+            "g2R_minus_g2L_at_crossing": -0.23833084779619074,
+            "alpha_GUT_inv_at_crossing": 19.88308974368819
+          },
+          {
+            "v_R_GeV": 316227766.01683795,
+            "M_g4_eq_g2L_GeV": 30786772625307.39,
+            "g2R_minus_g2L_at_crossing": -0.17576094683909804,
+            "alpha_GUT_inv_at_crossing": 24.163892596715677
+          },
+          {
+            "v_R_GeV": 7328245331.389045,
+            "M_g4_eq_g2L_GeV": 25001873461254.004,
+            "g2R_minus_g2L_at_crossing": -0.1326856437132542,
+            "alpha_GUT_inv_at_crossing": 27.635166917688743
+          },
+          {
+            "v_R_GeV": 100000000000.0,
+            "M_g4_eq_g2L_GeV": 22547646525228.5,
+            "g2R_minus_g2L_at_crossing": -0.10245408574409376,
+            "alpha_GUT_inv_at_crossing": 30.345995912713242
+          },
+          {
+            "v_R_GeV": 3162277660168.3794,
+            "M_g4_eq_g2L_GeV": 20886324859881.67,
+            "g2R_minus_g2L_at_crossing": -0.06755428272829844,
+            "alpha_GUT_inv_at_crossing": 33.77302693527863
+          },
+          {
+            "v_R_GeV": 10000000000000.0,
+            "M_g4_eq_g2L_GeV": 20573691466865.168,
+            "g2R_minus_g2L_at_crossing": -0.05688706023790835,
+            "alpha_GUT_inv_at_crossing": 34.88699037731975
+          }
+        ],
+        "unification_verdict": "BREAKS BM-GUT SO(10) TRIPLE UNIFICATION: Adding Sigma_L(1,3,1) pulls the g_4 = g_2L crossing down from 8.15e16 GeV to <= 4.66e+13 GeV (below Super-K proton-decay floor ~5e15 GeV) with a nonzero mismatch |g_2R - g_2L| >= 0.057. Viable only in non-unified Pati-Salam benchmarks (BM-LOW, BM-LR) where tree-level proton decay is absent."
+      }
+    },
+    "candidate_B_real_scalar_S_1_1_1": {
+      "candidate": "Candidate B: Minimal SU(4)_C-Singlet Real Scalar S ~ (1, 1, 1) Higgs-Portal DM (Z_2)",
+      "O4_goldstone_equivalence_high_mass_ratio": 0.9985355863349521,
+      "gauge_unification_impact": {
+        "Delta_b_all_groups": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "preserves_SO10_BM_GUT_triple_unification": true,
+        "vR_GUT_shift_GeV": 0.0,
+        "M_GUT_shift_GeV": 0.0
+      },
+      "higgs_resonance_benchmark": {
+        "m_S_GeV": 62.0,
+        "lam_HS_thermal": 0.0002589705480172471,
+        "Omega_h2": 0.11997004597675831,
+        "x_freezeout": 21.921247626038557,
+        "sigma_SI_cm2": 1.4933528056832461e-49,
+        "LZ_2024_bound_cm2": 3.200000000000002e-48,
+        "LZ_2024_safety_margin": 21.428292013928502,
+        "pass_LZ_2024": true,
+        "BR_h_to_inv": 1.0962367790608593e-05,
+        "pass_Higgs_invisible_0p107": true,
+        "sigmav_today_v1e3_cm3_s": 3.4135247867642246e-29,
+        "pass_Fermi_LAT_dSph": true,
+        "Delta_beta_lam_H_positive": 2.1234939496710888e-10,
+        "perturbativity_to_MPl": true,
+        "honest_tuning_note": "Passes Omega h^2 = 0.120, LZ 2024 (~21x below bound), Higgs invisible (< 2e-5 vs 0.107), Fermi-LAT dSph, perturbativity to M_Pl, AND preserves BM-GUT 2-loop gauge unification identically; requires an explicit Z_2 parity (S -> -S) and ~1% mass proximity to m_h/2."
+      },
+      "high_mass_LZ2024_exclusion_scan": [
+        {
+          "m_S_GeV": 500.0,
+          "lam_HS_thermal": 0.14456463907638595,
+          "Omega_h2": 0.1199990493246885,
+          "sigma_SI_cm2": 7.346066068735205e-46,
+          "LZ_2024_bound_cm2": 3.000000000000001e-47,
+          "ratio_over_LZ_2024": 24.486886895784007,
+          "pass_LZ_2024": false
+        },
+        {
+          "m_S_GeV": 1000.0,
+          "lam_HS_thermal": 0.29962686292972823,
+          "Omega_h2": 0.11999999177760996,
+          "sigma_SI_cm2": 7.903993385695202e-46,
+          "LZ_2024_bound_cm2": 6.199999999999981e-47,
+          "ratio_over_LZ_2024": 12.748376428540686,
+          "pass_LZ_2024": false
+        },
+        {
+          "m_S_GeV": 5000.0,
+          "lam_HS_thermal": 1.5556308344108505,
+          "Omega_h2": 0.12000000073892829,
+          "sigma_SI_cm2": 8.53513138364884e-46,
+          "LZ_2024_bound_cm2": 3.2000000000000023e-46,
+          "ratio_over_LZ_2024": 2.6672285573902608,
+          "pass_LZ_2024": false
+        },
+        {
+          "m_S_GeV": 10000.0,
+          "lam_HS_thermal": 3.153152434514871,
+          "Omega_h2": 0.1199999772039148,
+          "sigma_SI_cm2": 8.76816288305585e-46,
+          "LZ_2024_bound_cm2": 6.499999999999948e-46,
+          "ratio_over_LZ_2024": 1.3489481358547568,
+          "pass_LZ_2024": false
+        }
+      ],
+      "high_mass_verdict": "LZ 2024 (arXiv:2410.17036) EXCLUDES the entire perturbative high-mass thermal real-scalar Higgs-portal window m_S in [0.065, 13.5] TeV (ratio 12.8x at 1 TeV, 2.7x at 5 TeV, 1.35x at 10 TeV)."
+    },
+    "cleanest_PS1_EW_plus_DM_witness_verdict": {
+      "BM_GUT_preserving_winner": "PS1-EW + S(1,1,1) at Higgs-resonance funnel (m_S = 62.0 GeV, lam_HS = 2.6e-4, Z_2)",
+      "non_GUT_zero_adhoc_symmetry_winner": "PS1-EW + Sigma_L(1,3,1) (M_Sigma = 2.88 TeV, automatic gauge matter parity P_DM = (-1)^{2s} z_4^2)",
+      "honest_COS01_grade": "1 / PARTIAL",
+      "grade_rationale": "Bare PS1-EW still has 0 stable DM states; adding S(1,1,1) closes thermal DM + LZ 2024 + Fermi-LAT + BM-GUT unification cleanly (requiring explicit Z_2 and ~1% resonance tuning), while Sigma_L(1,3,1) achieves all-orders accidental gauge stability (requiring no Z_2) at the cost of breaking BM-GUT SO(10) triple unification and facing H.E.S.S. cuspy-halo tension. CMB/recombination and subleading leptogenesis Z_R / H->N ell / RIS Delta L=2 terms also remain OPEN."
+    }
+  }
+}
