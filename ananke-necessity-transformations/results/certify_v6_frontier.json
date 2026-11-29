@@ -1,0 +1,555 @@
+{
+  "target_2a_three_tier_mu_independent_hierarchy": {
+    "model_true_classical_states": 3,
+    "tier1_vs_tier2_W1": {
+      "prefixes": [
+        "",
+        "x",
+        "y",
+        "yx"
+      ],
+      "suffixes": [
+        ""
+      ],
+      "shift_words": [
+        "x",
+        "y"
+      ],
+      "static_all_mu_upper_bound": {
+        "regime": "static_theorem2",
+        "cover_size": 2,
+        "min_row_sum_decimal": "1",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "dynamical_thm5_exact_decimal": {
+        "certified_sup_upper_bound_decimal": "0.40136718750",
+        "certified_sup_upper_bound": 0.4013671875,
+        "continuous_state_lower_bound_decimal": "2.4914841849148418491484184914841",
+        "continuous_state_lower_bound": 2.4914841849148415,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 4,
+        "suffix_count": 1,
+        "verified_leaf_count": 1216,
+        "verified_pruned_count": 0,
+        "verified_split_count": 1200,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": true,
+        "used_composition_locking": false,
+        "shift_words": [
+          "x",
+          "y"
+        ],
+        "decimal_precision": 32,
+        "max_length": null,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": null,
+        "total_shots": null,
+        "unique_word_count": null,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      },
+      "strict_mu_independent_integer_separation": true
+    },
+    "tier2_vs_tier3_W2": {
+      "prefixes": [
+        "",
+        "x",
+        "y",
+        "yxx"
+      ],
+      "suffixes": [
+        ""
+      ],
+      "shift_words": [
+        "x",
+        "y",
+        "xx",
+        "xy",
+        "yx",
+        "yy"
+      ],
+      "static_all_mu_upper_bound": {
+        "regime": "static_theorem2",
+        "cover_size": 2,
+        "min_row_sum_decimal": "1",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "dynamical_thm5_all_mu_upper_bound": {
+        "regime": "dynamical_theorem5",
+        "cover_size": 2,
+        "min_row_sum_decimal": "1",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "dynamical_thm5_at_mu_exact_decimal": {
+        "certified_sup_upper_bound_decimal": "0.60",
+        "certified_sup_upper_bound": 0.6000000000000001,
+        "continuous_state_lower_bound_decimal": "1.6666666666666666666666666666666",
+        "continuous_state_lower_bound": 1.6666666666666665,
+        "certified_classical_state_lower_bound": 2,
+        "active_prefix_count": 4,
+        "suffix_count": 1,
+        "verified_leaf_count": 16,
+        "verified_pruned_count": 0,
+        "verified_split_count": 0,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": true,
+        "used_composition_locking": false,
+        "shift_words": [
+          "x",
+          "y",
+          "xx",
+          "xy",
+          "yx",
+          "yy"
+        ],
+        "decimal_precision": 32,
+        "max_length": null,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": null,
+        "total_shots": null,
+        "unique_word_count": null,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      },
+      "composition_thm6_exact_decimal": {
+        "certified_sup_upper_bound_decimal": "0.4015625000",
+        "certified_sup_upper_bound": 0.40156250000000004,
+        "continuous_state_lower_bound_decimal": "2.4902723735408560311284046692607",
+        "continuous_state_lower_bound": 2.4902723735408556,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 4,
+        "suffix_count": 1,
+        "verified_leaf_count": 1067,
+        "verified_pruned_count": 149,
+        "verified_split_count": 1200,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": true,
+        "used_composition_locking": true,
+        "shift_words": [
+          "x",
+          "y",
+          "xx",
+          "xy",
+          "yx",
+          "yy"
+        ],
+        "decimal_precision": 32,
+        "max_length": null,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": null,
+        "total_shots": null,
+        "unique_word_count": null,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      },
+      "strict_mu_independent_integer_separation": true
+    },
+    "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED strict 3-tier mu-independent integer hierarchy: Static Theorem 2 (ALL mu) <= 2 < Dynamical Theorem 5 (ALL mu) <= 2 < Semigroup-Composition Theorem 6 >= 3."
+  },
+  "target_2a_single_qubit_noiseless_frontier": {
+    "parameters": {
+      "alphabet": [
+        "x",
+        "y",
+        "z"
+      ],
+      "theta_x": 1.86108716,
+      "theta_y": 2.46806044,
+      "theta_z": 2.02681321,
+      "bloch_state_r0": [
+        0.10846883913415695,
+        0.4878015172525947,
+        -0.8661894658231275
+      ],
+      "bloch_effect_m0": [
+        -0.7446769658380438,
+        0.6619025719089964,
+        -0.08568081378290429
+      ]
+    },
+    "depths": {
+      "L=6": {
+        "max_length": 6,
+        "max_prefix_length": 3,
+        "max_suffix_length": 4,
+        "L_plus_1_shift_register_ceiling": 7,
+        "strictly_breaks_L_plus_1": true,
+        "exact_decimal_certificate": {
+          "certified_sup_upper_bound_decimal": "0.12097275440603868598544666656162",
+          "certified_sup_upper_bound": 0.12097275440603869,
+          "continuous_state_lower_bound_decimal": "8.2663241397608639079318722967502",
+          "continuous_state_lower_bound": 8.266324139760863,
+          "certified_classical_state_lower_bound": 9,
+          "active_prefix_count": 28,
+          "suffix_count": 121,
+          "verified_leaf_count": 7409,
+          "verified_pruned_count": 6,
+          "verified_split_count": 7303,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": false,
+          "used_composition_locking": false,
+          "shift_words": [],
+          "decimal_precision": 32,
+          "max_length": 6,
+          "target_epsilon_decimal": "0",
+          "alpha_decimal": null,
+          "total_shots": null,
+          "unique_word_count": null,
+          "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+        }
+      },
+      "L=7": {
+        "max_length": 7,
+        "max_prefix_length": 3,
+        "max_suffix_length": 5,
+        "L_plus_1_shift_register_ceiling": 8,
+        "strictly_breaks_L_plus_1": true,
+        "exact_decimal_certificate": {
+          "certified_sup_upper_bound_decimal": "0.11231330301319101380092388074959",
+          "certified_sup_upper_bound": 0.11231330301319102,
+          "continuous_state_lower_bound_decimal": "8.9036647767589172856128474676269",
+          "continuous_state_lower_bound": 8.903664776758916,
+          "certified_classical_state_lower_bound": 9,
+          "active_prefix_count": 32,
+          "suffix_count": 364,
+          "verified_leaf_count": 13398,
+          "verified_pruned_count": 7,
+          "verified_split_count": 13277,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": false,
+          "used_composition_locking": false,
+          "shift_words": [],
+          "decimal_precision": 32,
+          "max_length": 7,
+          "target_epsilon_decimal": "0",
+          "alpha_decimal": null,
+          "total_shots": null,
+          "unique_word_count": null,
+          "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+        }
+      },
+      "L=8": {
+        "max_length": 8,
+        "max_prefix_length": 3,
+        "max_suffix_length": 5,
+        "L_plus_1_shift_register_ceiling": 9,
+        "strictly_breaks_L_plus_1": true,
+        "exact_decimal_certificate": {
+          "certified_sup_upper_bound_decimal": "0.10902521475309855245711565269260",
+          "certified_sup_upper_bound": 0.10902521475309856,
+          "continuous_state_lower_bound_decimal": "9.1721901421118685546824598392644",
+          "continuous_state_lower_bound": 9.172190142111868,
+          "certified_classical_state_lower_bound": 10,
+          "active_prefix_count": 40,
+          "suffix_count": 364,
+          "verified_leaf_count": 25773,
+          "verified_pruned_count": 40,
+          "verified_split_count": 25653,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": false,
+          "used_composition_locking": false,
+          "shift_words": [],
+          "decimal_precision": 32,
+          "max_length": 8,
+          "target_epsilon_decimal": "0",
+          "alpha_decimal": null,
+          "total_shots": null,
+          "unique_word_count": null,
+          "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+        }
+      }
+    }
+  },
+  "target_2b_universal_linear_witness_constants": {
+    "l_rebit_exact": 3,
+    "hexagon_witness_ratio_exact": "3",
+    "max_harmonic_verified": 300,
+    "a1_interval": [
+      "0.512938492189334967934639782499246169",
+      "0.512938492189334967934639782499246176"
+    ],
+    "b_partial_sum_interval": [
+      "0.0129384753003323524720277711216120067",
+      "0.0129384753003323524720277711216120167"
+    ],
+    "b_tail_upper_bound": "5.06656583870075864805877903839022099E-8",
+    "identity_a1_minus_b_enclosure": [
+      "0.499999966223344228455025530789843768",
+      "0.500000016889002615462612011377634170"
+    ],
+    "all_dirichlet_weights_positive": true,
+    "w_partial_sum_interval": [
+      "0.999997755191841249742975672982093648",
+      "0.999997755191841249742975672982093763"
+    ],
+    "first_weights_decimal": [
+      [
+        1,
+        "0.97477574331746751790957935801245937"
+      ],
+      [
+        5,
+        "0.0194955148663493503581915871602491874"
+      ],
+      [
+        7,
+        "0.00397867650333660211391665044086718110"
+      ],
+      [
+        11,
+        "0.000575428419904054024740011427398146025"
+      ],
+      [
+        13,
+        "0.000288395190330611691689224662133863717"
+      ],
+      [
+        17,
+        "0.0000963693270704367294028254432043953895"
+      ],
+      [
+        19,
+        "0.0000613684048928146259071757339468936895"
+      ],
+      [
+        23,
+        "0.0000283488655901546464420409875821567360"
+      ],
+      [
+        25,
+        "0.000410165377707609708834680145449398486"
+      ],
+      [
+        29,
+        "0.0000111448795312067538405467318898342103"
+      ]
+    ],
+    "l_qubit_lower_bound": 3,
+    "l_qubit_upper_bound_exact_formula": "12 / pi",
+    "l_qubit_upper_bound_interval": [
+      "3.81971863420548805845321032094034468",
+      "3.81971863420548805845321032094034470"
+    ],
+    "l_qubit_upper_bound_float_hi": 3.819718634205488,
+    "strictly_beats_ks_3d_ceiling_4": true,
+    "decimal_precision": 36,
+    "epistemic_status": "PROVED ANALYTICALLY & EXACT-DECIMAL-VERIFIED: Theorem 7a completely closes L_rebit = 3 (eliminating the v5 [3, pi] gap); Theorem 7b proves 3 <= L_qubit <= 12/pi ~ 3.8197186342 < 4, strictly beating the 3D Kochen--Specker ceiling 4."
+  },
+  "target_2b_tight_continuum_enclosures": {
+    "S2": {
+      "manifold": "S2",
+      "sup_lower_bound_decimal": "0.0875520727115662298587548076411131967",
+      "sup_upper_bound_decimal": "0.0879745034684984685155709223926875643",
+      "sup_lower_bound": 0.08755207271156622,
+      "sup_upper_bound": 0.08797450346849847,
+      "sup_width": 0.0004224307569322387,
+      "inv_lower_bound_decimal": "11.3669297418436205797283084514706066",
+      "inv_upper_bound_decimal": "11.4217741399958100009895819174104069",
+      "inv_lower_bound": 11.36692974184362,
+      "inv_upper_bound": 11.421774139995811,
+      "inv_width": 0.05484439815218942,
+      "certified_ceiling_integer": 12,
+      "optimal_cap_angle_deg_estimate": 66.5,
+      "k_lb": 640,
+      "k_ub_fine": 480,
+      "bins_evaluated": 100,
+      "decimal_precision": 36,
+      "epistemic_status": "PROVED & ZERO-FLOAT64-TCB 36-DIGIT EXACT-DECIMAL-CERTIFIED enclosure of the exact continuum Theorem 2' constant (primal step-function verification + exact Lagrangian dual over all cap radii alpha in [0, pi/2])."
+    },
+    "S1": {
+      "manifold": "S1",
+      "sup_lower_bound_decimal": "0.149271391650722041244788964833547252",
+      "sup_upper_bound_decimal": "0.149721354689399539966568633465022205",
+      "sup_lower_bound": 0.14927139165072204,
+      "sup_upper_bound": 0.14972135468939957,
+      "sup_width": 0.00044996303867749876,
+      "inv_lower_bound_decimal": "6.67907395090382024493456229541120315",
+      "inv_upper_bound_decimal": "6.69920732259189663691794487706709274",
+      "inv_lower_bound": 6.6790739509038195,
+      "inv_upper_bound": 6.699207322591897,
+      "inv_width": 0.020133371688076395,
+      "certified_ceiling_integer": 7,
+      "optimal_cap_angle_deg_estimate": 58.0,
+      "k_lb": 640,
+      "k_ub_fine": 480,
+      "bins_evaluated": 100,
+      "decimal_precision": 36,
+      "epistemic_status": "PROVED & ZERO-FLOAT64-TCB 36-DIGIT EXACT-DECIMAL-CERTIFIED enclosure of the exact continuum Theorem 2' constant (primal step-function verification + exact Lagrangian dual over all cap radii alpha in [0, pi/2])."
+    }
+  },
+  "target_2c_zero_tcb_finite_shot_staircase": {
+    "kl_extreme_edge_checks": {
+      "k0_delta1e-20": {
+        "k": 0,
+        "n": 10000,
+        "delta": "1e-20",
+        "lo_decimal": "0",
+        "hi_decimal": "0.0046635765031557521574897756167408"
+      },
+      "k0_delta1e-100": {
+        "k": 0,
+        "n": 10000,
+        "delta": "1e-100",
+        "lo_decimal": "0",
+        "hi_decimal": "0.022830513619105092085326681170328"
+      },
+      "kn_delta1e-100": {
+        "k": 10000,
+        "n": 10000,
+        "delta": "1e-100",
+        "lo_decimal": "0.97716948638089490791467331882967",
+        "hi_decimal": "1"
+      },
+      "half_delta1e-20": {
+        "k": 5000,
+        "n": 10000,
+        "delta": "1e-20",
+        "lo_decimal": "0.45176773885532962626910508848283",
+        "hi_decimal": "0.54823226114467037373089491151717"
+      }
+    },
+    "three_symbol_qubit_L6_99pct": {
+      "shots_per_word": 2000000,
+      "strictly_breaks_L_plus_1": true,
+      "certificate": {
+        "certified_sup_upper_bound_decimal": "0.12199211523363599119329328188707",
+        "certified_sup_upper_bound": 0.121992115233636,
+        "continuous_state_lower_bound_decimal": "8.1972510935221273580235126504749",
+        "continuous_state_lower_bound": 8.197251093522127,
+        "certified_classical_state_lower_bound": 9,
+        "active_prefix_count": 29,
+        "suffix_count": 121,
+        "verified_leaf_count": 6827,
+        "verified_pruned_count": 6,
+        "verified_split_count": 6717,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": false,
+        "used_composition_locking": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "max_length": 6,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": "0.01",
+        "total_shots": 2186000000,
+        "unique_word_count": 1093,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      }
+    }
+  },
+  "target_2c_zero_tcb_v3_bspline_mode_a": {
+    "method": "bspline_cayley_hamilton_fourier_cap_mode_a_exact_decimal",
+    "symbol": "x",
+    "prefix": "",
+    "suffix": "",
+    "theta_radians": 2.4,
+    "max_ray_power": 4000,
+    "target_epsilon_decimal": "0",
+    "alpha_decimal": "0.01",
+    "total_shots": 200050,
+    "decimal_precision": 32,
+    "certified_classical_state_lower_bound": 8,
+    "tested_orders": [
+      {
+        "order": 2,
+        "boxcar_length": 2001,
+        "used_horizon_L": 4000,
+        "psi_upper_bound_decimal": "1.00201670924096841730488449684344232082366943359375",
+        "empirical_signal_lo_decimal": "0.25023369320913029806307152246062",
+        "hoeffding_margin_hi_decimal": "0.0051855162583915934734633712005217",
+        "fourier_cap_hi_decimal": "0.0010083546204842086524422484217212",
+        "certified_error_lower_bound_decimal": "0.24403982233025449593716590283836",
+        "certified_error_lower_bound": 0.24403982233025448,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 3,
+        "boxcar_length": 1334,
+        "used_horizon_L": 3999,
+        "psi_upper_bound_decimal": "1.011065958051371893589021055959165096282958984375",
+        "empirical_signal_lo_decimal": "0.25014668785952435839117307078362",
+        "hoeffding_margin_hi_decimal": "0.0057685230510882042851828230369918",
+        "fourier_cap_hi_decimal": "0.005532979025685946794510527979583",
+        "certified_error_lower_bound_decimal": "0.23884518578275020731147971976703",
+        "certified_error_lower_bound": 0.23884518578275019,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 4,
+        "boxcar_length": 1001,
+        "used_horizon_L": 4000,
+        "psi_upper_bound_decimal": "1.0217125936479636294507145066745579242706298828125",
+        "empirical_signal_lo_decimal": "0.25006773027010096240803212253061",
+        "hoeffding_margin_hi_decimal": "0.0062169504425189380040506636033604",
+        "fourier_cap_hi_decimal": "0.010856296823981814725357253337279",
+        "certified_error_lower_bound_decimal": "0.23299448300360020967862420558996",
+        "certified_error_lower_bound": 0.2329944830036002,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 5,
+        "boxcar_length": 801,
+        "used_horizon_L": 4000,
+        "psi_upper_bound_decimal": "1.07300930898279744951651082374155521392822265625",
+        "empirical_signal_lo_decimal": "0.25001391988080037945035255764697",
+        "hoeffding_margin_hi_decimal": "0.0065855210797305796187930517120127",
+        "fourier_cap_hi_decimal": "0.036504654491398724758255411870778",
+        "certified_error_lower_bound_decimal": "0.20692374430967107507330409406417",
+        "certified_error_lower_bound": 0.20692374430967106,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 6,
+        "boxcar_length": 667,
+        "used_horizon_L": 3996,
+        "psi_upper_bound_decimal": "1.12177834619090699419530210434459149837493896484375",
+        "empirical_signal_lo_decimal": "0.24996982915384453728573045888921",
+        "hoeffding_margin_hi_decimal": "0.0069040757141412011385224434254007",
+        "fourier_cap_hi_decimal": "0.06088917309545349709765105217230",
+        "certified_error_lower_bound_decimal": "0.18217658034424983904955696329150",
+        "certified_error_lower_bound": 0.18217658034424983,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 7,
+        "boxcar_length": 572,
+        "used_horizon_L": 3997,
+        "psi_upper_bound_decimal": "1.16577150168442233990617751260288059711456298828125",
+        "empirical_signal_lo_decimal": "0.24993070752454916112728256261089",
+        "hoeffding_margin_hi_decimal": "0.0071800986258848856487084706795744",
+        "fourier_cap_hi_decimal": "0.082885750842211169953088756301445",
+        "certified_error_lower_bound_decimal": "0.15986485805645310552548533562986",
+        "certified_error_lower_bound": 0.1598648580564531,
+        "excluded_exact": true,
+        "excluded_at_epsilon": true
+      },
+      {
+        "order": 8,
+        "boxcar_length": 501,
+        "used_horizon_L": 4000,
+        "psi_upper_bound_decimal": "1.7020859243477250988263449471560306847095489501953125",
+        "empirical_signal_lo_decimal": "0.24989487994969056986757952338398",
+        "hoeffding_margin_hi_decimal": "0.0074252016076282319514311661382898",
+        "fourier_cap_hi_decimal": "0.35104296217386254941317247357802",
+        "certified_error_lower_bound_decimal": "0",
+        "certified_error_lower_bound": 0.0,
+        "excluded_exact": false,
+        "excluded_at_epsilon": false
+      }
+    ],
+    "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED non-asymptotic rank-unrestricted lower bound on C_classical(f; eps, W) via exact integer-convolved B-spline weights, exact Decimal cos/sin Fourier sum lower bounds, exact Decimal scalar Hoeffding, and outward-rounded Decimal Subharmonic Maximum Principle multiplier Psi_N."
+  }
+}
