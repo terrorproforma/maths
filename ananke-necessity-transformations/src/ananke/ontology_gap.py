@@ -313,7 +313,7 @@ def qudit_two_symbol_quantum_realization(
 
 
 # ---------------------------------------------------------------------------
-# Avenue 3: Proved Dynamical Polytope Contraction & Unconstrained 2-Symbol HMM
+# Avenue 3: Fejes Toth Inradius Bound, Heuristic Scaling & 2-Symbol HMM Fits
 # ---------------------------------------------------------------------------
 
 

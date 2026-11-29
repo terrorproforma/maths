@@ -187,12 +187,17 @@ def _kl_bernoulli(q: float, p: float) -> float:
         return 0.0
     if p <= 0.0 or p >= 1.0:
         return float("inf")
+    if q == 0.0:
+        return -math.log1p(-p)
+    if q == 1.0:
+        return -log(p)
     diff = p - q
-    total = 0.0
-    if q > 0.0:
-        total += q * _kl_psi(diff / q)
-    if q < 1.0:
-        total += (1.0 - q) * _kl_psi(-diff / (1.0 - q))
+    # Use psi(x) = x - log(1+x) when p is close to q (eliminates cancellation),
+    # and direct log ratios when p or 1-p is tiny (eliminates float64 absorption p-q == -q).
+    if abs(diff) <= 0.5 * min(q, 1.0 - q):
+        total = q * _kl_psi(diff / q) + (1.0 - q) * _kl_psi(-diff / (1.0 - q))
+        return max(0.0, total)
+    total = q * log(q / p) + (1.0 - q) * log((1.0 - q) / (1.0 - p))
     return max(0.0, total)
 
 
@@ -205,8 +210,9 @@ def kl_binomial_confidence_interval(
 
     By Hoeffding (1963) Theorem 1, Pr(p not in I_KL) <= delta for all trials >= 1
     and all p in [0, 1]. Strictly tighter than Hoeffding's additive interval
-    whenever p is away from 1/2. Uses cancellation-free KL evaluation and outward
-    threshold/ULP guards so endpoints never round inward even at huge trial counts.
+    whenever p is away from 1/2. Uses exact closed-form boundary roots at q in {0, 1},
+    cancellation-free KL evaluation, and outward threshold/ULP guards so endpoints
+    never round inward even at extreme counts or tiny delta.
     """
     if trials <= 0 or successes < 0 or successes > trials:
         raise ValueError("invalid binomial counts")
@@ -215,35 +221,39 @@ def kl_binomial_confidence_interval(
     q = successes / trials
     threshold = (log(2.0 / delta) / trials) * (1.0 + 1e-12)
 
+    # Exact closed-form boundary cases (immune to float64 absorption near 0 or 1)
+    if successes == 0:
+        hi = -math.expm1(-threshold)
+        hi = math.nextafter(hi, 1.0) if hi < 1.0 else 1.0
+        return (0.0, min(1.0, hi))
+    if successes == trials:
+        lo = math.exp(-threshold)
+        lo = math.nextafter(lo, 0.0) if lo > 0.0 else 0.0
+        return (max(0.0, lo), 1.0)
+
     # Lower endpoint in [0, q]
-    if q == 0.0:
-        lo = 0.0
-    else:
-        a, b = 0.0, q
-        for _ in range(100):
-            mid = 0.5 * (a + b)
-            if mid == a or mid == b:
-                break
-            if _kl_bernoulli(q, mid) > threshold:
-                a = mid
-            else:
-                b = mid
-        lo = math.nextafter(a, 0.0) if a > 0.0 else 0.0
+    a, b = 0.0, q
+    for _ in range(120):
+        mid = 0.5 * (a + b)
+        if mid == a or mid == b:
+            break
+        if _kl_bernoulli(q, mid) > threshold:
+            a = mid
+        else:
+            b = mid
+    lo = math.nextafter(a, 0.0) if a > 0.0 else 0.0
 
     # Upper endpoint in [q, 1]
-    if q == 1.0:
-        hi = 1.0
-    else:
-        a, b = q, 1.0
-        for _ in range(100):
-            mid = 0.5 * (a + b)
-            if mid == a or mid == b:
-                break
-            if _kl_bernoulli(q, mid) > threshold:
-                b = mid
-            else:
-                a = mid
-        hi = math.nextafter(b, 1.0) if b < 1.0 else 1.0
+    a, b = q, 1.0
+    for _ in range(120):
+        mid = 0.5 * (a + b)
+        if mid == a or mid == b:
+            break
+        if _kl_bernoulli(q, mid) > threshold:
+            b = mid
+        else:
+            a = mid
+    hi = math.nextafter(b, 1.0) if b < 1.0 else 1.0
 
     return (max(0.0, lo), min(1.0, hi))
 

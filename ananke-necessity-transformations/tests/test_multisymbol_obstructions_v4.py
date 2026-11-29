@@ -106,16 +106,30 @@ class MultiSymbolObstructionsV4Tests(unittest.TestCase):
         cert_tiny = certify_support_envelope_lower_bound(h_tiny, 1.0 - h_tiny, weights=[1.0, 1.0, 1.8e-9])
         self.assertGreaterEqual(cert_tiny.certified_sup_upper_bound, float(w_tiny[0] + w_tiny[2]) - 1e-13)
 
-        # 5. Cancellation-free KL confidence interval at huge trials=1e16 must enclose exact KL threshold
+        # 5. Cancellation-free KL confidence interval at huge trials=1e16 and extreme boundary (1, 1, 1e-20)
         lo, hi = kl_binomial_confidence_interval(5 * 10**15, 10**16, 0.01)
-        # Exact KL(0.5 || 0.5 + d) ~ 2 d^2 = ln(200)/1e16 => d ~ sqrt(ln(200)/(2e16)) ~ 1.6276e-8
         expected_d = np.sqrt(np.log(200.0) / (2.0 * 1e16))
         self.assertLessEqual(lo, 0.5 - expected_d)
         self.assertGreaterEqual(hi, 0.5 + expected_d)
+        lo_ext, hi_ext = kl_binomial_confidence_interval(1, 1, 1e-20)
+        self.assertLessEqual(lo_ext, 5e-21)
+        self.assertEqual(hi_ext, 1.0)
+        lo_zero, hi_zero = kl_binomial_confidence_interval(0, 1, 1e-20)
+        self.assertEqual(lo_zero, 0.0)
+        self.assertGreaterEqual(hi_zero, 1.0 - 5e-21)
 
-        # 6. Noiseless Hankel rank must reject mismatched matrix shape
+        # 6. Overflow-safe linear-witness ratio on 1e308-scaled trine witness
+        h_tri = 0.75 * np.eye(3) + 0.25
+        w_big = (1.5 * np.eye(3) - 0.5) * 1e308
+        self.assertAlmostEqual(
+            simplex_box_linear_ratio(h_tri, w_big)["linear_lower_bound_ratio"], 2.25, places=12
+        )
+
+        # 7. Noiseless Hankel rank must reject mismatched matrix shape AND non-Hankel matrices
         with self.assertRaises(ValueError):
             certify_unconditional_hankel_rank_noiseless(np.eye(2), 0, 0, alphabet_size=1)
+        with self.assertRaises(ValueError):
+            certify_unconditional_hankel_rank_noiseless(np.eye(3), 2, 2, alphabet_size=1)
 
     def test_support_envelope_never_falsely_excludes_exact_classical_model(self) -> None:
         """Soundness of Theorem 2: an exact K-state classical HMM must NEVER certify N > K."""

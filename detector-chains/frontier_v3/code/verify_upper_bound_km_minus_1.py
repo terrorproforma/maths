@@ -24,9 +24,10 @@
       * Zero-weight (d_ij = 0), integral-column, and degenerate-pivot edge cases.
       * Random & adversarial hub-biased instances for m = 1, 2, 3, 4, 5, 6.
   - Proposition 2 (Exact Sharpness Obstruction for BFS-Box Trapping):
-      * For every m >= 2 and every eps > 0, explicit (m - 1)-column instance with
-        trivial kernel where a completion already reaches (m - 1) - eps, showing
-        BFS-box trapping cannot beat m - 1.
+      * For every m >= 3 and c in [1, m - 1) (and m = 2, c in [1/2, 1)), explicit
+        m-column instance with trivial kernel at both t = m - 1 and t = m where the
+        bad completion (0,...,0,1) lies strictly inside [-c, c]^m on ALL m rows while
+        its prefix at t = m - 1 exceeds c on row 0.
 
 Standard library only (fractions.Fraction + itertools + random + math).
 """

@@ -1,15 +1,16 @@
 """Reproducible ANANKE v4 experiment: multi-symbol rank-unrestricted obstructions.
 
 Evaluates and certifies all four ANANKE v4 theorems:
-  1. Theorem 1: Frenkel--Weiner linear-witness no-go ceiling (<= 2) on a single qubit.
+  1. Theorem 1: Kochen--Specker linear-witness ceiling (<= 4) on a single qubit
+                (plus explicit 9/4 and icosahedral 2.292 witnesses exceeding 2).
   2. Theorem 2: Eliminated-effect support-envelope obstruction on single qubits
-                (continuous S^2/S^1 ceilings, ideal spherical blocks, and two-symbol
+                (numerical S^2/S^1 cap diagnostics, ideal spherical blocks, and two-symbol
                 pure qubits at L = 6, 7, 8 — noiseless & 99% finite-shot Chernoff--KL).
   3. Theorem 3: Noncommutative semigroup spectral synergy via Niven's Theorem
                 (U_x = R_x(pi/2), U_z = R_z(pi/3) -> cos(theta_{xz}) = -1/4).
   4. Theorem 4: Unconditional short-depth Weyl + Hankel Matrix Hoeffding rank lower
-                bounds breaking the unary shift-register wall L + 1 exponentially
-                on d = 3, 4, 5 two-symbol quantum processes (99% finite-shot certified).
+                bounds breaking the unary shift-register ceiling L + 1 on verified
+                d = 3, 4, 5 two-symbol quantum processes (99% finite-shot certified).
 """
 
 from __future__ import annotations
@@ -113,12 +114,12 @@ def run_theorem2_support_envelope() -> dict[str, object]:
     print("\n=== Theorem 2: Eliminated-Effect Support-Envelope Obstruction ===")
     ceilings = continuous_sphere_support_envelope_ceiling(num_grid=32)
     print(
-        f"  Continuous S^2 exact ceiling: N >= {ceilings['S2']['continuous_lower_bound']:.4f} "
-        f"(int >= {int(ceilings['S2']['integer_lower_bound'])})"
+        f"  Continuous S^2 numerical cap estimate: N ~ {ceilings['S2']['continuous_lower_bound']:.4f} "
+        f"(rounded {int(ceilings['S2']['integer_lower_bound'])})"
     )
     print(
-        f"  Continuous S^1 exact ceiling: N >= {ceilings['S1']['continuous_lower_bound']:.4f} "
-        f"(int >= {int(ceilings['S1']['integer_lower_bound'])})"
+        f"  Continuous S^1 numerical cap estimate: N ~ {ceilings['S1']['continuous_lower_bound']:.4f} "
+        f"(rounded {int(ceilings['S1']['integer_lower_bound'])})"
     )
 
     # Ideal Fibonacci spherical blocks (showing exact scaling toward S^2 ceiling)
@@ -377,8 +378,8 @@ def run_theorem3_niven_semigroup_synergy() -> dict[str, object]:
 
 
 def run_theorem4_unconditional_spectral_rank() -> dict[str, object]:
-    """Run Theorem 4: exponential breaking of L + 1 wall on d = 3, 4, 5 two-symbol quantum processes."""
-    print("\n=== Theorem 4: Unconditional Short-Depth Spectral Rank (Breaking L + 1 Wall!) ===")
+    """Run Theorem 4: breaking the unary L + 1 ceiling on verified d = 3, 4, 5 two-symbol quantum processes."""
+    print("\n=== Theorem 4: Unconditional Short-Depth Spectral Rank (Beyond Unary L + 1 Ceiling) ===")
     # Select well-conditioned deterministic Haar seeds for d = 3, 4, 5
     configs = [
         # (d, k1, k2, shots_list, eps_list)

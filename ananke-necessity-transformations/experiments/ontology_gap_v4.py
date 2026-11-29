@@ -5,8 +5,8 @@ Produces:
      rank-unrestricted C_classical(f; eps, W) lower bounds and the unary shift-register
      ceiling L + 1 on the exact same short-depth multi-symbol word sets W = {x, z}^{<= L}.
   2. Quantitative dynamical-vs-static classical gap analysis (Avenue 3):
-     - Fejes Toth proved Bloch-polytope inradius contraction vs. empirical Bloch-polytope error,
-     - Static simplex-box NMF vs. unconstrained arbitrary-rank two-symbol classical HMMs on
+     - Fejes Toth proved origin-centred inradius bound & isotropic heuristic scaling vs. Bloch polytopes,
+     - Local upper-bound comparison: static simplex-box NMF vs. monotone 2-symbol dynamical HMMs on
        {x, z}^{<= 5} (63 words) and {x, z}^{<= 6} (127 words).
 """
 
@@ -35,8 +35,8 @@ RESULTS_PATH = Path(__file__).resolve().parents[1] / "results" / "ontology_gap_v
 
 
 def run_fejes_toth_vs_bloch_polytopes() -> dict[str, object]:
-    """Compare proved Fejes Toth inradius contraction against empirical 2-symbol Bloch polytopes."""
-    print("\n=== Avenue 3a: Fejes Toth Proved Contraction vs. Two-Symbol Bloch Polytopes (L=7) ===")
+    """Compare proved Fejes Toth inradius & isotropic heuristic scaling against empirical 2-symbol Bloch polytopes."""
+    print("\n=== Avenue 3a: Fejes Toth Inradius & Isotropic Heuristic Scaling vs. Bloch Polytopes (L=7) ===")
     words_l7 = words_upto(("x", "z"), 7)
     r0_pure = np.array([1.0, 1.0, 1.0]) / np.sqrt(3.0)
     proc_pure = qubit_rotation_process(

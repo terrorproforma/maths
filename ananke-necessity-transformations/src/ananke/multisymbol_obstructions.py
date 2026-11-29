@@ -90,7 +90,7 @@ _FLOAT64_PAD = 1e-12
 
 
 # ---------------------------------------------------------------------------
-# Theorem 1: Linear Simplex-Box Witness & Frenkel--Weiner Ceiling Diagnostics
+# Theorem 1: Linear Simplex-Box Witness & Kochen--Specker Ceiling (<= 4)
 # ---------------------------------------------------------------------------
 
 
@@ -124,12 +124,19 @@ def simplex_box_linear_ratio(hankel_matrix: FloatArray, weight_matrix: FloatArra
     w = np.asarray(weight_matrix, dtype=float)
     if h.shape != w.shape:
         raise ValueError("hankel_matrix and weight_matrix must have identical shapes")
-    inner = float(np.sum(w * h))
-    g_plus = rank1_binary_max(w)
-    ratio = inner / g_plus if g_plus > 0.0 else 0.0
+    if not (np.all(np.isfinite(h)) and np.all(np.isfinite(w))):
+        raise ValueError("hankel_matrix and weight_matrix must contain only finite entries")
+    max_w = float(np.max(np.abs(w))) if w.size else 0.0
+    if max_w == 0.0:
+        return {"inner_product": 0.0, "gamma_plus": 0.0, "linear_lower_bound_ratio": 0.0}
+    # Rescale by max_w to compute overflow-safe ratio while preserving unscaled outputs when finite
+    w_scaled = w / max_w
+    inner_scaled = float(np.sum(w_scaled * h))
+    g_plus_scaled = rank1_binary_max(w_scaled)
+    ratio = inner_scaled / g_plus_scaled if g_plus_scaled > 0.0 else 0.0
     return {
-        "inner_product": inner,
-        "gamma_plus": g_plus,
+        "inner_product": inner_scaled * max_w,
+        "gamma_plus": g_plus_scaled * max_w,
         "linear_lower_bound_ratio": ratio,
     }
 
@@ -1069,6 +1076,21 @@ def certify_unconditional_hankel_rank_noiseless(
             f"hankel_matrix shape {(m, n)} does not match expected {(exp_m, exp_n)} "
             f"for prefix_depth={max_prefix_length}, suffix_depth={max_suffix_length}, alphabet_size={alphabet_size}"
         )
+    # Verify Hankel word-concatenation consistency (u1 + v1 == u2 + v2 => H[u1, v1] == H[u2, v2])
+    synth_alpha = tuple(f"s{idx}" for idx in range(int(alphabet_size)))
+    prefixes = tuple(words_upto(synth_alpha, int(max_prefix_length)))
+    suffixes = tuple(words_upto(synth_alpha, int(max_suffix_length)))
+    seen_words: dict[str, float] = {}
+    for i, u_w in enumerate(prefixes):
+        for j, v_w in enumerate(suffixes):
+            w_cat = u_w + v_w
+            val = float(h[i, j])
+            if w_cat in seen_words and abs(val - seen_words[w_cat]) > 1e-9:
+                raise ValueError(
+                    f"hankel_matrix violates Hankel consistency on word {w_cat!r}: "
+                    f"{val} vs {seen_words[w_cat]}"
+                )
+            seen_words[w_cat] = val
     sv = np.linalg.svd(h, compute_uv=False)
     svd_guard = _svd_numerical_guard(h)
     eps_pad = float(sqrt(float(m * n)) * target_epsilon * _ROUNDING_GUARD)

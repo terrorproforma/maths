@@ -71,7 +71,7 @@ Smallest counterexample $(m,n)$ & $(11,15)$ & \textbf{$(3,33)$} (exact \texttt{F
 Small-$m$ lower bounds & $\kappa_2=1$, $\kappa_{11}>1$ & $\kappa_3\ge 1.10172$, $\kappa_4\ge 1.26625$, $\kappa_6\ge 1.36256$, $\kappa_8\ge 1.41220$ \\
 Global lower bound on $\kappa$ & $1+\W(1/e)\approx 1.278465$ & \textbf{$1+\ln 2\approx 1.693147$} (via $1+1/e \to 1+\W(1) \to 1+\ln 2$) \\
 Disjoint-tree barrier & Empirical ($c=1.35$–$1.60$) & \textbf{Proved fresh-partner / disjoint barrier at $1+\ln 2$} (Thms.~\ref{thm:nonmonotone}--\ref{thm:barrier}) \\
-Upper bound on $\kappa_m$ & $2m$ ($\pm 1$ B\'ar\'any--Grinberg) & \textbf{$\kappa_m\le m-1$} (Thm.~\ref{thm:km1}: $\kappa_2\le 1$, $\kappa_3\le 2$, $\kappa_4\le 3$) \\
+Upper bound on $\kappa_m$ & $m$ (baseline; $2m$ for $\pm 1$ B\'ar\'any--Grinberg) & \textbf{$\kappa_m\le m-1$} (Thm.~\ref{thm:km1}: $\kappa_2\le 1$, $\kappa_3\le 2$, $\kappa_4\le 3$) \\
 Detector-chains OP3 (part 1) & 2000-trial LP sweep & \textbf{Proved unconditionally} via exact dual (Thm.~\ref{thm:splitopt}) \\
 \bottomrule
 \end{tabular}
@@ -183,7 +183,7 @@ A valid $p_1$ satisfying $c-e^{1-2c}<p_1<1-c+e^{-(c-1)}$ exists if and only if $
 \end{proof}
 
 \begin{remark}[Ultra-compact cleaned-helper $3\times 33$ counterexample]
-At budget $c=1$, replacing Block~1 by a single 1-level chain ($k_1=10$) and appending one modulo-$1$ helper cleanup column $Z_1$ on $\{H,A\}$ with weights $(\eta,1)$ and split $x_H=\delta+1/200$ (where $\delta=\mathrm{term}_A\bmod 1$) forbids $Z_1\to A$ on the lower modulo-$1$ exit state (which would push $A<-1$) and lifts $A$ to $\ge -1/200$ on every surviving schedule; a 7-level clean ping-pong Block~2 ($k=4$) then kills the surviving branch. This yields an explicit \textbf{$3\times 33$ instance} certified in exact \texttt{fractions.Fraction} arithmetic to satisfy $\kappa_3>1001/1000$ (\texttt{detector-chains/frontier\_v2/code/verify\_m3\_and\_small\_m\_ladder.py}), confirmed independently by exhaustive exact-rational BFS over all $3^{33}$ schedules (off-support included) and by HiGHS MILP infeasibility at budget $1.00$ (\texttt{verify\_independent\_milp\_v2.py}).
+At budget $c=1$, replacing Block~1 by a single 1-level chain ($k_1=10$) and appending one modulo-$1$ helper cleanup column $Z_1$ on $\{H,A\}$ with weights $(\eta,1)$ and split $x_H=\delta+1/200$ (where $\delta=\mathrm{term}_A\bmod 1$) forbids $Z_1\to A$ on the lower modulo-$1$ exit state (which would push $A<-1$) and lifts $A$ to $\ge -1/200$ on every surviving schedule; a 7-level clean ping-pong Block~2 ($k=4$) then kills the surviving branch. This yields an explicit \textbf{$3\times 33$ instance} certified in exact \texttt{fractions.Fraction} arithmetic to satisfy $\kappa_3>1001/1000$ (\texttt{detector-chains/frontier\_v2/code/verify\_m3\_and\_small\_m\_ladder.py}), confirmed independently by exhaustive exact-rational reachable-state BFS over all $3^{33}$ schedules with off-support included (\texttt{verify\_m3\_3x33\_exhaustive\_bfs.py}) and by HiGHS MILP infeasibility at budget $1.00$ (\texttt{verify\_independent\_milp\_v2.py}).
 \end{remark}
 
 \begin{theorem}[Even-$m$ Zero-Pollution Ladder]\label{thm:ladder}
@@ -200,9 +200,9 @@ On rows $\{B,R_0,A_1,H_1,\dots,A_q,H_q\}$, place zero-pollution $J_0$ on $\{B,R_
 \]
 \end{proof}
 
-\section{Exact Completeness Barrier at $1+\ln 2$}
+\section{Barrier for Fresh-Partner Chains and Abstract Disjoint Splits at $1+\ln 2$}
 
-Why did recursive binary-tree splitting stall at $1+\ln 2$, right where $2u-\ln u=c$ meets the ping-pong threshold $u=e^{-(c-1)}$ tangentially at $(u,c)=(1/2,1+\ln 2)$? We prove that this wall is exact across all forced chains (even with non-monotone weights) and all $q$-way disjoint-subtree splits.
+Why did recursive binary-tree splitting stall at $1+\ln 2$, right where $2u-\ln u=c$ meets the ping-pong threshold $u=e^{-(c-1)}$ tangentially at $(u,c)=(1/2,1+\ln 2)$? We prove that this wall is exact across all forced fresh-partner chains ($\beta\le 0$, even with non-monotone weights) and all non-degenerate ($L\neq\emptyset$) abstract $q$-way disjoint-subtree splits.
 
 \begin{theorem}[Universal Non-Monotone Drain--Gain Optimality]\label{thm:nonmonotone}
 Fix $c>1$, entry height $\alpha\in(c-1,c)$ ($u:=c-\alpha$), and any $k\ge 2$, arbitrary weights $d_2,\dots,d_k\in(0,1]$ on $X$ and $d_{Y,2},\dots,d_{Y,k}\in(0,1]$ on $Y$, and splits $x_2,\dots,x_k\in[0,1]$ such that every first deviation on $X$ reaches at least $c$. Letting $w:=c-\alpha_{\mathrm{end}}$ where $\alpha_{\mathrm{end}}=\alpha-\sum_{j=2}^k d_j(1-x_j)$, we have $w\in[u,1]$ and
@@ -236,7 +236,7 @@ Fix $c\ge 1+\ln 2$, set $h^*:=c-e^{-(c-1)}$ (the single-row ping-pong kill thres
  \end{cases}
 \]
 \end{enumerate}
-Consequently, in the abstract gadget game where only forced fresh-partner chains ($\beta\le 0$), single-row fresh-partner leaf killers, and disjoint child-subtree branches are used (each branch facing only its own $I_r$), starting from $(1,0,\dots,0)$ (where $E(1)=2-c+e^{-(c-1)}<1$) never reaches $h^*$ at any budget $c\ge 1+\ln 2$.
+Consequently, in the abstract upper-sided gadget game where only forced fresh-partner chains ($\beta\le 0$), single-row fresh-partner leaf killers, and non-degenerate ($L\neq\emptyset$) disjoint child-subtree splits are used (each branch facing only its own $I_r$, excluding lower-side $-c$ split kills with $L=\emptyset$), no composition starting from $(1,0,\dots,0)$ (where $E(1)=2-c+e^{-(c-1)}<1$) reaches $h^*$ at any budget $c\ge 1+\ln 2$.
 \end{theorem}
 \begin{proof}
 (1) Write $u=c-\alpha\in(e^{-(c-1)},1)$ and $w=c-\alpha_{\mathrm{end}}\in[u,1]$. Since $h^*-1=c-1-e^{-(c-1)}$ and $w\le 1<1+e^{-(c-1)}$, both $\alpha$ and $\alpha_{\mathrm{end}}$ lie strictly above $h^*-1$, so
@@ -295,14 +295,16 @@ If any $j_0\in F_t$ ever hit $z_{i^*j_0}^{(s)}=0$, the right-hand side would hav
 \]
 so no $j\in F_t$ can hit $z_{i^*j}^{(s)}=1$. At the terminal BFS $z^{(t+1)}$, either $z_{i^*,t+1}^{(t+1)}=1$ or $z_{i^*j}^{(t+1)}=0$ for some $j\in F_t$, eliminating every bad completion.
 \end{itemize}
-Setting $F_{t+1}:=\{j\in F':|\mathrm{supp}(z_j^{(t+1)})|\ge 2\}$ and fixing $\hat{y}_j:=z_j^{(t+1)}$ for $j\in F'\setminus F_{t+1}$, every in-box completion $y_{F_{t+1}}$ extends to a non-bad completion $(y_{F_t},y_{t+1})$ whose prefix $\disc^{(t)}(y_{F_t})$ lies in $Q$, closing the induction. At $t=n$, at least $2^{|F_n|}-1\ge 1$ completion lies in $Q$. For runtime, checking whether an outside-$Q$ corner exists at step $t$ inspects only the two extreme corners of the (at most one) degree-$m$ row in $O(m)$ time, and once the forward pass records the fixed values $\hat{y}_{F'\setminus F_{t+1}}$ at each step, picking any in-box completion of $F_n$ and unwinding backward from $t=n$ to $1$ recovers a valid schedule in $O(n\cdot\mathrm{poly}(m))$ exact arithmetic operations.
+Setting $F_{t+1}:=\{j\in F':|\mathrm{supp}(z_j^{(t+1)})|\ge 2\}$ and fixing $\hat{y}_j:=z_j^{(t+1)}$ for $j\in F'\setminus F_{t+1}$, every in-box completion $y_{F_{t+1}}$ extends to a non-bad completion $(y_{F_t},y_{t+1})$ whose prefix $\disc^{(t)}(y_{F_t})$ lies in $Q$, closing the induction. At $t=n$, at least one completion lies in $Q$ (the unique empty tuple when $F_n=\emptyset$, or at least $2^{|F_n|}-1\ge 1$ otherwise). For runtime, checking whether an outside-$Q$ corner exists at step $t$ inspects only the two extreme corners of the (at most one) degree-$m$ row in $O(m)$ time, and once the forward pass records the fixed values $\hat{y}_{F'\setminus F_{t+1}}$ at each step, picking any in-box completion of $F_n$ and unwinding backward from $t=n$ to $1$ recovers a valid schedule in $O(n\cdot\mathrm{poly}(m))$ exact arithmetic operations.
 \end{proof}
 
 \begin{corollary}[Origin-Enclosing Hull and Sharpness of BFS-Box Trapping]\label{cor:hull}
 For every $m\ge 2$ and every finite instance, the set $R_t$ of reachable prefix discrepancies inside $Q=[-(m-1),m-1]^m$ satisfies $0\in\mathrm{conv}(R_t)$ for every $t=0,\dots,n$ (restoring at $c=2$ the convex-hull property that fails at $c=1$ on $m=3$). Conversely, for every $m\ge 3$ and every $c\in[1,m-1)$ (and $m=2$, $c\in[1/2,1)$), the BFS-box trapping invariant fails already at $t=m$: taking $m-1$ support-$2$ columns on $\{0,j\}$ ($j=1,\dots,m-1$) with $x_0=1-\eps$, $d=(1,1)$, followed by an $m$-th column on $\{0,1\}$ with $x_0=1-\eps$ and $d=(1,1/2)$ ($\eps=\frac{m-1-c}{m-1/2}$ for $m\ge 3$, $\eps=\frac{4}{5}(1-c)$ for $m=2$) has trivial kernel at both $t=m-1$ and $t=m$ yet produces an un-eliminable bad completion $(0,\dots,0,1)\in[-c,c]^m$.
 \end{corollary}
 \begin{proof}
-In the BFS $z^{(t)}$ of Theorem~\ref{thm:km1}, if no completion leaves $Q$, the product measure $\prod_j z_{r_j,j}^{(t)}$ averages $\disc^{(t)}$ to $0$. If the unique outside-$Q$ completion is $\mathbf{0}_{i^*}$ (Case (+)), then $p:=(z_{i^*j}^{(t)})_{j\in F_t}\in(0,1)^m$ satisfies $\sum_{j=1}^m p_j>m-1\ge 1$, so $p\in\mathrm{conv}(\{0,1\}^m\setminus\{\mathbf{0}\})$ (whose unique separating facet is $\sum\xi_j\ge 1$), and symmetrically $p\in\mathrm{conv}(\{0,1\}^m\setminus\{\mathbf{1}\})$ in Case (-); since $\disc^{(t)}$ maps $p\mapsto 0$ affinely, $0\in\mathrm{conv}(R_t)$. The sharpness obstruction is verified directly in exact rational arithmetic in \texttt{detector-chains/frontier\_v3/code/verify\_upper\_bound\_km\_minus\_1.py}.
+In the BFS $z^{(t)}$ of Theorem~\ref{thm:km1}, if no completion leaves $Q$, the product measure $\prod_j z_{r_j,j}^{(t)}$ averages $\disc^{(t)}$ to $0$. If the unique outside-$Q$ completion is $\mathbf{0}_{i^*}$ (Case (+)), then $p:=(z_{i^*j}^{(t)})_{j\in F_t}\in(0,1)^m$ satisfies $\sum_{j=1}^m p_j>m-1\ge 1$, so $p\in\mathrm{conv}(\{0,1\}^m\setminus\{\mathbf{0}\})$ (whose unique separating facet is $\sum\xi_j\ge 1$), and symmetrically $p\in\mathrm{conv}(\{0,1\}^m\setminus\{\mathbf{1}\})$ in Case (-); since $\disc^{(t)}$ maps $p\mapsto 0$ affinely, $0\in\mathrm{conv}(R_t)$.
+
+For the sharpness obstruction, at $t=m-1$ the support graph is a star tree centered at row~$0$, so the homogeneous kernel is trivial. At $t=m$, rows $2,\dots,m-1$ have degree~$1$, forcing $\delta_{\cdot,j}=0$ on columns $j=2,\dots,m-1$; the remaining two columns $\{1,m\}$ on $\{0,1\}$ satisfy $\delta_{0,1}+\delta_{0,m}=0$ and $\delta_{1,1}+\frac{1}{2}\delta_{1,m}=0$ with $\delta_{1,j}=-\delta_{0,j}$, giving $\frac{1}{2}\delta_{0,m}=0$, so the kernel is again trivial. For $m\ge 3$ and $c\in[1,m-1)$, $\eps=\frac{m-1-c}{m-1/2}\in(0,\frac{m-2}{m-1/2})\subset(0,1)$ gives at $t=m-1$ under $(0,\dots,0)$: $\disc_0^{(m-1)}=(m-1)(1-\eps)=c+\frac{m-1-c}{2m-1}>c$ (outside $[-c,c]^m$). At $t=m$ under $(0,\dots,0,1)$: $\disc_0^{(m)}=(m-1)-m\eps=c-\frac{m-1-c}{2m-1}\in(0,c)$, $\disc_1^{(m)}=-1+\frac{3}{2}\eps\in(-1,\frac{1}{2})\subset[-c,c]$, and $\disc_r^{(m)}=-(1-\eps)\in(-1,0)\subset[-c,c]$ for $r\ge 2$. For $m=2$ and $c\in[1/2,1)$, $\eps=\frac{4}{5}(1-c)\in(0,\frac{2}{5}]$ gives $\disc_0^{(1)}=1-\eps=c+\frac{1}{5}(1-c)>c$, $\disc_0^{(2)}=1-2\eps=c-\frac{3}{5}(1-c)\in[\frac{1}{5},c)$, and $\disc_1^{(2)}=-1+\frac{3}{2}\eps=-c+\frac{1}{5}(1-c)\in(-c,0)$. Thus $(0,\dots,0,1)$ is an un-eliminable bad completion inside $[-c,c]^m$.
 \end{proof}
 
 \begin{theorem}[Balanced Split Optimality --- First Half of Detector-Chains OP3]\label{thm:splitopt}

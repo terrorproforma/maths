@@ -174,11 +174,11 @@ v2 golden angle ($[0;2,\overline{1}]$) & 7 & $76.5\text{M}$ & $\operatorname{ran
 v3 Mode A (golden pure) & 4000 & $200\text{k}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 8$} ($\alpha=0.01$) \\
 v3 Mode B (golden pure) & 320 & $64.2\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9$} ($\alpha=0.01$) \\
 v3 noiseless (baseline, $\eps=10^{-3}$) & 1600 & $\infty$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 15$} ($N_{\max}=14$) \\
-v4 Thm.~2 (pure qubit, $\{x,z\}^{\le 8}$) & \textbf{8} & $15.33\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 8$} ($\alpha=0.01$) \\
-v4 Thm.~3 (Niven qubit, $(xz)^k$) & $2400$ & \textbf{$120.1\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 7>\max(4,6)$} \\
-v4 Thm.~4 (qutrit $d=3$, $\{x,z\}^{\le 6}$) & \textbf{6} & \textbf{$63.5\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9>L+1$} \\
-v4 Thm.~4 (two-qubit $d=4$, $\{x,z\}^{\le 8}$) & \textbf{8} & \textbf{$306.6\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 16>L+1$} \\
-v4 Thm.~4 (ququint $d=5$, $\{x,z\}^{\le 10}$) & \textbf{10} & $1.23\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 25>L+1$} \\
+v4 Thm.~\ref{thm:envelope} (pure qubit, $\{x,z\}^{\le 8}$) & \textbf{8} & $15.33\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 8$} ($\alpha=0.01$) \\
+v4 Thm.~\ref{thm:niven_rank}(1) (Niven qubit, $(xz)^k$) & $2400$ & \textbf{$120.1\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 7>\max(4,6)$} \\
+v4 Thm.~\ref{thm:niven_rank}(2) (qutrit $d=3$, $\{x,z\}^{\le 6}$) & \textbf{6} & \textbf{$63.5\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 9>L+1$} \\
+v4 Thm.~\ref{thm:niven_rank}(2) (two-qubit $d=4$, $\{x,z\}^{\le 8}$) & \textbf{8} & \textbf{$306.6\text{k}$} & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 16>L+1$} \\
+v4 Thm.~\ref{thm:niven_rank}(2) (ququint $d=5$, $\{x,z\}^{\le 10}$) & \textbf{10} & $1.23\text{M}$ & \textbf{None} & \textbf{$N_{\mathrm{cl}}\ge 25>L+1$} \\
 \bottomrule
 \end{tabular}
 \caption{Comparison of fixed-rank (v2), unary rank-unrestricted (v3), and multi-symbol rank-unrestricted (v4) classical-memory lower bounds.}
@@ -206,7 +206,7 @@ Let $\mathcal{E}\subseteq\{1,\dots,m\}\times\{1,\dots,n\}$ be any observed prefi
 \[
  \mathcal{A}(U,V):=\bigl\{a\in[0,1]^m : a_{i_1}a_{i_2}\le U_{i_1,j}a_{i_2}+V_{i_2,j}a_{i_1}\;\forall (i_1,j),(i_2,j)\in\mathcal{E}\bigr\},
 \]
-and every box $[\ell,B]$ obeys the box-scaled secant inequality $(B_q-V_{q,j})a_p+(B_p-U_{p,j})a_q\le B_pB_q$. Consequently, for any fixed probability vector $\mu\in\Delta_m$ (chosen independently of shot data),
+and every point $a\in[\ell,B]\cap\mathcal{A}(U,V)$ obeys the box-scaled secant inequality $(B_q-V_{q,j})a_p+(B_p-U_{p,j})a_q\le B_pB_q$. Consequently, for any fixed probability vector $\mu\in\Delta_m$ (chosen independently of shot data),
 \[
  C_{\mathrm{classical}}(f;\eps,\mathcal{W}) \;\ge\; \left\lceil\frac{1}{\sup_{a\in\mathcal{A}(U,V)}\langle\mu,a\rangle}\right\rceil.
 \]
@@ -216,12 +216,12 @@ Using Sterbenz-safe directed-rounding hyperbola propagation, greedy disjoint sec
 
 \begin{theorem}[Noncommutative Semigroup Synergy and Short-Depth Spectral Rank]\label{thm:niven_rank}
 \begin{enumerate}
-\item For the rational-gate qubit $U_x=R_x(\pi/2)$ (order $4$, $C_{\mathrm{cl}}(x^*)\le 4$) and $U_z=R_z(\pi/3)$ (order $6$, $C_{\mathrm{cl}}(z^*)\le 6$), the product $U_{xz}=U_zU_x$ satisfies $\cos\theta_{xz}=2(\frac{1}{2}\Tr U_{xz})^2-1=-1/4$, which is strictly irrational modulo $2\pi$ by Niven's theorem \cite{Niven1956}. Applying Theorem~\ref{thm:bspline} to $M_{xz}=M_xM_z$ certifies $N_{\mathrm{cl}}\ge 7>\max(4,6)$ at $\alpha=0.01$ in $120.1\text{k}$ total shots.
+\item For the rational-gate qubit $U_x=R_x(\pi/2)$ (order $4$, $C_{\mathrm{cl}}(x^*)\le 4$) and $U_z=R_z(\pi/3)$ (order $6$, $C_{\mathrm{cl}}(z^*)\le 6$), the product $U_{xz}=U_zU_x$ satisfies $\cos\theta_{xz}=2(\frac{1}{2}\Tr U_{xz})^2-1=-1/4$, so $\theta_{xz}$ is strictly irrational modulo $2\pi$ by Niven's theorem \cite{Niven1956}. Applying Theorem~\ref{thm:bspline} to $M_{xz}=M_xM_z$ certifies $N_{\mathrm{cl}}\ge 7>\max(4,6)$ at $\alpha=0.01$ in $120.1\text{k}$ total shots.
 \item Combining $\operatorname{rank}(H_g)\le N$, Weyl's inequality, and Theorem~\ref{thm:mh} (valid under shared words) certifies $C_{\mathrm{classical}}(f;\eps,\Sigma^{\le L})\ge \#\{k:\sigma_k(\hat{H})>\eps_H(\alpha)+\sqrt{mn}\eps+\eta_{\mathrm{SVD}}\}$ with zero rank assumption. On verified Haar $U(d)$ qudit witnesses ($C_{\mathrm{quantum}}=d$), this certifies $N_{\mathrm{cl}}\ge 9$ ($d=3,L=6,63.5\text{k}$ shots), $N_{\mathrm{cl}}\ge 16$ ($d=4,L=8,306.6\text{k}$ shots), and $N_{\mathrm{cl}}\ge 25$ ($d=5,L=10,1.23\text{M}$ shots) at $\alpha=0.01$, with $0/30$ false exclusions on random 6-state classical HMMs ($L=8$).
 \end{enumerate}
 \end{theorem}
 
-Table~\ref{tab:ananke} summarizes the quantitative trade-off across v2, v3, and v4. Paired with constructive classical witnesses (\texttt{approximate\_realization.py}, \texttt{ontology\_gap.py}) and Fejes T\'oth's inradius bound $\rho_{\mathrm{in}}(K_N)\le \frac{1}{\sqrt{3}}\cot(\frac{\pi N}{6(N-2)})$ \cite{FejesToth1953}, static simplex-box NMF on the $15\times 15$ mixed-qubit block achieves error $0.0051$ at $N=8$, whereas our monotone dynamical two-symbol HMM/polytope upper bounds remain $0.233$ at $N=8$ and $0.197$ at $N=12$ (upper-bound benchmarks motivating a future dynamical operator obstruction to certify $N_{\mathrm{cl}}>L+1$ on a single qubit at $L\le 8$).
+Table~\ref{tab:ananke} summarizes the quantitative trade-off across v2, v3, and v4. Paired with constructive classical witnesses (\texttt{approximate\_realization.py}, \texttt{ontology\_gap.py}) and Fejes T\'oth's origin-centred inradius bound $\rho_{\mathrm{in}}(K_N)\le \frac{1}{\sqrt{3}}\cot(\frac{\pi N}{6(N-2)})$ \cite{FejesToth1953}, static simplex-box NMF on the $15\times 15$ mixed-qubit block achieves error $0.0051$ at $N=8$, whereas our monotone dynamical two-symbol HMM/polytope upper bounds remain $0.233$ at $N=8$ and $0.197$ at $N=12$ (upper-bound benchmarks motivating a future dynamical operator obstruction to certify $N_{\mathrm{cl}}>L+1$ on a single qubit at $L\le 8$).
 
 \section*{Reproducibility and Disclosure}
 All 70 unit tests (\texttt{ananke-necessity-transformations/tests/}, including adversarial regression tests from cross-model refereeing) and reproducible experiment scripts run with pure Python stdlib and NumPy/SciPy. AI systems (Gemini 4 Neon, OpenAI Codex GPT-6.2, Claude Fable 5.2) assisted with derivations, implementation, and adversarial refereeing; the author assumes responsibility for verification and final text.
