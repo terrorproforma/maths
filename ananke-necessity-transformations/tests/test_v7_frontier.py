@@ -80,6 +80,11 @@ def test_exact_fraction_linear_witness_verifier_and_s2_audit() -> None:
     assert audit["geometries_audited"] >= 10
     assert audit["max_exact_ratio_observed"] >= 2.9999
     assert audit["any_witness_exceeding_3"] is False
+    by_name = {entry["name"]: entry for entry in audit["entries"]}
+    assert by_name["cube_8x8"]["converged"] is True
+    assert abs(by_name["cube_8x8"]["exact_ratio"] - 2.0) < 1e-4
+    assert by_name["cuboctahedron_12x12"]["converged"] is True
+    assert abs(by_name["cuboctahedron_12x12"]["exact_ratio"] - 3.0) < 1e-4
 
 
 # ---------------------------------------------------------------------------
@@ -98,7 +103,7 @@ def test_theorem8_exact_rational_hmm_fuzzing_1000_plus_models() -> None:
 
 def test_theorem8_half_mass_barrier_breakthrough_and_hostile_contexts() -> None:
     """Theorem 8 must provably break Static/Thm5/Thm6 <= 2 across ALL mu on 4 models,
-    including strict Shift-TV vs Static-TV separation, invariant under hostile Decimal contexts.
+    including fixed-(mu, eta) Shift-TV lift on Model 1, invariant under hostile Decimal contexts.
     """
     rep = certify_half_mass_barrier_breakthrough(prec=32)
 
@@ -107,7 +112,7 @@ def test_theorem8_half_mass_barrier_breakthrough_and_hostile_contexts() -> None:
     assert m1["theorem8_without_shift_tv"]["certified_classical_state_lower_bound"] <= 2
     assert m1["theorem8_with_shift_tv"]["certified_classical_state_lower_bound"] >= 3
     assert m1["breaks_half_mass_barrier"] is True
-    assert m1["shift_tv_strictly_beats_static_tv"] is True
+    assert m1["shift_tv_beats_static_tv_at_fixed_mu_eta"] is True
     assert m1["theorem8_with_shift_tv"]["unverified_prune_fallbacks"] == 0
 
     m2 = rep["model2_4state_cyclic_half_mass"]
@@ -282,3 +287,9 @@ def test_theorem8_verifier_rejects_malformed_inputs() -> None:
     bad_eta_tree = Theorem8ProofTree(active_indices=(0, 1), eta_edges=((0, 1, "-0.1"),), shift_words=(), root_node_id=0, nodes=leaf_only)
     with pytest.raises(ValueError, match="strictly positive"):
         verify_theorem8_proof_tree_exact_decimal(bad_eta_tree, u, v, [Decimal(1), Decimal(1)], prec=32)
+
+    # Invalid V = -1 in an inactive (zero-weight) shift row must be rejected (Fable 5.2 Minor 11)
+    u3 = [[q34, q14], [q14, q34], [q34, None]]
+    v3_bad = [[q14, q34], [q34, q14], [Decimal(-1), None]]
+    with pytest.raises(ValueError, match="must lie in"):
+        compute_shift_tv_lower_bounds_exact_decimal(u3, v3_bad, prefixes=("", "x", "xx"), shift_words=("x",), prec=32)

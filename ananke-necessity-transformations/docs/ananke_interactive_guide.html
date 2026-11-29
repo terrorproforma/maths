@@ -675,15 +675,15 @@
     </div>
   </section>
 
-  <!-- ================= CHAPTER 5: SCORECARD v0 -> v6 ================= -->
+  <!-- ================= CHAPTER 5: SCORECARD v0 -> v7 ================= -->
   <section class="chapter" data-ch="4">
     <div class="card">
       <div class="card-head">
-        <h3 class="card-title">Chapter 5 &mdash; Audited Scorecard: Breaking Short-Depth Limits (v2 &rarr; v6)</h3>
-        <span class="badge ok">90/90 Tests &middot; Zero-Float64 TCB</span>
+        <h3 class="card-title">Chapter 5 &mdash; Audited Scorecard: Breaking Short-Depth Limits (v2 &rarr; v7)</h3>
+        <span class="badge ok">99/99 Tests &middot; Zero-Float64 TCB</span>
       </div>
       <p>
-        Compare each quantum system's tiny dimension <span class="m"><i>C</i><sub>quantum</sub> = <i>d</i></span> against the unary shift-register cap <span class="m"><i>L</i> + 1</span> and our certified rank-unrestricted classical lower bounds <span class="m"><i>C</i><sub>classical</sub></span>. In <strong>v6</strong>, we prove the exact rebit linear constant <strong><span class="m"><i>L</i><sub>rebit</sub> = 3</span></strong> and beat 3D Kochen&ndash;Specker with <strong><span class="m"><i>L</i><sub>qubit</sub> &le; 12/&pi; &approx; 3.82 &lt; 4</span></strong>, while a 3-symbol single qubit (<span class="m"><i>d</i> = 2</span>) breaks past <span class="m"><i>L</i> + 1</span> at <span class="m"><i>L</i> = 6</span> (<strong><span class="m"><i>N</i> &ge; 9 &gt; 7</span></strong> at 99% finite-shot in zero-float64-TCB!) and <span class="m"><i>L</i> = 8</span> (<strong><span class="m"><i>N</i> &ge; 10 &gt; 9</span></strong> noiseless, within 2 of the continuum <span class="m"><i>S</i><sup>2</sup></span> ceiling 12!).
+        Compare each quantum system's tiny dimension <span class="m"><i>C</i><sub>quantum</sub> = <i>d</i></span> against the unary shift-register cap <span class="m"><i>L</i> + 1</span> and our certified rank-unrestricted classical lower bounds <span class="m"><i>C</i><sub>classical</sub></span>. Across <strong>v6&ndash;v7</strong>, we prove <strong><span class="m"><i>L</i><sub>rebit</sub> = 3</span></strong> exactly and tighten the single-qubit linear constant below <span class="m">12/&pi;</span> to <strong><span class="m"><i>L</i><sub>qubit</sub> &le; 3.7493 &lt; 3.75</span></strong> via direct 3D antipodal-band Abel inversion, break the half-mass barrier via multi-state TV-overlap coupling (Theorem 8), and certify a 3-symbol single qubit (<span class="m"><i>d</i> = 2</span>) at 99% finite-shot confidence in zero-float64-TCB at <span class="m"><i>L</i> = 7</span> (<strong><span class="m"><i>N</i> &ge; 9 &gt; 8</span></strong>) and <span class="m"><i>L</i> = 8</span> (<strong><span class="m"><i>N</i> &ge; 10 &gt; 9</span></strong>, within 2 of the continuum <span class="m"><i>S</i><sup>2</sup></span> ceiling 12!).
       </p>
 
       <svg id="barSvg" viewBox="0 0 680 232" style="height:232px; margin-top:4px;"></svg>
@@ -697,7 +697,7 @@
 
     <div class="card">
       <div class="card-head">
-        <h3 class="card-title">Evolution of the ANANKE Programme (v0 &rarr; v6)</h3>
+        <h3 class="card-title">Evolution of the ANANKE Programme (v0 &rarr; v7)</h3>
         <span class="badge">Cross-Model Audited</span>
       </div>
       <div class="tbl-wrap">
@@ -746,6 +746,13 @@
               <td class="num">6&ndash;8</td>
               <td class="num">None</td>
               <td class="num">Qubit &ge; 10 (9 @ 99%, L=6)</td>
+            </tr>
+            <tr>
+              <td><strong>v7</strong></td>
+              <td>Thm 7c L<sub>qubit</sub>&le;3.7493&lt;3.75, Thm 8 Multi-State TV-Overlap, Newton KL (25&times;)</td>
+              <td class="num">7&ndash;8</td>
+              <td class="num">None</td>
+              <td class="num">Qubit &ge; 10 @ 99% (L=8, 0-TCB)</td>
             </tr>
           </tbody>
         </table>

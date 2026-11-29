@@ -5,18 +5,19 @@ certificates across all three ANANKE v7 targets:
 
   - Target 2B Part 1 (Theorem 7c — Direct 3D Spherical Upper Bound on L_qubit):
       Certifies in 36-digit outward-rounded Decimal + exact Fraction (ZERO float64 in TCB):
-          3 <= L_qubit <= 3.749428 < 3.75 < 12/pi (~3.819719) < 4
+          3 <= L_qubit <= 3.749304 < 3.75 < 12/pi (~3.819719) < 4
       for all pure/mixed single-qubit states and all sharp/unsharp POVM effects.
   - Target 2B Part 2 (Adversarial Lower-Bound Audit on S^2 / B^3):
-      Exact-separation cutting-plane LP audit across Platonic, Archimedean, Catalan,
+      Exact-separation multi-cut cutting-plane LP audit across Platonic, Archimedean, Catalan,
       Thomson, Fibonacci, cross-dual, antipodal-broken, mixed/unsharp, and alternating-
       optimized Bloch geometries, plus exact Fraction verification of the regular hexagon.
   - Target 2A Part 1 (Theorem 8 — Multi-State TV-Overlap Coupling Breaking Half-Mass Barrier):
       1. Hostile exact-rational fuzzing across 1,200 random classical HMMs (25,200 pairs, 0 violations).
       2. Exact 32-digit zero-float64-TCB Decimal certification breaking the v6 Half-Mass Barrier
-         across 4 explicit models where Static Thm 2, Dynamical Thm 5, and Composition Thm 6 are
-         ALL proved <= 2 across ALL mu in Delta_m, yet Theorem 8 certifies N >= 3 (including a
-         strict integer separation of Dynamical Shift-TV over Static TV!).
+         relative to Theorems 2, 5, and 6 across 4 explicit models where Static Thm 2, Dynamical
+         Thm 5, and Composition Thm 6 are ALL proved <= 2 across ALL mu in Delta_m, yet Theorem 8
+         certifies N >= 3 (including on Model 1 at fixed uniform mu and eta = 0.0414 where
+         Shift-TV lifts the bound from 1.9999 to 2.0618 => N >= 3).
   - Target 2A Part 2 (Short-Depth Single-Qubit Frontier Push):
       1. 3-symbol {x, y, z} single qubit at L = 7 (99% finite-shot, ZERO-FLOAT64-TCB): N >= 9 > 8 = L + 1.
       2. 3-symbol {x, y, z} single qubit at L = 8 (99% finite-shot, ZERO-FLOAT64-TCB): N >= 10 > 9 = L + 1.

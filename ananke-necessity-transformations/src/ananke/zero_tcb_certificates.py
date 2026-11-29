@@ -254,7 +254,7 @@ def kl_binomial_confidence_interval_exact_decimal(
         except Exception:
             return None
 
-    # 1. Lower endpoint p_lo in [0, k/n]: maintain invariant a <= p_true_lo <= b
+    # 1. Lower endpoint p_lo in [0, k/n]: maintain sound lower-endpoint invariant a <= p_true_lo
     a = _ZERO
     b = min(_ONE, q_iv.hi)
     p_est_lo = _propose_kl_root(False)
@@ -280,7 +280,7 @@ def kl_binomial_confidence_interval_exact_decimal(
         b = mid
     lo = max(_ZERO, min(_ONE, f_out.plus(a)))
 
-    # 2. Upper endpoint p_hi in [k/n, 1]: maintain invariant a <= p_true_hi <= b
+    # 2. Upper endpoint p_hi in [k/n, 1]: maintain sound upper-endpoint invariant p_true_hi <= b
     a = max(_ZERO, q_iv.lo)
     b = _ONE
     p_est_hi = _propose_kl_root(True)

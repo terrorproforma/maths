@@ -10,7 +10,7 @@ Implements:
      B_2(t) = 1[t in [-a, 0) U [a, 1]] (a = 3/8) with a C^5 exact-rational polynomial F_2(t)
      and its exact uniformly convergent odd-Legendre Abel inverse F_1(t).
      Certifies in 36-digit Decimal + exact Fraction (ZERO float64 in TCB):
-         3 <= L_qubit <= 3.749428 < 3.75 < 12/pi (~3.819719) < 4
+         3 <= L_qubit <= 3.749304 < 3.75 < 12/pi (~3.819719) < 4
      for all pure/mixed single-qubit states and all sharp/unsharp POVM effects.
   2. Target 2B Part 2 — Adversarial Lower-Bound Audit for L_qubit > 3 on S^2 / B^3:
      Exact-separation cutting-plane LP (2^min(m,n) exhaustive oracle) + alternating Bloch
@@ -441,8 +441,6 @@ def certify_direct_spherical_qubit_linear_witness_upper_bound(
     t0_dec = Decimal((0, (1,), -1))  # exact 0.1
     t09_dec = Decimal((0, (9,), -1))  # exact 0.9
     n_d = 32
-    h_d = c_ctx.divide(t0_dec, Decimal(2 * n_d))
-    rad_d = c_ctx.add(c_ctx.multiply(h_d, lip_sprime_t0), eps_deriv_t0_hi)
     min_f1_prime_lo = Decimal("Infinity")
     for k in range(n_d):
         xl = f_ctx.divide(f_ctx.multiply(Decimal(k), t0_dec), Decimal(n_d))
@@ -675,13 +673,113 @@ def _heuristic_gamma_plus_numpy(
     return best_val, best_a, best_b
 
 
+def _exact_gamma_plus_top_cuts_numpy(
+    w_mat: FloatArray,
+    *,
+    top_k: int = 16,
+    threshold: float = 1.0 + 1e-6,
+) -> tuple[float, list[tuple[NDArray[np.int8], NDArray[np.int8]]]]:
+    """Exact 2^min(m,n) enumeration returning gamma_+(W) plus up to `top_k` most-violated (a, b) cuts."""
+    m, n = w_mat.shape
+    transpose = False
+    mat = w_mat
+    if n < m:
+        mat = w_mat.T
+        m, n = mat.shape
+        transpose = True
+    if m > 20:
+        raise ValueError("exact enumeration requires min(m, n) <= 20")
+
+    best_val = 0.0
+    cand_scores: list[float] = []
+    cand_as: list[NDArray[np.int8]] = []
+
+    chunk = min(1 << m, 1 << 14)
+    for start in range(0, 1 << m, chunk):
+        end = min(1 << m, start + chunk)
+        idx = np.arange(start, end, dtype=np.uint32)[:, None]
+        bits = ((idx >> np.arange(m, dtype=np.uint32)) & 1).astype(np.float64)
+        scores = np.sum(np.maximum(0.0, bits @ mat), axis=1)
+        k_best = int(np.argmax(scores))
+        sc_best = float(scores[k_best])
+        if sc_best > best_val:
+            best_val = sc_best
+        viol = np.where(scores > threshold)[0]
+        if viol.size > 0:
+            if viol.size > top_k:
+                top_local = viol[np.argpartition(scores[viol], -top_k)[-top_k:]]
+            else:
+                top_local = viol
+            for pos in top_local:
+                cand_scores.append(float(scores[int(pos)]))
+                cand_as.append(bits[int(pos)].astype(np.int8))
+
+    cuts: list[tuple[NDArray[np.int8], NDArray[np.int8]]] = []
+    if cand_scores:
+        order = np.argsort(cand_scores)[::-1][:top_k]
+        for idx_o in order:
+            a_vec = cand_as[int(idx_o)]
+            b_vec = ((a_vec.astype(float) @ mat) > 0.0).astype(np.int8)
+            cuts.append((b_vec, a_vec) if transpose else (a_vec, b_vec))
+    else:
+        _, a_best, b_best = _exact_gamma_plus_numpy(w_mat)
+        cuts.append((a_best, b_best))
+    return best_val, cuts
+
+
+def _heuristic_gamma_plus_multi_cuts_numpy(
+    w_mat: FloatArray,
+    n_restarts: int = 80,
+    rng: np.random.Generator | None = None,
+    threshold: float = 1.0 + 1e-6,
+    max_cuts: int = 24,
+) -> tuple[float, list[tuple[NDArray[np.int8], NDArray[np.int8]]]]:
+    if rng is None:
+        rng = np.random.default_rng(0)
+    m, n = w_mat.shape
+    best_val = 0.0
+    best_pair: tuple[NDArray[np.int8], NDArray[np.int8]] = (
+        np.zeros(m, dtype=np.int8),
+        np.zeros(n, dtype=np.int8),
+    )
+    found: dict[tuple[bytes, bytes], tuple[float, NDArray[np.int8], NDArray[np.int8]]] = {}
+    for r in range(n_restarts):
+        if r < m:
+            a = np.zeros(m, dtype=np.int8)
+            a[r] = 1
+        elif r < m + n:
+            b = np.zeros(n, dtype=np.int8)
+            b[r - m] = 1
+            a = ((w_mat @ b) > 0.0).astype(np.int8)
+        else:
+            a = (rng.random(m) < 0.5).astype(np.int8)
+        for _ in range(25):
+            b = ((a @ w_mat) > 0.0).astype(np.int8)
+            a2 = ((w_mat @ b) > 0.0).astype(np.int8)
+            if np.array_equal(a2, a):
+                break
+            a = a2
+        val = float(a @ w_mat @ b)
+        if val > best_val:
+            best_val = val
+            best_pair = (a.copy(), b.copy())
+        if val > threshold:
+            key = (a.tobytes(), b.tobytes())
+            if key not in found or val > found[key][0]:
+                found[key] = (val, a.copy(), b.copy())
+    if found:
+        top = sorted(found.values(), key=lambda x: x[0], reverse=True)[:max_cuts]
+        return best_val, [(a, b) for _, a, b in top]
+    return best_val, [best_pair]
+
+
 def _cutting_plane_linear_witness_ratio(
     h_mat: FloatArray,
     *,
     max_iters: int = 320,
     rng: np.random.Generator | None = None,
 ) -> tuple[float, FloatArray | None, bool]:
-    """Cutting-plane LP for max <W, H> / gamma_+(W) with exact 2^min(m,n) verification."""
+    """Multi-cut cutting-plane LP for max <W, H> / gamma_+(W) with exact 2^min(m,n) oracle."""
     if rng is None:
         rng = np.random.default_rng(7)
     m, n = h_mat.shape
@@ -706,37 +804,42 @@ def _cutting_plane_linear_witness_ratio(
             _add(a, b)
     _add(np.ones(m, dtype=np.int8), np.ones(n, dtype=np.int8))
 
-    bounds = [(-20.0, 20.0)] * (m * n)
+    bounds = [(-50.0, 50.0)] * (m * n)
     best_exact_ratio = 0.0
     best_w: FloatArray | None = None
     converged = False
     last_w: FloatArray | None = None
 
-    for _ in range(max_iters):
+    for it in range(max_iters):
         res = linprog(-h_vec, A_ub=np.asarray(rows), b_ub=np.ones(len(rows)), bounds=bounds, method="highs")
         if not res.success or res.x is None:
             break
         w_cur = res.x.reshape((m, n))
         last_w = w_cur
         vh = float(np.dot(h_vec, res.x))
-        gp, a_star, b_star = _heuristic_gamma_plus_numpy(w_cur, n_restarts=50, rng=rng)
-        if gp <= 1.005:
-            gp, a_star, b_star = _exact_gamma_plus_numpy(w_cur)
-            ratio = vh / gp if gp > 1e-12 else 0.0
+
+        gp_h, h_cuts = _heuristic_gamma_plus_multi_cuts_numpy(w_cur, n_restarts=80, rng=rng)
+        added = 0
+        if gp_h > 1.005:
+            for a_c, b_c in h_cuts:
+                if _add(a_c, b_c):
+                    added += 1
+
+        if added == 0 or gp_h <= 1.005 or (it > 0 and it % 10 == 0):
+            gp_ex, ex_cuts = _exact_gamma_plus_top_cuts_numpy(w_cur, top_k=16)
+            ratio = vh / gp_ex if gp_ex > 1e-12 else 0.0
             if ratio > best_exact_ratio:
                 best_exact_ratio = ratio
                 best_w = w_cur.copy()
-            if gp <= 1.0 + 1e-5:
+            if gp_ex <= 1.0 + 1e-5:
                 converged = True
                 break
-        if not _add(a_star, b_star):
-            gp, a_star, b_star = _exact_gamma_plus_numpy(w_cur)
-            ratio = vh / gp if gp > 1e-12 else 0.0
-            if ratio > best_exact_ratio:
-                best_exact_ratio = ratio
-                best_w = w_cur.copy()
-            if gp <= 1.0 + 1e-5 or not _add(a_star, b_star):
-                converged = gp <= 1.0 + 1e-5
+            ex_added = 0
+            for a_c, b_c in ex_cuts:
+                if _add(a_c, b_c):
+                    ex_added += 1
+            if ex_added == 0 and added == 0:
+                converged = gp_ex <= 1.0 + 1e-5
                 break
 
     if best_w is None and last_w is not None:
@@ -864,11 +967,13 @@ def audit_s2_linear_witness_lower_bounds(*, seed: int = 202607, max_iters: int =
     r_alt = _thomson(9, 77)
     e_alt = r_alt.copy()
     best_alt = 0.0
+    alt_best_lp_converged = False
     for _ in range(3):
         h_alt = 0.5 * (1.0 + np.clip(r_alt @ e_alt.T, -1.0, 1.0))
-        rat, w_alt, _ = _cutting_plane_linear_witness_ratio(h_alt, max_iters=max_iters, rng=rng)
+        rat, w_alt, conv_alt = _cutting_plane_linear_witness_ratio(h_alt, max_iters=max_iters, rng=rng)
         if rat > best_alt:
             best_alt = rat
+            alt_best_lp_converged = bool(conv_alt)
         if w_alt is None:
             break
         for _ in range(15):
@@ -884,7 +989,7 @@ def audit_s2_linear_witness_lower_bounds(*, seed: int = 202607, max_iters: int =
             shape=(9, 9),
             kind="alternating_opt",
             exact_ratio=float(best_alt),
-            converged=True,
+            converged=bool(alt_best_lp_converged),
         )
     )
     max_ratio = max(max_ratio, float(best_alt))
@@ -896,10 +1001,11 @@ def audit_s2_linear_witness_lower_bounds(*, seed: int = 202607, max_iters: int =
         "any_witness_exceeding_3": bool(max_ratio > 3.0 + 1e-6),
         "entries": [e.to_dict() for e in entries],
         "epistemic_status": (
-            "NUMERICAL AUDIT (EXACT 2^min(m,n) SEPARATION PER GEOMETRY): across all audited "
+            "NUMERICAL AUDIT (EXACT 2^min(m,n) MULTI-CUT SEPARATION PER GEOMETRY): across all audited "
             "Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and "
             "alternating-optimized S^2 configurations, max <W, H>/gamma_+(W) = 3.000000 (attained "
-            "by regular hexagon & hex6_plus_poles_8x8). Whether L_qubit = 3 or L_qubit in (3, 3.749304] remains OPEN."
+            "by regular hexagon, hex6_plus_poles_8x8, and cuboctahedron_12x12). Whether L_qubit = 3 "
+            "or L_qubit in (3, 3.749304] remains OPEN."
         ),
     }
 
@@ -980,7 +1086,37 @@ def compute_shift_tv_lower_bounds_exact_decimal(
     if m == 0 or len(v_dec_full) != m:
         raise ValueError("u_dec_full and v_dec_full must be non-empty of identical row count")
     n = len(u_dec_full[0])
+    if n == 0:
+        raise ValueError("u_dec_full must have at least one column")
     f_ctx = Context(prec=prec_i, rounding=ROUND_FLOOR)
+
+    # Validate EVERY row (including inactive / zero-weight shift rows) so forged entries outside [0, 1] cannot inflate delta_lo
+    u_clean: list[list[Decimal | None]] = []
+    v_clean: list[list[Decimal | None]] = []
+    for i in range(m):
+        if len(u_dec_full[i]) != n or len(v_dec_full[i]) != n:
+            raise ValueError("envelope rows must all have identical column count")
+        u_row: list[Decimal | None] = []
+        v_row: list[Decimal | None] = []
+        for c in range(n):
+            ui_raw = u_dec_full[i][c]
+            vi_raw = v_dec_full[i][c]
+            if ui_raw is not None:
+                ui_d = _to_exact_decimal(ui_raw)
+                if not ui_d.is_finite() or ui_d < _ZERO or ui_d > _ONE:
+                    raise ValueError(f"U[{i}][{c}] must lie in [0, 1], got {ui_d}")
+                u_row.append(ui_d)
+            else:
+                u_row.append(None)
+            if vi_raw is not None:
+                vi_d = _to_exact_decimal(vi_raw)
+                if not vi_d.is_finite() or vi_d < _ZERO or vi_d > _ONE:
+                    raise ValueError(f"V[{i}][{c}] must lie in [0, 1], got {vi_d}")
+                v_row.append(vi_d)
+            else:
+                v_row.append(None)
+        u_clean.append(u_row)
+        v_clean.append(v_row)
 
     # First compute direct (w = "") pairwise TV lower bounds
     direct: list[list[Decimal]] = [[_ZERO] * m for _ in range(m)]
@@ -988,8 +1124,8 @@ def compute_shift_tv_lower_bounds_exact_decimal(
         for j in range(i + 1, m):
             best = _ZERO
             for c in range(n):
-                ui, vi = u_dec_full[i][c], v_dec_full[i][c]
-                uj, vj = u_dec_full[j][c], v_dec_full[j][c]
+                ui, vi = u_clean[i][c], v_clean[i][c]
+                uj, vj = u_clean[j][c], v_clean[j][c]
                 if vi is not None and uj is not None:
                     # L_i - U_j >= (1 - V_i) - U_j
                     d1 = f_ctx.subtract(f_ctx.subtract(_ONE, vi), uj)
@@ -1836,12 +1972,17 @@ def certify_half_mass_barrier_breakthrough(*, prec: int = 32) -> dict[str, objec
     Certifies FOUR explicit models where ALL probabilities lie in [1/4, 3/4] so the single
     half-mass atom a = (1/2, ..., 1/2), q = (1/2, ..., 1/2), lambda_w = 0 proves in exact Decimal:
         Static Thm 2 (ALL mu) <= 2,  Dynamical Thm 5 (ALL mu) <= 2,  Composition Thm 6 (ALL mu) <= 2,
-    yet Multi-State Theorem 8 certifies N >= 3 in exact `prec`-digit Decimal:
+    yet Multi-State Theorem 8 certifies N >= 3 in exact `prec`-digit Decimal (note: on these four
+    showcase models exact Hankel rank already gives N >= 4, 4, 6, 3; the breakthrough is relative
+    to Theorems 2, 5, and 6):
       1. 6-state cyclic HMM with 2 masked entries + shift row x^6:
-         Static-TV Thm 8 (no shift) <= 2 (1.9999) < Dynamical Shift-TV Thm 8 >= 3 (2.0618)!
+         At fixed uniform mu on rows 0..5 and eta = 0.0414, Static-TV Thm 8 gives 1.9999 (LB <= 2)
+         while Dynamical Shift-TV Thm 8 recovers delta_lo(4, 5) = 1/2 and certifies 2.0618 (N >= 3)!
+         (Note: restricting mu to rows 0..3 alone gives N >= 3 statically since masks touch only rows 4..5.)
       2. 4-state cyclic HMM (4x4 exact rational table, g in {1/4, 3/4}): Thm 8 certifies 2.2439 => N >= 3!
       3. 6-state cyclic HMM (6x6 exact rational table, g in {1/4, 3/4}): Thm 8 certifies 2.7228 => N >= 3!
-      4. 50%-depolarized single-rebit 8-gon (Hankel rank 3, g in [1/4, 3/4]): Thm 8 certifies 2.0803 => N >= 3!
+      4. 50%-depolarized single-rebit 8-gon (column-permuted j -> -j mod 8 Hankel rank 3, g in [1/4, 3/4]):
+         Thm 8 certifies 2.0803 => N >= 3!
     """
     prec_i = _require_strict_int(prec, "prec", min_value=16)
     q14 = Decimal("0.25")
@@ -1918,7 +2059,8 @@ def certify_half_mass_barrier_breakthrough(*, prec: int = 32) -> dict[str, objec
         u_c6, v_c6, [_ONE] * 6, edges_c6, prefixes=prefs_c6, shift_words=("x",), max_total_nodes=1800, tol=1.5e-3, prec=prec_i
     )
 
-    # Model 4: 50%-depolarized single-rebit 8-gon (Hankel rank 3, g(u_i v_j) = 1/2 + (1/4)*cos(pi*(i-j)/4) in [1/4, 3/4]!)
+    # Model 4: 50%-depolarized single-rebit 8-gon (column permutation j -> -j mod 8 of the unary
+    # Hankel table g(x^i x^j) = 1/2 + (1/4)*cos(pi*(i+j)/4); Hankel rank 3, g in [1/4, 3/4]).
     sqrt2_iv = Interval.exact(2).sqrt(prec_i)
     f_ctx = Context(prec=prec_i, rounding=ROUND_FLOOR)
     c_ctx = Context(prec=prec_i, rounding=ROUND_CEILING)
@@ -1985,7 +2127,7 @@ def certify_half_mass_barrier_breakthrough(*, prec: int = 32) -> dict[str, objec
                 thm6_cover_m1.universal_mu_upper_bound <= 2.0
                 and thm8_m1_shift.certified_classical_state_lower_bound >= 3
             ),
-            "shift_tv_strictly_beats_static_tv": bool(
+            "shift_tv_beats_static_tv_at_fixed_mu_eta": bool(
                 thm8_m1_noshift.certified_classical_state_lower_bound <= 2
                 and thm8_m1_shift.certified_classical_state_lower_bound >= 3
             ),
@@ -2022,10 +2164,12 @@ def certify_half_mass_barrier_breakthrough(*, prec: int = 32) -> dict[str, objec
         },
         "epistemic_status": (
             "PROVED & ZERO-FLOAT64-TCB 32-DIGIT EXACT-DECIMAL-CERTIFIED: Theorem 8 (Multi-State "
-            "Total-Variation Overlap Coupling) provably breaks the v6 Half-Mass Barrier on four "
-            "explicit finite processes where Static Thm 2, Dynamical Thm 5, and Composition Thm 6 "
-            "are ALL certified <= 2 across ALL mu in Delta_m, yet Theorem 8 certifies N >= 3 "
-            "(including a strict integer separation of Dynamical Shift-TV over Static TV!)."
+            "Total-Variation Overlap Coupling) provably breaks the v6 Half-Mass Barrier relative to "
+            "Theorems 2, 5, and 6 on four explicit finite processes where Static Thm 2, Dynamical Thm 5, "
+            "and Composition Thm 6 are ALL certified <= 2 across ALL mu in Delta_m, yet Theorem 8 "
+            "certifies N >= 3 (on Model 1 at fixed uniform mu and eta = 0.0414, Shift-TV lifts the "
+            "Theorem 8 bound from 1.9999 to 2.0618 => N >= 3; note exact Hankel rank already gives "
+            "N >= 4, 4, 6, 3 on these four showcase tables)."
         ),
     }
 
@@ -2035,14 +2179,15 @@ def fuzz_test_theorem8_classical_hmms(
     num_hmms: int = 1200,
     seed: int = 20260708,
 ) -> dict[str, object]:
-    """Hostile randomized classical HMM soundness fuzzer for Theorem 8 (exact rational checks!).
+    """Hostile randomized classical HMM soundness fuzzer for Theorem 8's exact analytic inequalities.
 
     Generates ``num_hmms`` random classical HMMs (mixing deterministic permutations,
     sparse Markov chains, and Dirichlet random stochastic matrices with N in {2, 3, 4, 5}),
     computes exact rational Fraction state distributions P, suffix responses Q, exact
     shift-TV lower bounds delta_lo(u, u'), and verifies with ZERO floating-point error:
       1. sum_{s=1}^N min(P[u, s], P[u', s]) <= 1 - delta_lo(u, u') for every pair (u, u'),
-      2. Theorem 8 ratio <= N for random rational mu, eta (0 false exclusions).
+      2. Theorem 8 analytic ratio evaluated on the true hidden states <= N for random rational mu, eta.
+    (End-to-end B&B verifier soundness and tamper resistance are tested separately in test_v7_frontier.py.)
     """
     n_trials = _require_strict_int(num_hmms, "num_hmms", min_value=10)
     rng = np.random.default_rng(_require_strict_int(seed, "seed"))

@@ -60,7 +60,7 @@
             6
           ],
           "kind": "platonic",
-          "exact_ratio": 1.9999999999999993,
+          "exact_ratio": 1.9999999999999998,
           "converged": true
         },
         {
@@ -70,8 +70,8 @@
             8
           ],
           "kind": "platonic",
-          "exact_ratio": 1.044680266025859,
-          "converged": false
+          "exact_ratio": 2.0000000000000098,
+          "converged": true
         },
         {
           "name": "octa_x_cube_6x8",
@@ -90,7 +90,7 @@
             8
           ],
           "kind": "symmetric_3d",
-          "exact_ratio": 3.0,
+          "exact_ratio": 2.9999999999999587,
           "converged": true
         },
         {
@@ -100,8 +100,8 @@
             10
           ],
           "kind": "thomson",
-          "exact_ratio": 1.7468228458333965,
-          "converged": false
+          "exact_ratio": 2.7406831912046052,
+          "converged": true
         },
         {
           "name": "icosahedron_12x12",
@@ -110,8 +110,8 @@
             12
           ],
           "kind": "platonic",
-          "exact_ratio": 2.110316219459076,
-          "converged": false
+          "exact_ratio": 2.8541019662494653,
+          "converged": true
         },
         {
           "name": "cuboctahedron_12x12",
@@ -120,8 +120,8 @@
             12
           ],
           "kind": "archimedean",
-          "exact_ratio": 1.7866042961805464,
-          "converged": false
+          "exact_ratio": 2.9999999999992863,
+          "converged": true
         },
         {
           "name": "icosa_x_cubocta_12x12",
@@ -130,8 +130,8 @@
             12
           ],
           "kind": "cross_dual",
-          "exact_ratio": 0.5506820352503333,
-          "converged": false
+          "exact_ratio": 2.892995957870845,
+          "converged": true
         },
         {
           "name": "rhombic_14x14",
@@ -140,8 +140,8 @@
             14
           ],
           "kind": "catalan",
-          "exact_ratio": 1.3454395871418228,
-          "converged": false
+          "exact_ratio": 2.9760677434221954,
+          "converged": true
         },
         {
           "name": "fibonacci_12x12",
@@ -150,8 +150,8 @@
             12
           ],
           "kind": "quasi_uniform",
-          "exact_ratio": 0.8556470317099953,
-          "converged": false
+          "exact_ratio": 2.9209227308741625,
+          "converged": true
         },
         {
           "name": "antipodal_broken_10x12",
@@ -160,8 +160,8 @@
             12
           ],
           "kind": "asymmetric",
-          "exact_ratio": 1.2603322002890551,
-          "converged": false
+          "exact_ratio": 2.6028514582807247,
+          "converged": true
         },
         {
           "name": "mixed_states_unsharp_povm_10x12",
@@ -170,8 +170,8 @@
             12
           ],
           "kind": "mixed_unsharp",
-          "exact_ratio": 1.1818432227040057,
-          "converged": false
+          "exact_ratio": 1.7208110879092877,
+          "converged": true
         },
         {
           "name": "thomson_9x9_alternating_bloch_opt",
@@ -180,11 +180,11 @@
             9
           ],
           "kind": "alternating_opt",
-          "exact_ratio": 2.8348772704741902,
+          "exact_ratio": 2.9032101413968037,
           "converged": true
         }
       ],
-      "epistemic_status": "NUMERICAL AUDIT (EXACT 2^min(m,n) SEPARATION PER GEOMETRY): across all audited Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and alternating-optimized S^2 configurations, max <W, H>/gamma_+(W) = 3.000000 (attained by regular hexagon & hex6_plus_poles_8x8). Whether L_qubit = 3 or L_qubit in (3, 3.749304] remains OPEN."
+      "epistemic_status": "NUMERICAL AUDIT (EXACT 2^min(m,n) MULTI-CUT SEPARATION PER GEOMETRY): across all audited Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and alternating-optimized S^2 configurations, max <W, H>/gamma_+(W) = 3.000000 (attained by regular hexagon, hex6_plus_poles_8x8, and cuboctahedron_12x12). Whether L_qubit = 3 or L_qubit in (3, 3.749304] remains OPEN."
     }
   },
   "target_2a_theorem_8_exact_rational_hmm_fuzzing": {
@@ -248,7 +248,7 @@
         "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
       },
       "breaks_half_mass_barrier": true,
-      "shift_tv_strictly_beats_static_tv": true
+      "shift_tv_beats_static_tv_at_fixed_mu_eta": true
     },
     "model2_4state_cyclic_half_mass": {
       "true_classical_states": 4,
@@ -355,7 +355,7 @@
       },
       "breaks_half_mass_barrier": true
     },
-    "epistemic_status": "PROVED & ZERO-FLOAT64-TCB 32-DIGIT EXACT-DECIMAL-CERTIFIED: Theorem 8 (Multi-State Total-Variation Overlap Coupling) provably breaks the v6 Half-Mass Barrier on four explicit finite processes where Static Thm 2, Dynamical Thm 5, and Composition Thm 6 are ALL certified <= 2 across ALL mu in Delta_m, yet Theorem 8 certifies N >= 3 (including a strict integer separation of Dynamical Shift-TV over Static TV!)."
+    "epistemic_status": "PROVED & ZERO-FLOAT64-TCB 32-DIGIT EXACT-DECIMAL-CERTIFIED: Theorem 8 (Multi-State Total-Variation Overlap Coupling) provably breaks the v6 Half-Mass Barrier relative to Theorems 2, 5, and 6 on four explicit finite processes where Static Thm 2, Dynamical Thm 5, and Composition Thm 6 are ALL certified <= 2 across ALL mu in Delta_m, yet Theorem 8 certifies N >= 3 (on Model 1 at fixed uniform mu and eta = 0.0414, Shift-TV lifts the Theorem 8 bound from 1.9999 to 2.0618 => N >= 3; note exact Hankel rank already gives N >= 4, 4, 6, 3 on these four showcase tables)."
   },
   "target_2a_short_depth_single_qubit_frontier": {
     "two_symbol_L8_noiseless_exact_decimal": {
