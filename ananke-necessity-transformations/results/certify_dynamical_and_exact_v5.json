@@ -1,0 +1,1143 @@
+{
+  "target_2a": {
+    "dynamical_vs_static_jump_L5": {
+      "params": {
+        "theta_x": 1.164526,
+        "theta_z": 1.781875,
+        "r0": [
+          0.8364317743365928,
+          -0.5068588632530452,
+          0.20850894374575416
+        ],
+        "m0": [
+          -0.1266049793136343,
+          -0.31293094886927764,
+          0.9412998461982067
+        ]
+      },
+      "static_exact_decimal": {
+        "certified_sup_upper_bound_decimal": "0.25687959356475682880116323579564",
+        "certified_sup_upper_bound": 0.2568795935647568,
+        "continuous_state_lower_bound_decimal": "3.8928744246393779712174800218247",
+        "continuous_state_lower_bound": 3.892874424639378,
+        "certified_classical_state_lower_bound": 4,
+        "active_prefix_count": 15,
+        "suffix_count": 63,
+        "verified_leaf_count": 188,
+        "verified_pruned_count": 0,
+        "verified_split_count": 113,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "max_length": 5,
+        "target_epsilon": 0.0,
+        "alpha": null,
+        "confidence_level": null,
+        "total_shots": null,
+        "unique_word_count": 63,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+      },
+      "dynamical_exact_decimal": {
+        "certified_sup_upper_bound_decimal": "0.24496345458950355567920825932289",
+        "certified_sup_upper_bound": 0.24496345458950355,
+        "continuous_state_lower_bound_decimal": "4.0822415803849013054069290441574",
+        "continuous_state_lower_bound": 4.082241580384902,
+        "certified_classical_state_lower_bound": 5,
+        "active_prefix_count": 15,
+        "suffix_count": 63,
+        "verified_leaf_count": 619,
+        "verified_pruned_count": 1,
+        "verified_split_count": 545,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": true,
+        "shift_words": [
+          "x",
+          "z",
+          "xx",
+          "xz",
+          "zx",
+          "zz"
+        ],
+        "decimal_precision": 32,
+        "max_length": 5,
+        "target_epsilon": 0.0,
+        "alpha": null,
+        "confidence_level": null,
+        "total_shots": null,
+        "unique_word_count": 63,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+      }
+    },
+    "two_symbol_pure_qubit_upgraded": {
+      "params": {
+        "theta_x": 1.0496059,
+        "theta_z": 2.4866735,
+        "r0": [
+          0.4871648323765423,
+          -0.013737497244843192,
+          -0.8732019853762263
+        ],
+        "m0": [
+          -0.8568280008823819,
+          -0.3649338948340941,
+          -0.3642376000705027
+        ]
+      },
+      "exact_decimal_results": [
+        {
+          "max_length": 7,
+          "unary_ceiling": 8,
+          "max_prefix_length": 4,
+          "certified_sup_upper_bound_decimal": "0.13968931356919900159490195682036",
+          "certified_sup_upper_bound": 0.139689313569199,
+          "continuous_state_lower_bound_decimal": "7.1587437467406701805560663316130",
+          "continuous_state_lower_bound": 7.1587437467406705,
+          "certified_classical_state_lower_bound": 8,
+          "active_prefix_count": 22,
+          "suffix_count": 127,
+          "verified_leaf_count": 1156,
+          "verified_pruned_count": 0,
+          "verified_split_count": 1046,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "z",
+            "xx",
+            "xz",
+            "zx",
+            "zz"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.0,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 255,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 8,
+          "unary_ceiling": 9,
+          "max_prefix_length": 4,
+          "certified_sup_upper_bound_decimal": "0.12350791846073773673204435582588",
+          "certified_sup_upper_bound": 0.12350791846073773,
+          "continuous_state_lower_bound_decimal": "8.0966468584594653382042182789828",
+          "continuous_state_lower_bound": 8.096646858459465,
+          "certified_classical_state_lower_bound": 9,
+          "active_prefix_count": 22,
+          "suffix_count": 127,
+          "verified_leaf_count": 2709,
+          "verified_pruned_count": 1,
+          "verified_split_count": 2600,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "z",
+            "xx",
+            "xz",
+            "zx",
+            "zz"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.0,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 511,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        }
+      ]
+    },
+    "three_symbol_single_qubit_breaking_L_plus_1": {
+      "hilbert_dimension": 2,
+      "quantum_vs_bloch_max_error_L4": 3.3306690738754696e-16,
+      "params": {
+        "theta_x": 1.75914457,
+        "theta_y": 2.29487795,
+        "theta_z": 1.29453942,
+        "r0": [
+          -0.04075796987067361,
+          0.5245481052920089,
+          0.8504046525781623
+        ],
+        "m0": [
+          -0.9162164224486367,
+          -0.09681334484308433,
+          0.38881183559109334
+        ]
+      },
+      "noiseless_exact_decimal": [
+        {
+          "max_length": 5,
+          "unary_ceiling": 6,
+          "max_prefix_length": 2,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.16532366197041889978573382285324",
+          "certified_sup_upper_bound": 0.1653236619704189,
+          "continuous_state_lower_bound_decimal": "6.0487409248104388799889435552373",
+          "continuous_state_lower_bound": 6.0487409248104385,
+          "certified_classical_state_lower_bound": 7,
+          "active_prefix_count": 13,
+          "suffix_count": 121,
+          "verified_leaf_count": 125,
+          "verified_pruned_count": 0,
+          "verified_split_count": 60,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.0,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 364,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 5,
+          "unary_ceiling": 6,
+          "max_prefix_length": 2,
+          "breaks_unary_ceiling": false,
+          "certified_sup_upper_bound_decimal": "0.16840303977754310639779222904367",
+          "certified_sup_upper_bound": 0.16840303977754312,
+          "continuous_state_lower_bound_decimal": "5.9381350913913376279975653222333",
+          "continuous_state_lower_bound": 5.938135091391338,
+          "certified_classical_state_lower_bound": 6,
+          "active_prefix_count": 13,
+          "suffix_count": 121,
+          "verified_leaf_count": 125,
+          "verified_pruned_count": 0,
+          "verified_split_count": 60,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.002,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 364,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 6,
+          "unary_ceiling": 7,
+          "max_prefix_length": 2,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.14017411208567018711081126214799",
+          "certified_sup_upper_bound": 0.14017411208567018,
+          "continuous_state_lower_bound_decimal": "7.1339849072047638736178643310702",
+          "continuous_state_lower_bound": 7.133984907204764,
+          "certified_classical_state_lower_bound": 8,
+          "active_prefix_count": 13,
+          "suffix_count": 121,
+          "verified_leaf_count": 377,
+          "verified_pruned_count": 0,
+          "verified_split_count": 312,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.0,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 6,
+          "unary_ceiling": 7,
+          "max_prefix_length": 2,
+          "breaks_unary_ceiling": false,
+          "certified_sup_upper_bound_decimal": "0.14389506816395241465694476483217",
+          "certified_sup_upper_bound": 0.14389506816395242,
+          "continuous_state_lower_bound_decimal": "6.9495085047710690123431436003056",
+          "continuous_state_lower_bound": 6.949508504771069,
+          "certified_classical_state_lower_bound": 7,
+          "active_prefix_count": 13,
+          "suffix_count": 121,
+          "verified_leaf_count": 366,
+          "verified_pruned_count": 0,
+          "verified_split_count": 301,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.002,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 6,
+          "unary_ceiling": 7,
+          "max_prefix_length": 3,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.12350662822000408004595025960035",
+          "certified_sup_upper_bound": 0.12350662822000408,
+          "continuous_state_lower_bound_decimal": "8.0967314419650907134421151373350",
+          "continuous_state_lower_bound": 8.09673144196509,
+          "certified_classical_state_lower_bound": 9,
+          "active_prefix_count": 22,
+          "suffix_count": 121,
+          "verified_leaf_count": 3183,
+          "verified_pruned_count": 9,
+          "verified_split_count": 3082,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.0,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "max_length": 6,
+          "unary_ceiling": 7,
+          "max_prefix_length": 3,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.12711134335621366835766605973304",
+          "certified_sup_upper_bound": 0.12711134335621366,
+          "continuous_state_lower_bound_decimal": "7.8671184930964411427049649686434",
+          "continuous_state_lower_bound": 7.8671184930964415,
+          "certified_classical_state_lower_bound": 8,
+          "active_prefix_count": 22,
+          "suffix_count": 121,
+          "verified_leaf_count": 3261,
+          "verified_pruned_count": 0,
+          "verified_split_count": 3151,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "target_epsilon": 0.002,
+          "alpha": null,
+          "confidence_level": null,
+          "total_shots": null,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        }
+      ],
+      "finite_shot_99_exact_decimal": [
+        {
+          "shots_per_word": 30000,
+          "unary_ceiling": 7,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.13296190963010789003255312224677",
+          "certified_sup_upper_bound": 0.1329619096301079,
+          "continuous_state_lower_bound_decimal": "7.5209509458907473150558225155557",
+          "continuous_state_lower_bound": 7.520950945890747,
+          "certified_classical_state_lower_bound": 8,
+          "active_prefix_count": 22,
+          "suffix_count": 121,
+          "verified_leaf_count": 2761,
+          "verified_pruned_count": 2,
+          "verified_split_count": 2653,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "max_length": 6,
+          "target_epsilon": 0.0,
+          "alpha": 0.01,
+          "confidence_level": 0.99,
+          "total_shots": 32790000,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        },
+        {
+          "shots_per_word": 100000,
+          "unary_ceiling": 7,
+          "breaks_unary_ceiling": true,
+          "certified_sup_upper_bound_decimal": "0.12875299233188814976342719607802",
+          "certified_sup_upper_bound": 0.12875299233188814,
+          "continuous_state_lower_bound_decimal": "7.7668097796305026657084656627147",
+          "continuous_state_lower_bound": 7.766809779630503,
+          "certified_classical_state_lower_bound": 8,
+          "active_prefix_count": 22,
+          "suffix_count": 121,
+          "verified_leaf_count": 2973,
+          "verified_pruned_count": 2,
+          "verified_split_count": 2865,
+          "unverified_prune_fallbacks": 0,
+          "used_dynamical_locking": true,
+          "shift_words": [
+            "x",
+            "y",
+            "z"
+          ],
+          "decimal_precision": 32,
+          "max_length": 6,
+          "target_epsilon": 0.0,
+          "alpha": 0.01,
+          "confidence_level": 0.99,
+          "total_shots": 109300000,
+          "unique_word_count": 1093,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W) with ZERO float64 rounding assumptions (verified via outward-rounded Decimal interval arithmetic in ananke.interval)."
+        }
+      ]
+    },
+    "hostile_mc_calibration_4state_perm": {
+      "trials": 15,
+      "shots_per_word": 5000,
+      "alpha": 0.01,
+      "certified_lbs": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "false_exclusions": 0
+    }
+  },
+  "target_2b": {
+    "hexagon_exact_witness": {
+      "inner_product_exact": "6",
+      "gamma_plus_exact": 2,
+      "linear_lower_bound_ratio_exact": "3",
+      "rebit_proved_bracket": [
+        3.0,
+        3.141592653589793
+      ],
+      "qubit_proved_bracket": [
+        3.0,
+        4.0
+      ]
+    },
+    "s1_polygon_exact_suprema": [
+      {
+        "block": "S1_3gon",
+        "shape": [
+          3,
+          3
+        ],
+        "exact_ratio": 2.25,
+        "lp_upper_bound": 2.25,
+        "converged": true,
+        "iterations": 2,
+        "orbit_count": 2,
+        "optimal_orbit_weights": [
+          1.0,
+          -0.5
+        ]
+      },
+      {
+        "block": "S1_4gon",
+        "shape": [
+          4,
+          4
+        ],
+        "exact_ratio": 2.0,
+        "lp_upper_bound": 2.0,
+        "converged": true,
+        "iterations": 3,
+        "orbit_count": 3,
+        "optimal_orbit_weights": [
+          0.25,
+          0.25,
+          -500.0
+        ]
+      },
+      {
+        "block": "S1_5gon",
+        "shape": [
+          5,
+          5
+        ],
+        "exact_ratio": 2.7950849718747373,
+        "lp_upper_bound": 2.7950849718747373,
+        "converged": true,
+        "iterations": 4,
+        "orbit_count": 3,
+        "optimal_orbit_weights": [
+          -0.0,
+          0.5,
+          -0.5
+        ]
+      },
+      {
+        "block": "S1_6gon",
+        "shape": [
+          6,
+          6
+        ],
+        "exact_ratio": 3.0,
+        "lp_upper_bound": 3.0,
+        "converged": true,
+        "iterations": 4,
+        "orbit_count": 4,
+        "optimal_orbit_weights": [
+          -0.0,
+          0.5,
+          -0.5,
+          -500.0
+        ]
+      },
+      {
+        "block": "S1_8gon",
+        "shape": [
+          8,
+          8
+        ],
+        "exact_ratio": 2.8284271247461903,
+        "lp_upper_bound": 2.8284271247461903,
+        "converged": true,
+        "iterations": 7,
+        "orbit_count": 5,
+        "optimal_orbit_weights": [
+          -0.0,
+          0.125,
+          0.25,
+          -0.375,
+          -500.0
+        ]
+      },
+      {
+        "block": "S1_10gon",
+        "shape": [
+          10,
+          10
+        ],
+        "exact_ratio": 2.854101966249684,
+        "lp_upper_bound": 2.854101966249685,
+        "converged": true,
+        "iterations": 11,
+        "orbit_count": 6,
+        "optimal_orbit_weights": [
+          -0.0,
+          -0.0,
+          0.3,
+          -0.09999999999999992,
+          -0.2,
+          -500.0
+        ]
+      },
+      {
+        "block": "S1_12gon",
+        "shape": [
+          12,
+          12
+        ],
+        "exact_ratio": 2.9999999999999987,
+        "lp_upper_bound": 3.0,
+        "converged": true,
+        "iterations": 11,
+        "orbit_count": 7,
+        "optimal_orbit_weights": [
+          -0.0,
+          -0.0,
+          0.24999999999999997,
+          -0.0,
+          -0.24999999999999986,
+          -0.0,
+          -500.0
+        ]
+      },
+      {
+        "block": "S1_18gon",
+        "shape": [
+          18,
+          18
+        ],
+        "exact_ratio": 2.999999999999833,
+        "lp_upper_bound": 2.9999999999998326,
+        "converged": true,
+        "iterations": 25,
+        "orbit_count": 10,
+        "optimal_orbit_weights": [
+          -0.0,
+          -0.0,
+          -0.0,
+          0.16666666666666663,
+          -0.0,
+          -0.0,
+          -0.16666666666666669,
+          -0.0,
+          -0.0,
+          -500.0
+        ]
+      }
+    ],
+    "s2_polyhedron_exact_suprema": [
+      {
+        "block": "12x12_icosahedron",
+        "shape": [
+          12,
+          12
+        ],
+        "exact_ratio": 2.8541019662496834,
+        "lp_upper_bound": 2.854101966249684,
+        "converged": true,
+        "iterations": 8,
+        "orbit_count": 4,
+        "optimal_orbit_weights": [
+          -0.125,
+          -500.0,
+          0.125,
+          -0.041666666666666664
+        ]
+      },
+      {
+        "block": "12x12_cuboctahedron",
+        "shape": [
+          12,
+          12
+        ],
+        "exact_ratio": 2.9999999999993334,
+        "lp_upper_bound": 2.9999999999993334,
+        "converged": true,
+        "iterations": 11,
+        "orbit_count": 5,
+        "optimal_orbit_weights": [
+          -0.0,
+          -0.125,
+          -500.0,
+          0.125,
+          -0.0
+        ]
+      },
+      {
+        "block": "20x20_dodecahedron",
+        "shape": [
+          20,
+          20
+        ],
+        "exact_ratio": 2.9814239700008303,
+        "lp_upper_bound": 2.9814239700008307,
+        "converged": true,
+        "iterations": 22,
+        "orbit_count": 6,
+        "optimal_orbit_weights": [
+          -0.033333333333333305,
+          -0.09999999999999994,
+          -500.0,
+          0.049999999999999975,
+          0.03333333333333335,
+          -0.033333333333333354
+        ]
+      },
+      {
+        "block": "20x32_dodec_x_ico_dodec",
+        "shape": [
+          20,
+          32
+        ],
+        "exact_ratio": 2.98142397000083,
+        "lp_upper_bound": 2.9814239700008303,
+        "converged": true,
+        "iterations": 95,
+        "orbit_count": 18,
+        "optimal_orbit_weights": [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.03333333333333345,
+          -0.09999999999999987,
+          -500.0,
+          0.049999999999999954,
+          0.03333333333333345,
+          -0.03333333333333329
+        ]
+      }
+    ],
+    "continuum_s2_exact_decimal": {
+      "manifold": "S2",
+      "sup_integral_lo_decimal": "0.0859453673063066993127845145104631960",
+      "sup_integral_hi_decimal": "0.0898408003236459895552361139669194232",
+      "sup_integral_lo": 0.0859453673063067,
+      "sup_integral_hi": 0.08984080032364598,
+      "inv_sup_lo_decimal": "11.1308002199174667665823513426607553",
+      "inv_sup_hi_decimal": "11.6352984615916542972088408881831890",
+      "inv_sup_lo": 11.130800219917466,
+      "inv_sup_hi": 11.635298461591654,
+      "proved_integer_ceiling_min": 12,
+      "proved_integer_ceiling_max": 12,
+      "exact_integer_ceiling": 12,
+      "lb_cells": 64,
+      "ub_cells": 56,
+      "cutoff_bins": 53,
+      "decimal_precision": 36,
+      "epistemic_status": "PROVED & EXACT-INTERVAL-CERTIFIED enclosure over ALL measurable functions a : M -> [0, 1] via Schmidt--Levy spherical cap symmetrization, explicit piecewise-constant feasibility, and exact convex Lagrangian duality in outward-rounded Decimal interval arithmetic."
+    },
+    "continuum_s1_exact_decimal": {
+      "manifold": "S1",
+      "sup_integral_lo_decimal": "0.147238098748652465955211177117689608",
+      "sup_integral_hi_decimal": "0.153626405666784537370325742106801313",
+      "sup_integral_lo": 0.14723809874865246,
+      "sup_integral_hi": 0.15362640566678454,
+      "inv_sup_lo_decimal": "6.50929764098626784796024283812116997",
+      "inv_sup_hi_decimal": "6.79172040727775340464652517488523498",
+      "inv_sup_lo": 6.509297640986268,
+      "inv_sup_hi": 6.7917204072777535,
+      "proved_integer_ceiling_min": 7,
+      "proved_integer_ceiling_max": 7,
+      "exact_integer_ceiling": 7,
+      "lb_cells": 64,
+      "ub_cells": 48,
+      "cutoff_bins": 53,
+      "decimal_precision": 36,
+      "epistemic_status": "PROVED & EXACT-INTERVAL-CERTIFIED enclosure over ALL measurable functions a : M -> [0, 1] via Schmidt--Levy spherical cap symmetrization, explicit piecewise-constant feasibility, and exact convex Lagrangian duality in outward-rounded Decimal interval arithmetic."
+    }
+  },
+  "target_2c": {
+    "qudit_exact_decimal_theorem4": [
+      {
+        "label": "Qutrit (d=3)",
+        "hilbert_dimension": 3,
+        "seed": 5,
+        "noiseless_exact_decimal": {
+          "max_prefix_length": 3,
+          "max_suffix_length": 3,
+          "max_word_length": 6,
+          "unary_shift_register_ceiling": 7,
+          "hankel_shape": [
+            15,
+            15
+          ],
+          "unique_word_count": 127,
+          "total_shots": null,
+          "alpha": null,
+          "confidence_level": null,
+          "target_epsilon": 0.01,
+          "hoeffding_operator_radius_decimal": "0",
+          "epsilon_operator_padding_decimal": "0.15000000000000000312250225675826",
+          "svd_certified_perturbation_decimal": "3.8786516096466359640390367522081E-14",
+          "total_threshold_decimal": "0.15000000000003878963859872311791",
+          "certified_classical_state_lower_bound": 9,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              15,
+              15
+            ],
+            "eta_svd_cert_decimal": "3.8786516096466359640390367522081E-14",
+            "eta_svd_cert": 3.878651609646636e-14,
+            "residual_frobenius_hi_decimal": "2.1831650924919051788805923781146E-14",
+            "ortho_u_frobenius_hi_decimal": "3.3688750389917009779823003193346E-15",
+            "ortho_v_frobenius_hi_decimal": "3.5636926444278012699713119596767E-15",
+            "certified_lower_bounds": [
+              4.891366646761427,
+              1.8920032039992967,
+              1.6088216520909009,
+              1.302283153767378,
+              1.0443654020462687,
+              0.8493783696385062,
+              0.7385752789794284,
+              0.6168539350112121,
+              0.38276356359829805,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        },
+        "finite_shot_99_exact_decimal": {
+          "max_prefix_length": 3,
+          "max_suffix_length": 3,
+          "max_word_length": 6,
+          "unary_shift_register_ceiling": 7,
+          "hankel_shape": [
+            15,
+            15
+          ],
+          "unique_word_count": 127,
+          "total_shots": 63500,
+          "alpha": 0.01,
+          "confidence_level": 0.99,
+          "target_epsilon": 0.0,
+          "hoeffding_operator_radius_decimal": "0.34654799597567102485696695430797",
+          "epsilon_operator_padding_decimal": "0",
+          "svd_certified_perturbation_decimal": "2.6943630254945061531718223829344E-14",
+          "total_threshold_decimal": "0.34654799597569822484292954001113",
+          "certified_classical_state_lower_bound": 9,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              15,
+              15
+            ],
+            "eta_svd_cert_decimal": "2.6943630254945061531718223829344E-14",
+            "eta_svd_cert": 2.694363025494506e-14,
+            "residual_frobenius_hi_decimal": "1.1951085140859489898735693017592E-14",
+            "ortho_u_frobenius_hi_decimal": "3.3767494051052625851465257630205E-15",
+            "ortho_v_frobenius_hi_decimal": "2.7488940501300829804936503807424E-15",
+            "certified_lower_bounds": [
+              4.895010695169315,
+              1.902685312629816,
+              1.6083107874671607,
+              1.3020691174997352,
+              1.0932970127510522,
+              0.8650224512994158,
+              0.7331014970296363,
+              0.6390520494791028,
+              0.3992302387736099,
+              0.05913986029779119,
+              0.04215739721623392,
+              0.03228374418409627,
+              0.022043615407593968,
+              0.017797771521419536,
+              0.003364321634840487
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        }
+      },
+      {
+        "label": "Two-Qubit (d=4)",
+        "hilbert_dimension": 4,
+        "seed": 9,
+        "noiseless_exact_decimal": {
+          "max_prefix_length": 4,
+          "max_suffix_length": 4,
+          "max_word_length": 8,
+          "unary_shift_register_ceiling": 9,
+          "hankel_shape": [
+            31,
+            31
+          ],
+          "unique_word_count": 511,
+          "total_shots": null,
+          "alpha": null,
+          "confidence_level": null,
+          "target_epsilon": 0.01,
+          "hoeffding_operator_radius_decimal": "0",
+          "epsilon_operator_padding_decimal": "0.31000000000000000645317133063373",
+          "svd_certified_perturbation_decimal": "8.6918775722187558659470339024413E-14",
+          "total_threshold_decimal": "0.31000000000008692522889351819239",
+          "certified_classical_state_lower_bound": 16,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              31,
+              31
+            ],
+            "eta_svd_cert_decimal": "8.6918775722187558659470339024413E-14",
+            "eta_svd_cert": 8.691877572218756e-14,
+            "residual_frobenius_hi_decimal": "1.2931602190610617084920928372578E-14",
+            "ortho_u_frobenius_hi_decimal": "4.6364564812512195112304100819665E-15",
+            "ortho_v_frobenius_hi_decimal": "4.6892793760389580881602209696136E-15",
+            "certified_lower_bounds": [
+              15.867310561608628,
+              2.9064776889835295,
+              2.5927611481315536,
+              2.398335225927618,
+              2.248605993220868,
+              2.003835472454993,
+              1.86614656965758,
+              1.6318303453314038,
+              1.6001744169428422,
+              1.2554213772507943,
+              1.0967323086445746,
+              0.9032346494142014,
+              0.8584443423551944,
+              0.702254512196704,
+              0.6606295898493247,
+              0.5207374999094629,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        },
+        "finite_shot_99_exact_decimal": {
+          "max_prefix_length": 4,
+          "max_suffix_length": 4,
+          "max_word_length": 8,
+          "unary_shift_register_ceiling": 9,
+          "hankel_shape": [
+            31,
+            31
+          ],
+          "unique_word_count": 511,
+          "total_shots": 306600,
+          "alpha": 0.01,
+          "confidence_level": 0.99,
+          "target_epsilon": 0.0,
+          "hoeffding_operator_radius_decimal": "0.47495740309178312492568557820734",
+          "epsilon_operator_padding_decimal": "0",
+          "svd_certified_perturbation_decimal": "1.0477290092427348081824467044966E-13",
+          "total_threshold_decimal": "0.47495740309188869680970507694430",
+          "certified_classical_state_lower_bound": 16,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              31,
+              31
+            ],
+            "eta_svd_cert_decimal": "1.0477290092427348081824467044966E-13",
+            "eta_svd_cert": 1.0477290092427349e-13,
+            "residual_frobenius_hi_decimal": "1.5288326453330149396034622814867E-14",
+            "ortho_u_frobenius_hi_decimal": "6.0605373427215528730139099056536E-15",
+            "ortho_v_frobenius_hi_decimal": "5.2113957754579343726692414141319E-15",
+            "certified_lower_bounds": [
+              15.87741402166783,
+              2.91894899289206,
+              2.596194287068258,
+              2.3857795946301517,
+              2.226738990376776,
+              1.974693262320065,
+              1.8544504419467116,
+              1.604421837392821,
+              1.589486775882853,
+              1.2362611222331097,
+              1.0742569254352285,
+              0.9172812267726433,
+              0.8376411067937488,
+              0.721405924462011,
+              0.683928214204255,
+              0.5295674507274485,
+              0.13340427648343792,
+              0.12278773750254597,
+              0.11183539262857856,
+              0.10564529936936168,
+              0.0917903385243174,
+              0.07127946507506125,
+              0.06604825943559021,
+              0.05778523092058278,
+              0.04547853834301633,
+              0.04256414179654802,
+              0.031572019098740876,
+              0.020454658089498305,
+              0.016308995483775953,
+              0.010273035986870568,
+              0.0025229950563991003
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        }
+      },
+      {
+        "label": "Ququint (d=5)",
+        "hilbert_dimension": 5,
+        "seed": 11,
+        "noiseless_exact_decimal": {
+          "max_prefix_length": 5,
+          "max_suffix_length": 5,
+          "max_word_length": 10,
+          "unary_shift_register_ceiling": 11,
+          "hankel_shape": [
+            63,
+            63
+          ],
+          "unique_word_count": 2047,
+          "total_shots": null,
+          "alpha": null,
+          "confidence_level": null,
+          "target_epsilon": 0.005,
+          "hoeffding_operator_radius_decimal": "0",
+          "epsilon_operator_padding_decimal": "0.31500000000000000655725473919234",
+          "svd_certified_perturbation_decimal": "2.2886329182827049631666492459363E-13",
+          "total_threshold_decimal": "0.31500000000022886984908300968866",
+          "certified_classical_state_lower_bound": 25,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              63,
+              63
+            ],
+            "eta_svd_cert_decimal": "2.2886329182827049631666492459363E-13",
+            "eta_svd_cert": 2.288632918282705e-13,
+            "residual_frobenius_hi_decimal": "3.1359597962663676010389570228399E-14",
+            "ortho_u_frobenius_hi_decimal": "7.8322397441577682205953485865851E-15",
+            "ortho_v_frobenius_hi_decimal": "7.7862398122835632978421881740267E-15",
+            "certified_lower_bounds": [
+              25.2910269724879,
+              4.3253785903762845,
+              3.8504496803094126,
+              3.7279868254647077,
+              3.6335507923615564,
+              3.3248759099415217,
+              3.121808455492312,
+              3.013436817976508,
+              2.8851241841908606,
+              2.779828822634349,
+              2.5998216396368226,
+              2.400581383205075,
+              2.2386234182643996,
+              2.077753119705108,
+              2.020849369857147,
+              1.946610194703937,
+              1.8103090602384069,
+              1.6356591657232988,
+              1.5584179679520953,
+              1.4593450427725798,
+              1.3204567498216284,
+              1.2429859254839188,
+              1.0876494061092754,
+              0.9651496703763405,
+              0.7755142945244539,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        },
+        "finite_shot_99_exact_decimal": {
+          "max_prefix_length": 5,
+          "max_suffix_length": 5,
+          "max_word_length": 10,
+          "unary_shift_register_ceiling": 11,
+          "hankel_shape": [
+            63,
+            63
+          ],
+          "unique_word_count": 2047,
+          "total_shots": 1228200,
+          "alpha": 0.01,
+          "confidence_level": 0.99,
+          "target_epsilon": 0.0,
+          "hoeffding_operator_radius_decimal": "0.70404277915431203617538811775259",
+          "epsilon_operator_padding_decimal": "0",
+          "svd_certified_perturbation_decimal": "3.5366295057740190830991952648822E-13",
+          "total_threshold_decimal": "0.70404277915466704198877300259792",
+          "certified_classical_state_lower_bound": 25,
+          "breaks_unary_ceiling": true,
+          "svd_certificate": {
+            "matrix_shape": [
+              63,
+              63
+            ],
+            "eta_svd_cert_decimal": "3.5366295057740190830991952648822E-13",
+            "eta_svd_cert": 3.536629505774019e-13,
+            "residual_frobenius_hi_decimal": "3.5997367152309236764650074104519E-14",
+            "ortho_u_frobenius_hi_decimal": "1.2774502789027952451493038414119E-14",
+            "ortho_v_frobenius_hi_decimal": "1.2337435614164004196870403379969E-14",
+            "certified_lower_bounds": [
+              25.299965165947366,
+              4.3612856814428556,
+              3.8490368088521527,
+              3.748136735439434,
+              3.6381563476425427,
+              3.3268918828461778,
+              3.1258016166986633,
+              3.039953262222611,
+              2.875918696952334,
+              2.767858741774571,
+              2.6043135100131214,
+              2.410646408494374,
+              2.21712964208296,
+              2.0673949843354804,
+              2.018965508782896,
+              1.956935788851125,
+              1.8358511940986562,
+              1.6133839020874858,
+              1.5902603384711216,
+              1.4453949813186593,
+              1.331920850333619,
+              1.2543070955199944,
+              1.1251069059426193,
+              0.9507058926983363,
+              0.8128004471612725,
+              0.2109647708500685,
+              0.19434657446946096,
+              0.18599493409578538,
+              0.1776962521585486,
+              0.17434474315129636,
+              0.16306934148848157,
+              0.15649061656979413
+            ],
+            "decimal_precision": 32,
+            "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED singular-value perturbation bound via Weyl's inequality + exact polar orthogonalization + Decimal Frobenius matrix residuals (ZERO trust in float64 LAPACK SVD)."
+          },
+          "decimal_precision": 32,
+          "epistemic_status": "PROVED & EXACT-DECIMAL-INTERVAL-CERTIFIED unconditional rank-unrestricted lower bound on C_classical(f; eps, W_L) via Weyl's inequality, exact Decimal Weyl--Polar--Frobenius SVD residuals, and exact Decimal Hankel Matrix Hoeffding (replaces heuristic _svd_numerical_guard completely)."
+        }
+      }
+    ]
+  },
+  "elapsed_seconds": 167.0058846999891
+}
