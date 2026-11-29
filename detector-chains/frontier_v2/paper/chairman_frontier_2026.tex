@@ -393,15 +393,53 @@ Set $\Psi_*(a):=\Phi_*(|a|)$ and fix $c\ge 1+\ln 2$ and $a\in[-c,c]^m$ with $S=\
 \end{theorem}
 \emph{Audited open boundaries where $\Psi_*$ breaks:} Hostile cross-model refereeing established two exact boundaries where $\sum\Psi_*<1$ fails: (i) on the $-c$ boundary with $q\ge 3$ rows, forbidding $X$ leaves multiple partners (not the mirror of $+c$): at $c=1+\ln 2$, $a=(-1.11,0,0,0)$ ($S=0.9169<1$) and $x=(0.4,0.3,0.3,0)$, $d=\mathbf{1}$ sends every legal branch to $S\ge 1.1986>1$; (ii) on symmetric $q$-way splits, the \emph{assigned} row lands at $a-d(1-1/q)$: at $q=4,a=-0.40$ ($4\Psi_*=0.9836<1$), every branch lands at $(-1.15,-0.15,-0.15,-0.15)$ with $\sum\Psi_*=1.1996>1$ and a $-c$-explosive pair, and at $q=5,a=0$, every branch lands at $(-0.8,0.2,0.2,0.2,0.2)$ with $\sum\Psi_*=1.0497>1$. Whether these $\Psi_*$-breaking configurations yield an actual kill above $1+\ln 2$ remains open.
 
+\section{Frontier v6: Asymmetric Reservoir $(S_+,S_-)$, All-3-Rows-Varying $\kappa_3\le 3/2$ Subclasses (Offline \& Online $Q_{3/2}$), and Completed Ladder ($m=6,9,10,11,12$)}\label{sec:v6}
+
+This section summarizes the audited advances in \texttt{detector-chains/frontier\_v6/}.
+
+\begin{theorem}[Sign-Separated Reservoir $(S_+,S_-)$ and Multi-Row $-c$ Chains at $1+\ln 2$]\label{thm:v6_1c}
+Fix $c\ge 1+\ln 2$ and define $S_+(a):=\sum_i\Phi_*(a_i^+)$ and $S_-(a):=\sum_i\Phi_*(a_i^-)$ on $a\in[-c,c]^m$. Then:
+\begin{enumerate}
+\item \textbf{Off-support $+c/-c$ asymmetry and non-emptiness of $L$:} Whenever $S_+(a)<1$ and $S_-(a)<\frac{m}{2}$, every column has at least one legal branch ($L\neq\emptyset$). Unlike $+c$-side \texttt{PP2}, $-c$-side \texttt{PP2} collapses when a third row exists (certified by HiGHS MILP: $m=2$ $(-0.71,-0.70)$ is infeasible, whereas $m=3$ $(-0.71,-0.70,+0.30)$ with $d_2=1$ is feasible), and both v5 loopholes \texttt{(-1.18,0,0)+col+3xnegPP} and \texttt{(-1.15,-0.15\textsuperscript{3})+3xnegPP} escape into $[-0.69,0.69]^m$ (\texttt{status==0}).
+\item \textbf{Exact $(m-1)$-to-$1$ $-c$-side chain threshold and monotonicity:} Every $(m-1)$-to-$1$ $-c$-side forced chain that pushes partner $\beta$ past $-(c-1)$ (or triggers a $1$-column $-c$ kill) satisfies $S_-(a)>\frac{m}{2}$; conversely, whenever $S_-(a)<\frac{m}{2}$, every $(m-1)$-to-$1$ $-c$-side forced chain obeys $\Delta S_-\le 0$.
+\item \textbf{Sharp boundary via $1$-to-$(m-1)$ $-c$-side chains:} Forbidding one row $X$ at $-h$ ($h>c-1$) across a $1$-to-$(m-1)$ $-c$-side chain decreases the partner sum by supremum drop $-\ln(c-h)$, with partner-ignition threshold $h>c-e^{-(m-1)(c-1)}$ ($c-2^{-(m-1)}$ at $c=1+\ln 2$: $1.4431$ for $m=3$, $1.5681$ for $m=4$). Full undecomposed HiGHS MILPs (\texttt{status==2}, off-support allowed) certify infeasibility at $c=1.6935$ for both $m=3$ $(-1.40,-1.40,0)$ ($S_-=2.41>1.5$) and $(-1.662,0,0)$ ($S_-=1.4689<1.5$, proving $S_-<\frac{m}{2}$ is not a universal invariant; the concrete $n=674$ chain kills via partner parity at odd $t\ge 479$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Two All-3-Rows-Varying Subclasses Proved $\kappa_3\le 3/2<2$]\label{thm:v6_1a}
+\begin{enumerate}
+\item \textbf{Proportional-Pair ($\kappa_3^{\mathrm{prop\text{-}pair}}\le 3/2$):} On $m=3$ with arbitrary $d_{0j}\in[0,D]$ and column-varying proportional $d_{1j}=\alpha_1 w_j$, $d_{2j}=\alpha_2 w_j$ ($\alpha_1,\alpha_2\in(0,1]$, arbitrary $w_j\in(0,D]$), collapsing $\{1,2\}$ into row $S$ with weight $w_j$ via $\kappa_2=1$, constructing a continuous path $M^*(t)\in[L(t)+\frac{1}{2},U(t)-\frac{1}{2}]$ (feasible since $U'(t)-L'(s)=\Delta A_w+(2c-1)-\max(0,\disc_S(t))+\min(0,\disc_S(s))\ge 0$ at $c=\frac{3}{2}$), and applying online $1$D threshold rounding ($|M_w-M^*|\le\frac{1}{2}$) yields $|\disc_0|\le D$ and $|\disc_1|,|\disc_2|\le\frac{3}{2}D$, unifying and generalizing both Rank-$1$ and $1$-varying-row.
+\item \textbf{Rank-$1$-Masked Binary ($\kappa_3^{\mathrm{masked\text{-}bin}}\le 3/2$ ONLINE):} On $m=3$ with $d_{ij}=a_i w_j b_{ij}$ ($a_i\in(0,1]$, $w_j\in(0,D]$, arbitrary per-entry binary mask $b_{ij}\in\{0,1\}$, full support-$3$ $x_j\in\Delta_3$), the $O(1)$-per-step online trapping rule inside the $24$-vertex polytope
+\[
+ Q_{3/2} := \Bigl\{s\in\Bigl[-\frac{3}{2},\frac{3}{2}\Bigr]^3 : |s_i+s_j|\le 2\;(\forall i<j),\; |s_0+s_1+s_2|\le\frac{3}{2}\Bigr\}
+\]
+maintains $\tilde{\disc}(t)\in Q_{3/2}$ for all $t$ (proved analytically across $|S|\in\{0,1,2,3\}$ and sharp at $c=\frac{3}{2},p=2$ for arbitrary $a$). By contrast, single-BFS box trapping on $[-c,c]^3$ still fails for all $c<2$ even on Star Support-$2$ instances with $d_{ij}\in[1-\delta,1]$ for arbitrarily small $\delta>0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact $m=6$ Crossover, Completed Ladder ($m=9,10,11,12$ \& $m=4q$), and Multi-Column Cleanup Barrier]\label{thm:v6_1b}
+Let $E_0(c)=e^{-(c-1)}$, $E_1(c)=e^{2-2c}$, and $G_1(c)=\exp(2E_0(c)-c)$.
+\begin{enumerate}
+\item \textbf{Crossover $c_{\mathrm{cross}}=2e^{-(c-1)}\approx 1.374823$:} Comparing $4$-row subtrees, \texttt{Split1L} has gap $\min(1,G_1(c))$ while linear transfer \texttt{DirSplit} has gap $1+(2E_0(c)-c)$, so \texttt{DirSplit} strictly dominates below $c_{\mathrm{cross}}$ and \texttt{Split1L} strictly dominates above $c_{\mathrm{cross}}$; DP over the cleaned-helper/binary-tree grammar confirms $m=6$ stays at $1.36255954<c_{\mathrm{cross}}$.
+\item \textbf{New rungs and $m=4q\ge 8$ closed form:} Structured off-support-safe \texttt{Fraction} verifiers (\texttt{verify\_target\_1b\_ladder\_m6\_to\_m12.py}) certify:
+\begin{align*}
+ \kappa_9 &\ge \mathbf{1.42211386} \;\;(\text{cert }>1.419),\qquad & \kappa_{10} &\ge \mathbf{1.44558693} \;\;(\text{cert }>1.444),\\
+ \kappa_{11} &\ge \mathbf{1.44950184} \;\;(\text{cert }>1.4465),\qquad & \kappa_{12} &\ge \mathbf{1.46971106} \;\;(\text{cert }>1.467),
+\end{align*}
+where for every $m=4q\ge 8$, $q-1$ disjoint $4$-row \texttt{Split1L} transfers into $B$ plus a final $4$-row \texttt{Split1L} on $B$ prove $\kappa_{4q}\ge c_{4q}^{(1)}$ solving $\exp(2e^{-(c-1)}-c)-(c-1)=\frac{4}{m}\to 1.602247>1+\W(1)$ (recovering $m=8$ at $q=2$ and giving $m=12$ at $q=3$).
+\item \textbf{Universal multi-column decoupled cleanup barrier:} For any $c\in(1,2)$ and any finite sequence of $k\ge 1$ decoupled single-row cleanup columns ($d_j\in(0,1]$, $\eta\to 0$ elsewhere) acting on a mod-$1$ helper $A$, the width-$1$ interval $[-c,1-c]$ traps $a^{(0)}=\min S_0\in[-c,1-c)$ online forever ($a_+-a_-=d_j\le 1$), so NO decoupled cleanup sequence can guarantee $\disc_A^{\mathrm{after}}>1-c$.
+\end{enumerate}
+\end{theorem}
+
 \subsection*{Open Problems}
 \begin{enumerate}
-\item \textbf{Is $\kappa$ finite?} Squeezed to $1+\ln 2\le\kappa\le\infty$. Breaking $1+\ln 2$ now requires non-disjoint $\ge 3$-row splits, $-c$-side $q\ge 3$ forced columns, or $a<0$ / $q\ge 5$ symmetric-split assigned-row cascades beyond Theorems~\ref{thm:barrier}, \ref{thm:v4_1c}, and~\ref{thm:v5_1c}.
-\item \textbf{Exact value of $\kappa_3$} (now $1.221604\le\kappa_3\le 2$, with $\kappa_3^{\mathrm{rank\text{-}1}}\le 1$ and $\kappa_3^{\mathrm{1\text{-}var}}\le 3/2$) and small-$m$ bounds ($\kappa_4\in[1.292151,3]$, $\kappa_5\in[1.329065,4]$, $\kappa_7\in[1.383681,6]$, $\kappa_8\in[1.413393,7]$).
+\item \textbf{Is $\kappa$ finite?} Squeezed to $1+\ln 2\le\kappa\le\infty$. Breaking $1+\ln 2$ now requires non-disjoint $\ge 3$-row splits, mixed $k$-to-$(m-k)$ $-c$ chains, or reaching $h>c-e^{-(m-1)(c-1)}$ from $0$ beyond Theorems~\ref{thm:barrier}, \ref{thm:v4_1c}, \ref{thm:v5_1c}, and~\ref{thm:v6_1c}.
+\item \textbf{Exact value of $\kappa_3$} (now $1.221604\le\kappa_3\le 2$, with $\kappa_3^{\mathrm{prop\text{-}pair}}\le 3/2$ and $\kappa_3^{\mathrm{masked\text{-}bin}}\le 3/2$ online; general Support-$2$ and bounded-ratio remain open) and small-$m$ bounds ($\kappa_4\ge 1.292151$, $\kappa_5\ge 1.329065$, $\kappa_7\ge 1.383681$, $\kappa_8\ge 1.413393$, $\kappa_9\ge 1.422114$, $\kappa_{10}\ge 1.445587$, $\kappa_{11}\ge 1.449502$, $\kappa_{12}\ge 1.469711$).
 \item \textbf{Morell--Skutella (2022) costless two-sided unsplittable flow:} still open (unrelated to machine-dependent weights, which assign edge-by-commodity weights).
 \end{enumerate}
 
 \section*{Reproducibility and Disclosure}
-All lower-bound constructions, BFS-box trapping checks, split-optimality proofs, and Frontier v4--v5 theorems carry exact \texttt{fractions.Fraction} verifiers in \nolinkurl{detector-chains/frontier_next/code/}, \nolinkurl{frontier_v2/code/}, \nolinkurl{frontier_v3/code/}, \nolinkurl{frontier_v4/code/}, and \nolinkurl{frontier_v5/code/}, complemented by independent HiGHS MILP checks (allowing off-support assignments) and boundary counterexample scripts. AI systems (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2, GPT-5.6 Pro, Codex GPT-6.2) assisted with proof discovery, verification code, and adversarial cross-model refereeing; the author assumes responsibility for independent verification and final text.
+All lower-bound constructions, BFS-box trapping checks, split-optimality proofs, and Frontier v4--v6 theorems carry exact \texttt{fractions.Fraction} verifiers in \nolinkurl{detector-chains/frontier_next/code/}, \nolinkurl{frontier_v2/code/}, \nolinkurl{frontier_v3/code/}, \nolinkurl{frontier_v4/code/}, \nolinkurl{frontier_v5/code/}, and \nolinkurl{frontier_v6/code/}, complemented by independent HiGHS MILP checks (allowing off-support assignments) and boundary counterexample scripts. AI systems (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2, GPT-5.6 Pro, Codex GPT-6.2) assisted with proof discovery, verification code, and adversarial cross-model refereeing; the author assumes responsibility for independent verification and final text.
 
 \begin{thebibliography}{10}
 \bibitem{Tijdeman1973} R.~Tijdeman, On a distribution problem in finite and countable sets, \emph{J.\ Combin.\ Theory Ser.\ A} 15 (1973), 129--137.

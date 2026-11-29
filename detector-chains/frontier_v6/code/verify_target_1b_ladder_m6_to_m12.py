@@ -17,9 +17,9 @@ Verifies:
         * m = 10: analytic c_10^v6 = 1.4455869288 (+0.003131 over frontier_v2's 1.44245637!, ZERO cleanup!)
                   EXACT-RATIONAL certified: kappa_10 > 1.444 (n = 67,288 cols)
         * m = 11: analytic c_11^v6 = 1.4495018379 (strictly above m = 10's 1.445587!)
-                  EXACT-RATIONAL certified: kappa_11 > 1.447
-        * m = 12: analytic c_12^v6 = 1.4697110564 (+0.006879 over frontier_v2's 1.46283226!, ZERO cleanup!)
-                  part of general m = 4q >= 8 ladder: exp(2*exp(-(c-1)) - c) - (c - 1) = 4/m -> 1.604347 > 1 + W(1)!
+                  EXACT-RATIONAL certified: kappa_11 > 1.4465 (n = 98,041 cols)
+        * m = 12: analytic c_12^v6 = 1.4697110564 (+0.006879 over frontier_v2's 1.46283182!, ZERO cleanup!)
+                  part of general m = 4q >= 8 ladder: exp(2*exp(-(c-1)) - c) - (c - 1) = 4/m -> 1.6022471 > 1 + W(1)!
                   EXACT-RATIONAL certified: kappa_12 > 1.467 (n = 42,687 cols)
 
   - Theorem 8 (PROVED OBSTRUCTION -- Universal Multi-Column Decoupled Cleanup Barrier at 1 - c):

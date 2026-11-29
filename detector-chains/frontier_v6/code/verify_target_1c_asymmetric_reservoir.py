@@ -179,11 +179,25 @@ def verify_m_minus_1_to_1_chains(trials: int = 40000) -> None:
         assert ds <= 1e-11, f"dS_- > 0: {ds}"
         max_dsneg = max(max_dsneg, ds)
 
-    # Part C: 1-column -c kill requires sum(-a_i) > m*c - (m-1) => S_- > m/2 + 1 > m/2
-    for m in range(2, 10):
-        # Exact rational check at c = 1 + 693147/1000000 (just under ln 2, or c = 1 + ln 2):
-        # sum(a_i^- + 1/2 - ln 2) > m*(1 + ln 2) - (m - 1) + m*(1/2 - ln 2) = m/2 + 1!
-        assert F(m, 2) + F(1) > F(m, 2)
+    # Part C: 1-column -c kill requires a_i - d_i*(1 - x_i) < -c for all i => sum(-a_i) > m*c - (m-1),
+    # which forces S_- > m/2 (verified directly on 5,000 random 1-column -c kill states + b > ln 2 branch!)
+    for _ in range(5000):
+        m = rng.randint(2, 7)
+        c = C_LN2 + rng.uniform(0.0, 0.5)
+        raw_x = [rng.random() for _ in range(m)]
+        sx = sum(raw_x)
+        xs = [v / sx for v in raw_x]
+        ds = [rng.uniform(0.1, 1.0) for _ in range(m)]
+        # Every row hits < -c when assigned: -a_i > c - d_i*(1 - x_i)
+        a_neg = [c - di * (1.0 - xi) + rng.uniform(1e-6, 0.05) for di, xi in zip(ds, xs)]
+        assert sum(phi_star(v) for v in a_neg) > m / 2.0
+    # Also test b in (ln 2, c - 1) when c > 1 + ln 2: ALL m rows have |a| > ln 2 => S_- > m/2!
+    for _ in range(2000):
+        m = rng.randint(2, 7)
+        c = C_LN2 + rng.uniform(0.05, 0.5)
+        hs = [rng.uniform(c - 1.0 + 1e-6, c) for _ in range(m - 1)]
+        b = rng.uniform(LN2 + 1e-6, c - 1.0)
+        assert sum(phi_star(h) for h in hs) + phi_star(b) > m / 2.0
 
     print(
         f"[Theorem 1(3-4)] {trials:,} (m-1)-to-1 -c-side forced chains (m=2..7): "
@@ -210,25 +224,29 @@ def verify_sum_and_maxrow_lemmas(trials: int = 10000) -> None:
 
 
 def verify_theorem_2_sharp_boundary() -> None:
-    """Theorem 2: Exact single-row 1-to-(m-1) -c-side threshold h > c - 2^{-(m-1)} vs v5 loopholes."""
+    """Theorem 2: Exact single-row 1-to-(m-1) -c-side partner-ignition threshold h > c - exp(-(m-1)*(c-1))
+    (equals c - 2^{-(m-1)} at c = 1 + ln 2) vs v5 loopholes."""
     for m in (2, 3, 4, 5):
         h_thresh = C_LN2 - 2.0 ** (-(m - 1))
         phi_thresh = phi_star(h_thresh)
-        # Verify -ln(c - h_thresh) == (m - 1) * ln 2
+        # Verify -ln(c - h_thresh) == (m - 1) * (c - 1) at c = 1 + ln 2
         assert abs(-math.log(C_LN2 - h_thresh) - (m - 1) * LN2) < 1e-13
-        # For m >= 3, verify h_thresh < c and phi_thresh < m / 2!
-        assert h_thresh < C_LN2
+        # Also verify general c > 1 + ln 2 formula h = c - exp(-(m-1)*(c-1))
+        c_hi = C_LN2 + 0.15
+        h_hi = c_hi - math.exp(-(m - 1) * (c_hi - 1.0))
+        assert abs(-math.log(c_hi - h_hi) - (m - 1) * (c_hi - 1.0)) < 1e-13
         if m >= 3:
             assert phi_thresh < m / 2.0
     # Specific witness on m = 3: a = (-1.662, 0, 0) has S_- = 1.4689 < 1.5 = m/2,
-    # yet -ln(1.6935 - 1.662) = 3.458 > 2 * 1.6935 (certified MILP INFEASIBLE in verify_milp_v6.py!)
+    # asymptotic supremum drop -ln(1.6935 - 1.662) = 3.458 > 2*1.6935 (concrete n=674 MILP in verify_milp_v6.py
+    # drops partner sum by 3.370 and kills via parity at odd t >= 479!).
     s_w = phi_star(1.662)
     drop_w = -math.log(1.6935 - 1.662)
     assert s_w < 1.5 and drop_w > 2.0 * 1.6935
     print(
-        f"[Theorem 2] Exact 1-to-(m-1) single-row -c threshold c - 2^(-(m-1)): "
+        f"[Theorem 2] Exact 1-to-(m-1) partner-ignition threshold c - exp(-(m-1)(c-1)) [at 1+ln 2]: "
         f"m=2: {C_LN2-0.5:.4f}, m=3: {C_LN2-0.25:.4f}, m=4: {C_LN2-0.125:.4f}; "
-        f"sharp S_-<m/2 boundary witness (-1.662,0,0): S_-={s_w:.4f}<1.5, drop={drop_w:.3f}>2c PASS"
+        f"sharp S_-<m/2 witness (-1.662,0,0): S_-={s_w:.4f}<1.5, sup_drop={drop_w:.3f}>2c PASS"
     )
 
 
