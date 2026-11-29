@@ -155,6 +155,10 @@ def kl_binomial_confidence_interval_exact_decimal(
     Handles k = 0, k = n, and extreme delta (e.g. Decimal("1e-20"), Decimal("1e-100"))
     via exact closed forms and strictly outward-monotonic Decimal bisection.
     """
+    if isinstance(successes, bool) or not isinstance(successes, int):
+        raise TypeError(f"successes must be an integer, got {type(successes).__name__}")
+    if isinstance(trials, bool) or not isinstance(trials, int):
+        raise TypeError(f"trials must be an integer, got {type(trials).__name__}")
     k = int(successes)
     n = int(trials)
     if n <= 0 or k < 0 or k > n:
@@ -197,7 +201,7 @@ def kl_binomial_confidence_interval_exact_decimal(
     # Interior case 0 < k < n: outward-certified monotonic bisection in Decimal
     q_iv = Interval.exact(k).div(Interval.exact(n), work_prec)
     omq_iv = Interval.exact(n - k).div(Interval.exact(n), work_prec)
-    stop_tol = Decimal(1).scaleb(-(prec + 2))
+    stop_tol = Decimal((0, (1,), -(prec + 2)))
 
     # 1. Lower endpoint p_lo in [0, k/n]: maintain invariant a <= p_true_lo <= b
     a = _ZERO
@@ -373,6 +377,9 @@ class ZeroTCBEnvelopeCertificate:
                 "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound "
                 "on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> "
                 "exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+                if self.total_shots is not None
+                else "PROVED & EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): "
+                "exact Decimal proof-tree replay (Theorem 2 / 5 / 6) on the provided outward-rounded envelopes."
             ),
         }
 
@@ -651,6 +658,11 @@ def verify_support_envelope_proof_tree_exact_decimal_envelopes(
                             if c_sq < l1_hi:
                                 l1_hi = max(_ZERO, c_sq)
                                 changed = True
+                        if i1 == i2:
+                            l1_lo = max(l1_lo, l2_lo)
+                            l1_hi = min(l1_hi, l2_hi)
+                            l2_lo, l2_hi = l1_lo, l1_hi
+                            om2_lo = f_ctx.subtract(_ONE, l2_hi)
                         # 4) Reverse lower bound on l2 from l12 <= 1 - l1*(1 - l2)
                         if l1_lo > _ZERO:
                             c2_lo = f_ctx.subtract(_ONE, c_ctx.divide(c_ctx.subtract(_ONE, l12_lo), l1_lo))
@@ -664,6 +676,10 @@ def verify_support_envelope_proof_tree_exact_decimal_envelopes(
                                 l1_hi = max(_ZERO, c1_hi2)
                                 changed = True
 
+                        if i1 == i2:
+                            l1_lo = max(l1_lo, l2_lo)
+                            l1_hi = min(l1_hi, l2_hi)
+                            l2_lo, l2_hi = l1_lo, l1_hi
                         lam_lo[i1], lam_hi[i1] = l1_lo, l1_hi
                         lam_lo[i2], lam_hi[i2] = l2_lo, l2_hi
                         lam_lo[i12], lam_hi[i12] = l12_lo, l12_hi

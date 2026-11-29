@@ -87,15 +87,20 @@ def verify_theorem_7_two_sided_psi(trials: int = 40000) -> None:
     print(f"[Theorem 7(2)] {trials:,} two-sided (+c, -c, mixed) PP2-explosive pairs: "
           f"min(Psi_*(a)+Psi_*(b)) = {min_expl:.8f} >= 1.0 PASS")
 
-    # (3) Two-sided support-q NON-FRESH forced-chain monotonicity (+c and -c sides, incl. exact Fraction!)
-    max_dpsi = -1e9
+    # (3) Support-q (+c-side, q >= 2) AND 2-row (-c-side, q = 2) NON-FRESH forced-chain monotonicity!
+    #     NOTE (Refereed Scope — F1): On the -c side, forbidding row X only forces a single unique partner
+    #     when q = 2 (where the a -> -a mirror is exact and suffices for Theorem 7(4) Case B1). For q >= 3
+    #     on the -c side, forbidding X allows choosing ONE partner to go down while the rest go up — NOT
+    #     the mirror image — and genuinely breaks sum Psi_* < 1 (explicitly verified below!).
+    max_dpsi_pos = -1e9
+    max_dpsi_neg2 = -1e9
     for _ in range(trials):
         c = C_LN2 + rng.uniform(0.0, 0.49)
-        sgn = 1.0 if rng.random() < 0.5 else -1.0
+        is_pos = rng.random() < 0.7
         alpha_mag = rng.uniform(c - 1.0 + 1e-6, 0.5 + LN2 - 1e-6)
         u = c - alpha_mag
         rem = 1.0 - psi_star(alpha_mag)
-        q = rng.randint(2, 6)
+        q = rng.randint(2, 6) if is_pos else 2
         raw = [rng.random() for _ in range(q - 1)]
         sr = sum(raw)
         scale = rng.uniform(0.0, 1.0)
@@ -104,6 +109,7 @@ def verify_theorem_7_two_sided_psi(trials: int = 40000) -> None:
             tp = rem * scale * (rv / sr)
             b_sgn = 1.0 if rng.random() < 0.5 else -1.0
             betas.append(b_sgn * inv_psi(tp))
+        sgn = 1.0 if is_pos else -1.0
         assert psi_star(sgn * alpha_mag) + sum(psi_star(b) for b in betas) <= 1.0 + 1e-11
         w = rng.uniform(u, 1.0)
         G = math.log(w / u)
@@ -114,9 +120,28 @@ def verify_theorem_7_two_sided_psi(trials: int = 40000) -> None:
         after = psi_star(sgn * (c - w)) + sum(psi_star(b + sgn * g) for b, g in zip(betas, gains))
         dpsi = after - before
         assert dpsi <= 1e-11, f"dPsi > 0: {dpsi}"
-        max_dpsi = max(max_dpsi, dpsi)
-    print(f"[Theorem 7(3)] {trials:,} two-sided (+c and -c) support-q NON-FRESH forced chains: "
-          f"max dPsi_* = {max_dpsi:+.2e} <= 0 PASS")
+        if is_pos:
+            max_dpsi_pos = max(max_dpsi_pos, dpsi)
+        else:
+            max_dpsi_neg2 = max(max_dpsi_neg2, dpsi)
+    print(f"[Theorem 7(3)] {trials:,} non-fresh forced chains (+c q=2..6: max dPsi={max_dpsi_pos:+.2e}; "
+          f"-c q=2: max dPsi={max_dpsi_neg2:+.2e}) <= 0 PASS")
+
+    # (3b) Explicit Documented Counterexample (F1): -c-side q = 3 column BREAKS sum Psi_* < 1!
+    a_cex = [-1.11, 0.0, 0.0, 0.0]
+    S_cex_before = sum(psi_star(v) for v in a_cex)
+    assert S_cex_before < 1.0  # 0.91685 < 1
+    x_cex = [0.4, 0.3, 0.3, 0.0]
+    # Sending to row 0 lands at -1.11 - 0.6 = -1.71 < -(1 + ln 2) (ILLEGAL)
+    assert a_cex[0] - (1.0 - x_cex[0]) < -C_LN2
+    legal_S_after = []
+    for r in range(1, 4):
+        st = [a_cex[i] - (1.0 - x_cex[i]) if i == r else a_cex[i] + x_cex[i] for i in range(4)]
+        assert all(-C_LN2 <= v <= C_LN2 for v in st)
+        legal_S_after.append(sum(psi_star(v) for v in st))
+    assert min(legal_S_after) > 1.19  # 1.1986 > 1 on Y1/Y2, 1.6736 on off-support row!
+    print(f"[F1 Boundary Witness] -c-side q=3 column (a=(-1.11,0,0,0), S={S_cex_before:.4f}<1): "
+          f"ALL legal branches exceed 1 (min S_after = {min(legal_S_after):.4f} > 1) — OPEN avenue documented!")
 
     # (4a) Verify exact Case-B2 quadratic slack inequality across fine grid of (eps, t_j):
     #      delta * x_0 <= (1 - sqrt(1 - eps))^2 <= eps^2 / (1 + 1/sqrt(2))^2 < eps^2 / 2 <= slack(p_j, t_j)!
@@ -195,18 +220,32 @@ def verify_theorem_7_two_sided_psi(trials: int = 40000) -> None:
 
 
 def verify_theorem_8_symmetric_q_classification() -> None:
-    """Theorem 8: Exact classification of symmetric q-way non-disjoint splits & 3-row safe-cube escape."""
-    # (1) For ALL q >= 4, ln(1 + 2/q) + 1/q <= ln(3/2) + 1/4 < ln 2!
-    # Exact rational proof of ln(3/2) + 1/4 < ln 2  <=>  exp(1/4) < 4/3!
-    # Check: (1 + 1/4 + 1/32 + 1/384 + 1/6144 + 1/100000) < 4/3 in exact Fraction!
-    # Even simpler: (4/3)^4 = 256/81 = 3.16049 > e = 2.718281828!
-    # Exact rational bound: e < 272/100 = 68/25, and (4/3)^4 = 256/81 > 68/25 <=> 256*25 = 6400 > 5508 = 68*81!
-    assert F(4, 3) ** 4 > F(272, 100)  # proves e < (4/3)^4 => e^(1/4) < 4/3 => ln(3/2) + 1/4 < ln 2!
+    """Theorem 8: Non-assigned-row bound for nonnegative symmetric q >= 4 splits, documented F2 counterexamples
+    on the assigned row (a < 0 for q = 4; a = 0 for q >= 5), and 3-row safe-cube escape."""
+    # (1) For ALL q >= 4 and NONNEGATIVE symmetric a in [0, ln(1 + 2/q)):
+    #     every non-assigned row lands at a + d/q < ln(1 + 2/q) + 1/q <= ln(3/2) + 1/4 < ln 2 <= c - 1!
+    #     Exact rational proof: e < 272/100 = 68/25 < 256/81 = (4/3)^4 => e^(1/4) < 4/3 => ln(3/2) + 1/4 < ln 2!
+    assert F(4, 3) ** 4 > F(272, 100)
     for q in range(4, 25):
         h_max = math.log(1.0 + 2.0 / q) + 1.0 / q
         assert h_max < LN2
-    print(f"[Theorem 8(1)] Exact rational proof for ALL q >= 4: (4/3)^4 = {float(F(4,3)**4):.5f} > e "
-          f"=> ln(1+2/q) + 1/q <= {math.log(1.5)+0.25:.6f} < ln 2 = {LN2:.6f} (ZERO rows > c-1!) PASS")
+    print(f"[Theorem 8(1)] Nonnegative a >= 0, non-assigned rows for ALL q >= 4: (4/3)^4 = {float(F(4,3)**4):.5f} > e "
+          f"=> a + 1/q < {math.log(1.5)+0.25:.6f} < ln 2 = {LN2:.6f} PASS")
+
+    # (1b) Explicit Documented Counterexamples (F2): assigned row a - d*(1 - 1/q) BREAKS sum Psi_* < 1!
+    #   (i) q = 4, a = -0.40: 4*Psi_*(-0.40) = 0.9836 < 1, yet every branch -> (-1.15, -0.15, -0.15, -0.15)
+    #       with sum Psi_* = 1.1996 > 1 and -c-explosive pair 1.15 > c - exp(0.15 - (c - 1)) = 1.1124!
+    a_f2 = -0.40
+    assert 4.0 * psi_star(a_f2) < 1.0
+    st_f2 = [a_f2 - 0.75, a_f2 + 0.25, a_f2 + 0.25, a_f2 + 0.25]
+    S_f2 = sum(psi_star(v) for v in st_f2)
+    assert S_f2 > 1.19 and abs(st_f2[0]) > C_LN2 - math.exp(abs(st_f2[1]) - (C_LN2 - 1.0))
+    #   (ii) q = 5, a = 0: sum Psi_* = 0 -> (-0.8, 0.2, 0.2, 0.2, 0.2) has sum Psi_* = 1.0497 > 1!
+    st_q5 = [-0.8, 0.2, 0.2, 0.2, 0.2]
+    S_q5 = sum(psi_star(v) for v in st_q5)
+    assert S_q5 > 1.04
+    print(f"[F2 Boundary Witnesses] Assigned row breaks Psi_* on symmetric splits: "
+          f"(q=4, a=-0.40) -> S={S_f2:.4f}>1 (-c pair explosive!); (q=5, a=0) -> S={S_q5:.4f}>1 — OPEN whether killable!")
 
     # (2) 3-Row 1-Varying-Row Safe-Cube Escape Corollary at c = 1.6935:
     #     Any state a in [-0.193, 0.193]^3 escapes ALL 1-varying-row 3-row continuations (since 0.193 + 3/2 < 1.6935)!

@@ -435,3 +435,104 @@ def test_proof_tree_tamper_resistance_exact_decimal() -> None:
     )
     assert tampered.certified_classical_state_lower_bound <= 3
     assert Decimal(tampered.certified_sup_upper_bound_decimal) >= Decimal(honest.certified_sup_upper_bound_decimal)
+
+
+def test_referee_regressions_hostile_decimal_context_sqrt_rule_and_int_validation() -> None:
+    """Adversarial regression tests from Claude Fable 5.2 audit (S1, M2, M3, int validation)."""
+    from decimal import Context, ROUND_DOWN, localcontext
+    import pytest
+
+    from ananke.rank_unrestricted import certify_bspline_multiplier
+    from ananke.dynamical_obstructions import ProofNode, SupportEnvelopeProofTree
+
+    # S1: certify_bspline_multiplier MUST be invariant under hostile ambient Decimal context!
+    certify_bspline_multiplier.cache_clear()
+    ref_b = certify_bspline_multiplier(2, 50, 1.0, num_moments=8, tol=3e-3, prec=24)
+    certify_bspline_multiplier.cache_clear()
+    with localcontext(Context(prec=1, rounding=ROUND_DOWN)):
+        hostile_b = certify_bspline_multiplier(2, 50, 1.0, num_moments=8, tol=3e-3, prec=24)
+    assert hostile_b.certified is True
+    assert abs(hostile_b.psi_upper_bound - ref_b.psi_upper_bound) < 1e-12
+    assert hostile_b.psi_upper_bound >= 1.091234
+
+    # M3: kl_binomial_confidence_interval_exact_decimal MUST NOT crash under tight ambient Emin/Emax!
+    with localcontext(Context(prec=2, Emin=-4, Emax=4)):
+        lo_h, hi_h = kl_binomial_confidence_interval_exact_decimal(50, 100, "0.01", prec=32)
+    lo_d, hi_d = kl_binomial_confidence_interval_exact_decimal(50, 100, "0.01", prec=32)
+    assert lo_h == lo_d and hi_h == hi_d
+
+    # Minor: non-integer successes/trials must raise TypeError (never silently truncate 2.9 -> 2)
+    with pytest.raises(TypeError):
+        kl_binomial_confidence_interval_exact_decimal(2.9, 10, "0.01")  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        kl_binomial_confidence_interval_exact_decimal(True, 10, "0.01")
+
+    # M2: i1 == i2 (w1 == w2) square-root rule lam_x <= sqrt(lam_xx) MUST NOT be overwritten!
+    # Box with a_eps in [0.9, 1], a_x in [0.7, 1], a_xx in [0, 0.2]:
+    #   a_eps >= 0.9, a_xx <= 0.2 => lam_xx <= 0.2/0.9 = 2/9 => lam_x <= sqrt(2/9) = 0.4714...
+    #   a_eps >= 0.9, a_x >= 0.7 => a_x <= 1 - a_eps*(1 - lam_x) => lam_x >= 1 - 0.3/0.9 = 2/3 > 0.4714 => PRUNED!
+    u_m2 = [
+        [Decimal("1"), Decimal("0.9")],
+        [Decimal("1"), Decimal("1")],
+        [Decimal("0.2"), Decimal("1")],
+    ]
+    v_m2 = [
+        [Decimal("0"), Decimal("0.1")],
+        [Decimal("0"), Decimal("0.3")],
+        [Decimal("0.8"), Decimal("0")],
+    ]
+    pruned_tree = SupportEnvelopeProofTree(
+        active_indices=(0, 1, 2),
+        alphas=(0.0, 1.0),
+        use_dynamical=True,
+        shift_words=("x", "xx"),
+        root_nodes=((0, 0, 0), (1, 0, 10), (2, 0, 11)),
+        nodes={
+            0: ProofNode(
+                node_id=0,
+                kind="split",
+                i_star=0,
+                branch_var=0,
+                split_mid=0.9,
+                left_child=1,
+                right_child=2,
+            ),
+            1: ProofNode(node_id=1, kind="leaf", i_star=0),
+            2: ProofNode(
+                node_id=2,
+                kind="split",
+                i_star=0,
+                branch_var=1,
+                split_mid=0.7,
+                left_child=3,
+                right_child=4,
+            ),
+            3: ProofNode(node_id=3, kind="leaf", i_star=0),
+            4: ProofNode(
+                node_id=4,
+                kind="split",
+                i_star=0,
+                branch_var=2,
+                split_mid=0.2,
+                left_child=5,
+                right_child=6,
+            ),
+            5: ProofNode(node_id=5, kind="pruned", i_star=0),
+            6: ProofNode(node_id=6, kind="leaf", i_star=0),
+            10: ProofNode(node_id=10, kind="leaf", i_star=1),
+            11: ProofNode(node_id=11, kind="leaf", i_star=2),
+        },
+    )
+    rep_m2 = verify_support_envelope_proof_tree_exact_decimal_envelopes(
+        pruned_tree,
+        u_m2,
+        v_m2,
+        [Decimal(1), Decimal(1), Decimal(1)],
+        prefixes=("", "x", "xx"),
+        suffixes=("", "z"),
+        use_composition=True,
+        prec=32,
+    )
+    # Node 5 MUST be certified pruned via lam_x <= sqrt(lam_xx) with ZERO fallbacks!
+    assert rep_m2.verified_pruned_count == 1
+    assert rep_m2.unverified_prune_fallbacks == 0

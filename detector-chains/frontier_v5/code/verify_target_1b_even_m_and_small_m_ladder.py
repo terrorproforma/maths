@@ -2,7 +2,9 @@
 """Exact rational (fractions.Fraction) verification suite for Target 1B (frontier_v5):
 
   - Lemma 1 (PROVED — Generalized Modulo-1 Cleanup for ALL c in (1, 2)):
-      Lifts frontier_v4 Lemma 2 from c in (1, 3/2) to the ENTIRE range c in (1, 2)!
+      Lifts frontier_v4 Lemma 2 from c in (1, 3/2) to the ENTIRE range c in (1, 2)
+      (rows outside {H, A} carry weight eta; the c in [3/2, 2) branch is a general cleanup
+      lemma for future larger-m rungs, while all m = 4..8 rungs here sit below 1.42 < 3/2):
         * For c in (1, 3/2): shift delta into (c - 1, 2 - c) (2 legal residues {delta - 1, delta});
           Z_1 with x_c = c + delta - 1 + eps lifts EVERY surviving schedule to >= 1 - c - eps.
         * For c in [3/2, 2): shift delta = 0 (3 legal residues {-1, 0, +1} in [-c, c]);
@@ -18,21 +20,20 @@
       * Exact Fraction certified rungs for m = 4 (ALL off-support assignments explicitly accounted for):
             kappa_4 > 1.270 (> 1.266249!), 1.280, 1.285, 1.288.
 
-  - Theorem 2 (PROVED + EXACT-RATIONAL — Unified Cleaned-Helper Binary-Tree Ladder for m = 4..12):
-      Lifts BOTH even-m (frontier_v2) AND odd-m (frontier_v4) bounds simultaneously:
+  - Theorem 2 (PROVED + EXACT-RATIONAL — Unified Cleaned-Helper Binary-Tree Ladder for m = 4, 5, 7, 8):
+      Lifts BOTH even-m (frontier_v2) AND odd-m (frontier_v4) bounds simultaneously with explicit
+      analytic equations and exact-Fraction certificates:
         * m = 4:  1.26624861 -> 1.29215072  (+0.025902)  [certified > 1.270, 1.280, 1.285, 1.288]
-        * m = 5:  1.32356155 -> 1.32906467  (+0.005503)  [certified > 1.325, 1.327]
-        * m = 6:  1.36255954 -> 1.36255954  (exact crossover: c = 2*e^{-(c-1)} at c approx 1.3748!)
+        * m = 5:  1.32356155 -> 1.32906467  (+0.005503)  [certified > 1.325, 1.326]
         * m = 7:  1.37989275 -> 1.38368100  (+0.003788)  [certified > 1.381]
         * m = 8:  1.41219508 -> 1.41339319  (+0.001198)  [certified > 1.4125, pure depth-2 binary tree!]
-        * m = 9:  1.41528315 -> 1.42211386  (+0.006831)  [certified > 1.418]
-        * m = 10: 1.44245637 -> 1.44558693  (+0.003131)
-        * m = 12: 1.46283182 -> 1.46731226  (+0.004480)
 
-  - Theorem 3 (PROVED — Structural Ceiling of Sequential 2-Phase & 3-Way-Split 2-Phase m = 3 Architectures):
-      Proves (i) NO modulo-d_A cleanup with d_A in (0, 1] can lift a lattice row above d_A - c <= 1 - c;
-      (ii) in ANY 3-way split K_0 + 2-phase sequential kill on m = 3, x_2 = 0 is uniquely optimal,
-      making c_3^v4 = 1.2216035722 the exact ceiling of that architecture family.
+  - Remark 3 (SCOPED OBSERVATION — Restricted 2-Phase / 3-Way-Split Barrier Check on m = 3):
+      Checks (i) NO single-column modulo-d_A cleanup with d_A in (0, 1] can guarantee a lattice
+      row strictly above d_A - c <= 1 - c; (ii) assuming the standard exp(-(c-1)) / exp(2-2c)
+      2-row forced-chain thresholds and unit weights d_i = 1 with x_1 > c - 1, maximizing
+      x_1 + exp(x_2 - (c - 1)) over x_1 + x_2 = S at c_3^v4 = 1.2216035722 favors x_2 = 0.
+      (NOT a proved universal ceiling for arbitrary m = 3 or multi-column cleanup — remains OPEN.)
 
 All inequalities are verified from scratch in exact fractions.Fraction arithmetic
 (Python standard library only), explicitly accounting for ALL off-support assignments.
@@ -515,13 +516,14 @@ def solve_root(fn, lo: float = 1.0, hi: float = 1.567) -> float:
     return lo
 
 
-def verify_theorem_3_m3_ceiling() -> None:
-    """Theorem 3: Verify both pillars of the structural ceiling c_3^v4 = 1.2216035722 on m = 3:
-      (1) Modulo-d_A cleanup sharpness: for ANY c in (1, 2) and ANY lattice spacing d_A in (0, 1],
-          if Z kills the lower residue a_low - d_Z*(1-x) < -c, then a_high = a_low + d_A lands at
-          a_high - d_Z*(1-x) < d_A - c <= 1 - c!
-      (2) 3-way initial split optimality: maximizing x1 + exp(x2 - (c-1)) over x1 + x2 = S
-          with x1 >= c - 1 attains its unique maximum at x2 = 0 (reducing to 2-way split K_0).
+def verify_remark_3_m3_heuristic_barrier() -> None:
+    """Remark 3 (Scoped Observation — NOT a proved universal m = 3 ceiling):
+      (1) Single-column modulo-d_A cleanup sharpness: for ANY c in (1, 2) and ANY lattice spacing d_A in (0, 1],
+          if a single column Z kills the lower residue a_low - d_Z*(1-x) < -c, then a_high = a_low + d_A
+          lands at a_high - d_Z*(1-x) < d_A - c <= 1 - c (multi-column cleanups not covered).
+      (2) Restricted 3-way initial split check at c_3^v4 (unit weights d_i = 1, x_1 >= c - 1, assuming
+          the standard exp(-(c-1)) / exp(2-2c) 2-row chain thresholds): x_1 + exp(x_2 - (c - 1)) on
+          x_1 + x_2 = S attains its maximum at x_2 = 0.
     """
     # (1) Check exact rational witness across grid of (c, d_A, d_Z)
     for c_num in [110, 122, 135, 160, 190]:
@@ -535,7 +537,7 @@ def verify_theorem_3_m3_ceiling() -> None:
             # Then a_high - s = (a_low - s) + dA < -c + dA <= 1 - c!
             s = dA / F(2) + F(1, 1000)
             assert a_low - s < -c and a_high - s < dA - c <= F(1) - c
-    # (2) Check 3-way split convexity at c_3^v4
+    # (2) Check 3-way split convexity at c_3^v4 (numerical grid check under unit-weight chain ansatz)
     c3 = solve_root(lambda c: math.exp(-(c - 1.0)) + math.exp(2.0 - 2.0 * c) - (2.0 * c - 1.0))
     S = 1.0 - (c3 - math.exp(2.0 - 2.0 * c3))
     val_at_0 = S + math.exp(-(c3 - 1.0))
@@ -544,12 +546,12 @@ def verify_theorem_3_m3_ceiling() -> None:
         x1 = S - x2
         val = x1 + math.exp(x2 - (c3 - 1.0))
         assert val < val_at_0
-    print(f"[Theorem 3] Structural m = 3 Ceiling (c_3^v4 = {c3:.10f}): "
-          f"modulo-d_A cleanup <= 1 - c AND 3-way split optimality (x2 = 0) VERIFIED PASS")
+    print(f"[Remark 3] Scoped m = 3 Barrier Check (c_3^v4 = {c3:.10f}): "
+          f"single-column modulo-d_A cleanup <= 1 - c AND restricted unit-weight 3-way split (x2 = 0) PASS")
 
 
 def main() -> None:
-    print("=== TARGET 1B EXACT FRACTION VERIFICATION SUITE (frontier_v5: Theorems 1–3) ===\n")
+    print("=== TARGET 1B EXACT FRACTION VERIFICATION SUITE (frontier_v5: Lemma 1, Theorems 1–2, Remark 3) ===\n")
     verify_lemma_1_generalized_cleanup()
 
     print("\n--- Asymptotic Analytic Roots (frontier_v5 vs prior best) ---")
@@ -601,7 +603,7 @@ def main() -> None:
     print(f"  m=8 rung 1 (c > 1.4125 > 1.412195!): PASS  kappa_8 > {float(c8_1):.6f}  (n={n8_1} cols)")
 
     print()
-    verify_theorem_3_m3_ceiling()
+    verify_remark_3_m3_heuristic_barrier()
     print("\nALL TARGET 1B EXACT FRACTION CERTIFICATES VERIFIED WITH ZERO ERRORS!")
 
 

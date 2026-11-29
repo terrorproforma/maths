@@ -675,15 +675,15 @@
     </div>
   </section>
 
-  <!-- ================= CHAPTER 5: SCORECARD v0 -> v5 ================= -->
+  <!-- ================= CHAPTER 5: SCORECARD v0 -> v6 ================= -->
   <section class="chapter" data-ch="4">
     <div class="card">
       <div class="card-head">
-        <h3 class="card-title">Chapter 5 &mdash; Audited Scorecard: Breaking Short-Depth Limits (v2 &rarr; v5)</h3>
-        <span class="badge ok">80/80 Tests &middot; 32-Digit Decimal</span>
+        <h3 class="card-title">Chapter 5 &mdash; Audited Scorecard: Breaking Short-Depth Limits (v2 &rarr; v6)</h3>
+        <span class="badge ok">90/90 Tests &middot; Zero-Float64 TCB</span>
       </div>
       <p>
-        Compare each quantum system's tiny dimension <span class="m"><i>C</i><sub>quantum</sub> = <i>d</i></span> against the unary shift-register cap <span class="m"><i>L</i> + 1</span> and our certified rank-unrestricted classical lower bounds <span class="m"><i>C</i><sub>classical</sub></span>. In <strong>v5</strong>, a 3-symbol single qubit (<span class="m"><i>d</i> = 2</span>) breaks past <span class="m"><i>L</i> + 1</span> already at depth <span class="m"><i>L</i> = 5</span> (<span class="m"><i>N</i> &ge; 7 &gt; 6</span>) and <span class="m"><i>L</i> = 6</span> (<span class="m"><i>N</i> &ge; 9</span> noiseless, <span class="m"><i>N</i> &ge; 8 &gt; 7</span> at 99% finite-shot confidence!), while exact 32-digit Weyl&ndash;Polar&ndash;Frobenius SVD certifies <span class="m"><i>N</i> &ge; <i>d</i><sup>2</sup> = 9, 16, 25</span> on qudits.
+        Compare each quantum system's tiny dimension <span class="m"><i>C</i><sub>quantum</sub> = <i>d</i></span> against the unary shift-register cap <span class="m"><i>L</i> + 1</span> and our certified rank-unrestricted classical lower bounds <span class="m"><i>C</i><sub>classical</sub></span>. In <strong>v6</strong>, we prove the exact rebit linear constant <strong><span class="m"><i>L</i><sub>rebit</sub> = 3</span></strong> and beat 3D Kochen&ndash;Specker with <strong><span class="m"><i>L</i><sub>qubit</sub> &le; 12/&pi; &approx; 3.82 &lt; 4</span></strong>, while a 3-symbol single qubit (<span class="m"><i>d</i> = 2</span>) breaks past <span class="m"><i>L</i> + 1</span> at <span class="m"><i>L</i> = 6</span> (<strong><span class="m"><i>N</i> &ge; 9 &gt; 7</span></strong> at 99% finite-shot in zero-float64-TCB!) and <span class="m"><i>L</i> = 8</span> (<strong><span class="m"><i>N</i> &ge; 10 &gt; 9</span></strong> noiseless, within 2 of the continuum <span class="m"><i>S</i><sup>2</sup></span> ceiling 12!).
       </p>
 
       <svg id="barSvg" viewBox="0 0 680 232" style="height:232px; margin-top:4px;"></svg>
@@ -697,7 +697,7 @@
 
     <div class="card">
       <div class="card-head">
-        <h3 class="card-title">Evolution of the ANANKE Programme (v0 &rarr; v5)</h3>
+        <h3 class="card-title">Evolution of the ANANKE Programme (v0 &rarr; v6)</h3>
         <span class="badge">Cross-Model Audited</span>
       </div>
       <div class="tbl-wrap">
@@ -739,6 +739,13 @@
               <td class="num">5&ndash;6</td>
               <td class="num">None</td>
               <td class="num">Qubit &ge; 7, 9 (8 @ 99%)</td>
+            </tr>
+            <tr>
+              <td><strong>v6</strong></td>
+              <td>L<sub>rebit</sub>=3 exact, L<sub>qubit</sub>&le;12/&pi;, Thm 6 Comp. Locking, Zero-Float64 TCB</td>
+              <td class="num">6&ndash;8</td>
+              <td class="num">None</td>
+              <td class="num">Qubit &ge; 10 (9 @ 99%, L=6)</td>
             </tr>
           </tbody>
         </table>

@@ -406,9 +406,7 @@ def certify_bspline_multiplier(
     two_pi_iv = two_pi_interval(prec)
     pi_iv = pi_interval(prec)
     q_iv = raw_theta_iv.div(two_pi_iv, prec)
-    from decimal import ROUND_FLOOR
-
-    k_period = int(q_iv.lo.to_integral_value(rounding=ROUND_FLOOR))
+    k_period = int(_floor_ctx(max(prec, 28)).to_integral_value(q_iv.lo))
     theta_mod = raw_theta_iv.sub(Interval.exact(k_period).mul(two_pi_iv, prec), prec)
     if theta_mod.lo > pi_iv.hi:
         theta_iv = two_pi_iv.sub(theta_mod, prec)
@@ -442,7 +440,7 @@ def certify_bspline_multiplier(
         if lb > best_lb:
             best_lb = lb
         counter += 1
-        heapq.heappush(heap, (-ub, counter, 0, -1, a, b))
+        heapq.heappush(heap, (ub.copy_negate(), counter, 0, -1, a, b))
 
     # 2. Cover every Farey arc in [0, 1/2] (covering alpha in [0, pi]) for N >= 3
     if n >= 3:
@@ -467,13 +465,13 @@ def certify_bspline_multiplier(
                 if lb > best_lb:
                     best_lb = lb
                 counter += 1
-                heapq.heappush(heap, (-ub, counter, 1, arc_idx, t_lo, t_hi))
+                heapq.heappush(heap, (ub.copy_negate(), counter, 1, arc_idx, t_lo, t_hi))
 
     tol_dec = Decimal.from_float(tol)
     status = "converged"
     while heap and evaluated < max_subdivisions:
         neg_top_ub, _, kind, arc_idx, lo, hi = heap[0]
-        top_ub = -neg_top_ub
+        top_ub = neg_top_ub.copy_negate()
         if top_ub.is_finite() and best_lb.is_finite() and _ceil_ctx(prec).subtract(top_ub, best_lb) <= tol_dec:
             status = "converged"
             break
@@ -481,7 +479,7 @@ def certify_bspline_multiplier(
         mid = _floor_ctx(prec).divide(_floor_ctx(prec).add(lo, hi), _TWO)
         if mid <= lo or mid >= hi:
             counter += 1
-            heapq.heappush(heap, (-top_ub, counter, kind, arc_idx, lo, hi))
+            heapq.heappush(heap, (top_ub.copy_negate(), counter, kind, arc_idx, lo, hi))
             status = "precision_limit"
             break
 
@@ -501,7 +499,7 @@ def certify_bspline_multiplier(
                     best_lb = lb
                 if ub >= best_lb:
                     counter += 1
-                    heapq.heappush(heap, (-ub, counter, 0, -1, s_lo, s_hi))
+                    heapq.heappush(heap, (ub.copy_negate(), counter, 0, -1, s_lo, s_hi))
         else:
             arc = arcs[arc_idx]
             # Sample midpoint for tighter lower bound
@@ -530,13 +528,13 @@ def certify_bspline_multiplier(
                     best_lb = lb
                 if ub >= best_lb:
                     counter += 1
-                    heapq.heappush(heap, (-ub, counter, 1, arc_idx, s_lo, s_hi))
+                    heapq.heappush(heap, (ub.copy_negate(), counter, 1, arc_idx, s_lo, s_hi))
     else:
         if heap:
             status = "max_subdivisions"
 
     # Include best_lb in global_ub to cover cells pruned when ub < best_lb.
-    global_ub = max(-heap[0][0], best_lb) if heap else best_lb
+    global_ub = max(heap[0][0].copy_negate(), best_lb) if heap else best_lb
     if not global_ub.is_finite():
         return CertifiedBSplineMultiplier(
             order=n,

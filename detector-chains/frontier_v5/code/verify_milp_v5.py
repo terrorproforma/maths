@@ -6,10 +6,13 @@ STRICT STATUS DISCIPLINE:
   - Every FEASIBLE certification asserts `res.status == 0` (HiGHS proven optimal/feasible).
 
 Certifies:
-  1. Target 1B (Theorem 1 — New kappa_4 > 1.266249 via Split1L + Reusable Cleaned Helper A):
-       - Explicit m = 4 instance at budget = 1.270 (> frontier_v2's asymptotic 1.26624861!):
-         independent HiGHS MILP infeasibility certification (`status == 2`, all off-support allowed!)
-         of EVERY kill block:
+  1. Target 1B (Theorem 1 — Per-Block MILP Check for kappa_4 > 1.266249 at budget = 1.270):
+       - NOTE (Refereed Scope — M3): Theorem 1 (kappa_4 >= 1.2921507169) stands on the exact
+         fractions.Fraction decomposition proof in verify_target_1b_even_m_and_small_m_ladder.py
+         (which explicitly models every mod-1 cleanup residue and off-support eta-drift).
+       - This script independently checks per-block HiGHS MILP infeasibility (`status == 2`,
+         all off-support assignments allowed!) of the three constituent kill blocks at budget 1.270
+         (with compact float parameters, not an undecomposed end-to-end m = 4 instance):
            (1a) K_0 != R_1 (all 3 branches K_0 -> {1, 2, 3} via w1_pp1(R_1, A)): INFEASIBLE
            (1b) K_1 != R_2 from cleaned A >= 1 - c (all 3 branches K_1 -> {0, 2, 3} via w1_pp1(R_2, A)): INFEASIBLE
            (1c) Final PP2(R_3, A) from re-cleaned A >= 1 - c: INFEASIBLE.

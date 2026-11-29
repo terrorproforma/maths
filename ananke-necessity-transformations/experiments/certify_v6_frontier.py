@@ -4,10 +4,11 @@ Produces ``results/certify_v6_frontier.json`` containing exact-Decimal zero-floa
 certificates across all three ANANKE v6 targets:
 
   - Target 2A:
-      1. Strict 3-tier mu-independent integer hierarchy on a 3-state classical HMM:
-         Static Theorem 2 (ALL mu) <= 2  <  Dynamical Theorem 5 (ALL mu) <= 2  <  Composition Theorem 6 >= 3.
+      1. Pairwise mu-independent integer separations of pattern-restricted certifiers on a 3-state
+         classical HMM: on W_1 = (eps, x, y, yx), Static (ALL mu) <= 2 vs Thm 5 >= 3; on
+         W_2 = (eps, x, y, yxx), Thm 5 (ALL mu) <= 2 vs Composition Thm 6 >= 3 (without latent yx).
       2. Single-qubit short-depth breakthroughs replayed in exact 32-digit Decimal:
-         3-symbol {x, y, z} single qubit at L=6 (N >= 9 > 7), L=7 (N >= 9 > 8, 1/UB > 8.83),
+         3-symbol {x, y, z} single qubit at L=6 (N >= 9 > 7), L=7 (N >= 9 > 8, 1/UB > 8.90),
          and L=8 (N >= 10 > 9 = L + 1, 1/UB > 9.17 — strictly breaking L + 1 and reaching
          within 2 of the proved continuum S^2 static ceiling 12!).
   - Target 2B:
@@ -18,9 +19,9 @@ certificates across all three ANANKE v6 targets:
       1. Exact 32-digit Decimal Chernoff--KL binomial confidence intervals on edge cases
          (k=0, k=n, delta=1e-20, 1e-100).
       2. End-to-end zero-float64-TCB finite-shot staircase certification of 3-symbol
-         single qubit at L=6 (99% confidence, certifying N >= 8 > 7 = L + 1).
+         single qubit at L=6 (2e6 shots/word, 99% confidence, certifying N >= 9 > 7 = L + 1).
       3. Zero-float64-TCB exact Decimal verification of ANANKE v3 Mode A B-spline
-         Fourier cap on the golden-angle single qubit (L=200, 1e6 shots/word,
+         Fourier cap on the golden-angle single qubit (L=4000, 50 shots/word,
          99% confidence, certifying N >= 8 with zero float64 in the TCB).
 """
 
@@ -176,9 +177,9 @@ def main() -> None:
     }
 
     # ------------------------------------------------------------------
-    # Target 2C-1 & 2C-2: Zero-Float64-TCB Finite-Shot Staircase (L=6, N>=8)
+    # Target 2C-1 & 2C-2: Zero-Float64-TCB Finite-Shot Staircase (L=6, N>=9)
     # ------------------------------------------------------------------
-    print("[5/6] Certifying Target 2C-1 & 2C-2: exact Decimal KL & zero-float64 finite-shot L=6 (N>=8)...", flush=True)
+    print("[5/6] Certifying Target 2C-1 & 2C-2: exact Decimal KL & zero-float64 finite-shot L=6 (N>=9)...", flush=True)
     t0 = time.perf_counter()
     kl_checks = {}
     for label, k, n, d_str in (

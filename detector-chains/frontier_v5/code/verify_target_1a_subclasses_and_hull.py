@@ -30,7 +30,7 @@
           constructively certifies a surviving schedule inside [-c, c]^m (proving R_n != empty!).
       * Certified strictly ABOVE 1 + W(1) approx 1.567143 in exact Fraction:
           - m = 5 (depth-1 BT, limit 1.604347): c = 1.580 and c = 1.595!
-          - m = 9 (depth-2 BT, limit 1.637837): c = 1.620!
+          - m = 9 (depth-2 BT, limit 1.637837): c = 1.615 (full 9-row end-to-end surviving schedule simulated)!
 
 Requires Python standard library only (imports exact Fraction kappa_2 solver from frontier_v3).
 """
@@ -293,7 +293,7 @@ def verify_theorem_6_m5_depth1_hull(c_cert: F, p1: F, s: F, k_val: int, eta: F, 
 
 
 def verify_theorem_6_m9_depth2_hull(c_cert: F, p1: F, s_root: F, s_child: F, k_val: int, eta: F, c_margin: F = F(1, 2000)) -> None:
-    """Theorem 6 (m = 9, depth-2 BT): Certify 0 not in conv(R_n) with PROVED R_n != empty at c = 1.620!"""
+    """Theorem 6 (m = 9, depth-2 BT): Certify 0 not in conv(R_n) with PROVED R_n != empty at c = 1.615!"""
     c_des = c_cert + c_margin
     # Root 1-level: H(1) -> A1(2)
     d0, x0, dr0, g0 = build_and_verify_level(F(1) - p1, c_des, k_val, choose_r(c_des - (F(1) - p1), k_val))
@@ -325,25 +325,61 @@ def verify_theorem_6_m9_depth2_hull(c_cert: F, p1: F, s_root: F, s_child: F, k_v
     b_min = p1 - (n_tot - 1) * eta
     assert b_min > F(0)
 
-    # Part 2: Verify -1-shifted surviving schedule on ALL 4 leaves via kappa_2 = 1!
+    # Part 2: Construct and simulate the FULL 9-row end-to-end -1-shifted surviving schedule in exact Fraction!
     c_leaf = c_cert - F(2) * n_tot * eta
-    leaf_specs = [
-        (pp1a, h1_in - dr1 + s_child - F(1)),
-        (pp1b, g1 + (F(1) - s_child) - F(1)),
-        (pp2a, a1_in - dr2 + s_child - F(1)),
-        (pp2b, g2 + (F(1) - s_child) - F(1)),
-    ]
-    for pp_l, h_entry in leaf_specs:
-        assert abs(h_entry) <= c_leaf - F(1)
-        verify_leaf_survival_exact(pp_l, h_entry, F(0), c_leaf)
-    # And check internal -1-shifted heights stay strictly inside [-c_cert, c_cert]!
-    for h_int in [F(1) - p1, h1_in, a1_in]:
-        assert abs(h_int - F(1)) <= c_cert - F(1)
-        assert abs(c_des - F(2)) <= c_cert - F(2) * n_tot * eta
+    sched_1a, _ = verify_leaf_survival_exact(pp1a, h1_in - dr1 + s_child - F(1), F(0), c_leaf)
+    sched_1b, _ = verify_leaf_survival_exact(pp1b, g1 + (F(1) - s_child) - F(1), F(0), c_leaf)
+    sched_2a, _ = verify_leaf_survival_exact(pp2a, a1_in - dr2 + s_child - F(1), F(0), c_leaf)
+    sched_2b, _ = verify_leaf_survival_exact(pp2b, g2 + (F(1) - s_child) - F(1), F(0), c_leaf)
 
+    s_vec = [F(0)] * 9
+    worst_all = F(0)
+    col_cnt = 0
+
+    def step9(entries: dict[int, tuple[F, F]], chosen: int):
+        nonlocal worst_all, col_cnt
+        col_cnt += 1
+        for i in range(9):
+            xi, di = entries.get(i, (F(0), eta))
+            s_vec[i] += di * (xi - (F(1) if i == chosen else F(0)))
+            worst_all = max(worst_all, abs(s_vec[i]))
+        assert worst_all <= c_cert, f"m=9 exceeded budget at col {col_cnt}: {float(worst_all)} > {float(c_cert)}"
+
+    def run_leaf9(pp_l, rA: int, rH: int, sched_l: list[int]):
+        idx = 0
+        for act, dws, xs, _ in pp_l:
+            for dj, xj in zip(dws, xs):
+                if act == "A":
+                    step9({rA: (xj, dj), rH: (F(1) - xj, F(1))}, chosen=(rA if sched_l[idx] == 0 else rH))
+                else:
+                    step9({rH: (xj, dj), rA: (F(1) - xj, F(1))}, chosen=(rA if sched_l[idx] == 0 else rH))
+                idx += 1
+
+    # Col 0: J_1 -> H(1)
+    step9({0: (p1, F(1)), 1: (F(1) - p1, F(1))}, chosen=1)
+    # Root 1-level chain H(1) -> A1(2): assign ALL to H(1)
+    for dj, xj in zip(d0, x0):
+        step9({1: (xj, dj), 2: (F(1) - xj, F(1))}, chosen=1)
+    # Root split K_root on {H(1), A1(2)}: assign to A1(2)
+    step9({1: (s_root, F(1)), 2: (F(1) - s_root, F(1))}, chosen=2)
+    # Child 1 chain H(1) -> A2(3): assign ALL to H(1), then K_child1 -> A2(3)
+    for dj, xj in zip(d1, x1):
+        step9({1: (xj, dj), 3: (F(1) - xj, F(1))}, chosen=1)
+    step9({1: (s_child, F(1)), 3: (F(1) - s_child, F(1))}, chosen=3)
+    run_leaf9(pp1a, 1, 4, sched_1a)
+    run_leaf9(pp1b, 3, 5, sched_1b)
+    # Child 2 chain A1(2) -> A3(6): assign ALL to A1(2), then K_child2 -> A3(6)
+    for dj, xj in zip(d2, x2):
+        step9({2: (xj, dj), 6: (F(1) - xj, F(1))}, chosen=2)
+    step9({2: (s_child, F(1)), 6: (F(1) - s_child, F(1))}, chosen=6)
+    run_leaf9(pp2a, 2, 7, sched_2a)
+    run_leaf9(pp2b, 6, 8, sched_2b)
+
+    assert col_cnt == n_tot
+    assert s_vec[0] >= b_min > F(0)
     print(f"  [Theorem 6] m=9 (depth-2 BT), c={float(c_cert):.3f} (> 1.6043!): PASS "
           f"(n={n_tot}, ALL R_n have Delta_B>={float(b_min):.5f}>0 => 0 not in conv(R_n); "
-          f"ALL 4 -1-shifted leaves certified in [-c, c]^9 via exact kappa_2=1 => R_n != empty!)")
+          f"FULL 9-row end-to-end schedule max|Delta|={float(worst_all):.5f} <= {float(c_cert):.3f} => R_n != empty!)")
 
 
 def main() -> None:

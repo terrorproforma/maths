@@ -160,8 +160,9 @@ class CompositionSupportEnvelopeCertificate:
             "unique_word_count": self.unique_word_count,
             "has_proof_tree": self.proof_tree is not None,
             "epistemic_status": (
-                "CERTIFIED (Phase-1 float64 B&B; upgrade via verify_support_envelope_proof_tree_exact_decimal_envelopes "
-                "or certify_composition_support_envelope_exact_interval for zero-float64-TCB exact Decimal proof)."
+                "PHASE-1 FLOAT64 HEURISTIC/UNTRUSTED PROOF GENERATOR (upgrade via "
+                "verify_support_envelope_proof_tree_exact_decimal_envelopes or "
+                "certify_composition_support_envelope_exact_interval for certified exact Decimal proof)."
             ),
         }
 
@@ -369,6 +370,11 @@ def certify_composition_support_envelope_lower_bound(
                             if c_sq < l1_hi - 1e-12:
                                 l1_hi = max(0.0, c_sq)
                                 changed = True
+                        if i1 == i2:
+                            l1_lo = max(l1_lo, l2_lo)
+                            l1_hi = min(l1_hi, l2_hi)
+                            l2_lo, l2_hi = l1_lo, l1_hi
+                            om2 = nextafter(1.0 - l2_hi, -np.inf)
                         if l1_lo > 1e-12 and l1_lo + l12_lo > 1.0 + 1e-12:
                             c2l = nextafter(1.0 - nextafter((1.0 - l12_lo) / l1_lo, np.inf), -np.inf)
                             if c2l > l2_lo + 1e-12:
@@ -380,6 +386,10 @@ def certify_composition_support_envelope_lower_bound(
                                 l1_hi = max(0.0, c1h2)
                                 changed = True
 
+                        if i1 == i2:
+                            l1_lo = max(l1_lo, l2_lo)
+                            l1_hi = min(l1_hi, l2_hi)
+                            l2_lo, l2_hi = l1_lo, l1_hi
                         lam[i1] = (l1_lo, l1_hi)
                         lam[i2] = (l2_lo, l2_hi)
                         lam[i12] = (l12_lo, l12_hi)
@@ -1030,6 +1040,10 @@ def verify_theorem5_convex_cover_exact_decimal(
     if len(atoms_lambda) != k_cnt:
         raise ValueError("atoms_lambda length must match cover size")
 
+    if len(prefixes) != len(u_dec):
+        raise ValueError(f"prefixes length ({len(prefixes)}) must match u_dec rows ({len(u_dec)})")
+    if len(u_dec) > 0 and len(suffixes) != len(u_dec[0]):
+        raise ValueError(f"suffixes length ({len(suffixes)}) must match u_dec cols ({len(u_dec[0])})")
     p_idx = {str(w): i for i, w in enumerate(prefixes)}
     s_idx = {str(w): j for j, w in enumerate(suffixes)}
     f_ctx = Context(prec=prec, rounding=ROUND_FLOOR)
@@ -1824,7 +1838,13 @@ def certify_continuum_sphere_support_envelope_tight(
     global_ub_hi = max(cert_lb, heap[0][0].copy_negate()) if heap else cert_lb
     inv_lo = f_ctx.divide(_ONE, global_ub_hi)
     inv_hi = c_ctx.divide(_ONE, cert_lb)
-    ceil_int = int(c_ctx.to_integral_value(inv_lo))
+    ceil_lo = int(c_ctx.to_integral_value(inv_lo))
+    ceil_hi = int(c_ctx.to_integral_value(inv_hi))
+    if ceil_lo != ceil_hi:
+        raise RuntimeError(
+            f"enclosure [{inv_lo}, {inv_hi}] straddles an integer boundary ({ceil_lo} vs {ceil_hi})"
+        )
+    ceil_int = ceil_lo
 
     sup_lo_f = _dec_to_float_down(cert_lb)
     sup_hi_f = _dec_to_float_up(global_ub_hi)
