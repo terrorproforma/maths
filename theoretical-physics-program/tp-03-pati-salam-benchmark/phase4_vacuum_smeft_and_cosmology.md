@@ -1,32 +1,31 @@
-# TP-03 Phase 4 (`PS1-EW`) — Vacuum Stability, EW-Broken $188\times 188$ Hessian, SMEFT Wilson Matching, and Boltzmann Leptogenesis
+# TP-03 Phase 4 (`PS1-EW`) — Vacuum Stability, EW-Broken $188\times 188$ Hessian, SMEFT Wilson Matching, and Boltzmann Leptogenesis (Post-Audit Soundness Revision)
 
 **Author:** Angus Muffatti  
 **Project:** TP-03 — Complete Pati–Salam benchmark  
-**Status:** **PHASE 4 COMPLETE — `PERT-01` AND `LAB-02` CLOSED AT TREE/BOX LEVEL; `NP-02` UPGRADED TO BRANCH-CONDITIONAL PASS; `COS-01` BARYOGENESIS CLOSED (DM OPEN)**  
-**Active branches:** `PS1-EW-min` (minimal 2-Dirac-Yukawa sub-branch) and `PS1-EW-gen` (full gauge-invariant 4-Dirac-Yukawa branch), with the positive-portal kernel branch ($\lambda_{h\Delta} > 0$)
+**Status:** **PHASE 4 POST-AUDIT SOUNDNESS REVISION COMPLETE — ALL 5 PHYSICS GATES (`NP-02`, `PERT-01`, `LAB-01`, `LAB-02`, `COS-01`) HONESTLY GRADED `1 / PARTIAL` WITH FULL TREE/BOX/WITNESS VERIFICATION AND EXPLICIT OPEN LOOP/UV/COSMOLOGY SCOPE**  
+**Active branches:** `PS1-EW-min` (minimal 2-Dirac-Yukawa sub-branch) and `PS1-EW-gen` (full gauge-invariant 4-Dirac-Yukawa branch), using the **balanced 3-kernel positive-portal branch ($\lambda_{h\Delta} = +0.06$)**
 
 ---
 
 ## 1. Terminal Result
 
-Building directly on the audited Phase 2B (`PS1-MM`) and Phase 3 (`PS1-EW`) baseline (`12e5c92`, all 22 existing tests preserved), Phase 4 resolves the four open/failed Phase 3 gates (`NP-02`, `PERT-01`, `LAB-02`, `COS-01`) with explicit executable derivations while preserving every honest obstruction and scope boundary under the TP-00 non-aggregation rule:
+Building directly on the audited Phase 2B (`PS1-MM`) and Phase 3 (`PS1-EW`) baseline (all 22 existing Phase 2B + Phase 3 tests preserved untouched), this post-audit Phase 4 revision fixes every soundness issue identified in hostile audit and records strict TP-00 partial grades with zero overclaiming:
 
 \[
 \boxed{
 \begin{array}{c}
-\textbf{NP-02 (1 / PARTIAL — BRANCH-CONDITIONAL PASS): Positive-portal }\lambda_{h\Delta}=+0.06\textbf{ gives strict global stability to }M_{\rm Pl}\\
-\textbf{for all }v_R < v_R^{\max}=3.17\times 10^{10}\text{ GeV}\textbf{ (BM-LOW \& BM-GUT); BM-LR is bounded-below \& metastable (}S_E\simeq 3050\textbf{; global at }-2\sigma\textbf{).}\\
-\textbf{PERT-01 (2 / PASS AT TREE LEVEL): True EW-broken }188\times 188\textbf{ Hessian \& }21\times 21\textbf{ gauge matrix certify 12 Goldstones,}\\
-m_h=125.20\text{ GeV}\textbf{, 175 positive heavy scalar modes, 0 tachyons, 8 gluons + 1 photon + }W^\pm, Z^0\textbf{ + 9 heavy vectors.}\\
-\textbf{LAB-02 (2 / PASS TREE SMEFT + BOX): Full }\Delta F=2\textbf{ (}H_{2,3,4}^0, Z_R, W_R\textbf{ + QCD RG), }W_R/Z_R\textbf{ EWPO, \& exact sextet }d=9\;n\text{--}\bar{n}\textbf{ pass.}\\
-\textbf{COS-01 (1 / PARTIAL): Resonant 3-flavor Boltzmann witnesses match }\eta_B=6.12\times 10^{-10}\textbf{ with }T_{\rm rh}<v_R\textbf{ (}\delta_M\sim 6.8\times 10^{-5}\text{--}1.4\times 10^{-7}\textbf{); DM OPEN.}
+\textbf{NP-02 (1 / PARTIAL — BRANCH-CONDITIONAL TREE-LEVEL 188D BOUNDED): Balanced }\lambda_{h\Delta}=+0.06\textbf{ proves }c_{\min}=+0.0434>0\textbf{ in }\mathbb{R}^{188}\textbf{;}\\
+\textbf{BM-LOW \& BM-GUT have no deeper }r=0\textbf{/188D minimum; BM-LR is bounded-below \& metastable (}S_E\textbf{ retracted; RGEs/LP OPEN).}\\
+\textbf{PERT-01 (1 / PARTIAL — TREE-LEVEL LOCAL SPECTRUM): Single-potential computed Haynsworth inertia }(0,12,176)\textbf{ \& }21\times 21\textbf{ gauge (loops OPEN).}\\
+\textbf{LAB-01/02 (1 / PARTIAL — TREE SMEFT + BOX): Mixed 6-scalar }\Delta F=2\textbf{ (1 TeV), Blanke }W_L\text{-}W_R\;Q_4\textbf{ (}\mathrm{GeV}^{-2}\textbf{), Rinaldi }Q_1/Q_4\;n\text{--}\bar{n}\textbf{.}\\
+\textbf{COS-01 (1 / PARTIAL — RESONANT WITNESS; BBN/CMB/DM OPEN): Consistent-sign }+\eta_B=+6.12\times 10^{-10}\textbf{ from }z_{\rm rh}=0.2\textbf{ with }A_{\rm eff}=A+\mathbf{1}(C_H/2)^T\textbf{.}
 \end{array}
 }
 \]
 
 ---
 
-## 2. Gate `NP-02` — Higgs+$\Delta_R$ Global Stability, Boundary-Minimum Theorem, and 1-Loop Effective Potential
+## 2. Gate `NP-02` — Full 188-Field Boundedness, Two-Field Theorem, and Truncated UV RGE/CW Diagnostics
 
 ### 2.1. Exact 2-Loop SM Instability Scale $v_R^{\max}$ and PDG 2024/2026 Uncertainty Band
 
@@ -41,9 +40,9 @@ Using the 2-loop SM $(g_1, g_2, g_3, y_t, \lambda_H)$ RGEs with Buttazzo et al. 
 | $-2\sigma\, m_t, +2\sigma\, m_h, +2\sigma\, \alpha_s$ | 171.99 | 125.42 | 0.1198 | **$6.30 \times 10^{13}$** | $+0.02884$ | $+0.01039$ | **$+0.00013$** |
 | Phase 3 Buttazzo ref ($y_t(M_t)=0.9355$) | 172.69 | 125.15 | 0.1184 | $9.04 \times 10^9$ | $+0.02119$ | $+0.00045$ | $-0.01122$ |
 
-Both `BM-LOW` ($1.00 \times 10^7\text{ GeV}$) and `BM-GUT` ($7.32 \times 10^9\text{ GeV}$) lie **strictly below $v_R^{\max}$** at central PDG 2024/2026 inputs (and also at Phase 3's reference $y_t(M_t) = 0.9355$), while `BM-LR` ($5.08 \times 10^{13}\text{ GeV}$) lies above central $v_R^{\max}$ and enters the $\lambda_H^{\rm SM}(v_R) > 0$ regime within $-2\sigma$.
+Both `BM-LOW` ($1.00 \times 10^7\text{ GeV}$) and `BM-GUT` ($7.32 \times 10^9\text{ GeV}$) lie **strictly below $v_R^{\max}$** at central PDG 2024/2026 inputs, while `BM-LR` ($5.08 \times 10^{13}\text{ GeV}$) lies above central $v_R^{\max}$ and enters the $\lambda_H^{\rm SM}(v_R) > 0$ regime within $-2\sigma$.
 
-### 2.2. Exact Two-Field Global-Minimum & Boundary-Minimum Theorem
+### 2.2. Exact Two-Field Global-Minimum & Boundary-Minimum Theorem (and Retraction of Invalid Critical-Point $S_E$)
 
 For the coherent two-field radial potential on the physical quadrant $x = h^\dagger h \ge 0$, $r = \Delta_R^\dagger \Delta_R \ge 0$,
 \[
@@ -56,7 +55,7 @@ with $m_\Delta^2 = 2\lambda_{\rm eff} r_0$ ($r_0 = v_R^2/2$), criticality tuning
 \lambda_H^{\rm UV} = \lambda_H^{\rm SM}(v_R) + \frac{\lambda_{h\Delta}^2}{4\lambda_{\rm eff}}.
 \]
 
-Evaluating $V_{\rm tree}$ on the $r = 0$ boundary (where $m_{h,0}^2 = -\lambda_{h\Delta} r_0 < 0$ whenever $\lambda_{h\Delta} > 0$) locates a stationary point at $x_* = \frac{\lambda_{h\Delta} r_0}{2\lambda_H^{\rm UV}} > 0$ with depth $V_{\rm tree}(x_*, 0) = -\frac{\lambda_{h\Delta}^2 r_0^2}{4\lambda_H^{\rm UV}}$, yielding the **exact algebraic identity** (verified numerically to `< 2.1e-16` across all benchmarks):
+On the $r = 0$ boundary (where $m_{h,0}^2 = -\lambda_{h\Delta} r_0 < 0$ for $\lambda_{h\Delta} > 0$), the stationary point $x_* = \frac{\lambda_{h\Delta} r_0}{2\lambda_H^{\rm UV}} > 0$ satisfies the **exact algebraic identity** (verified numerically to `< 2.11e-16`):
 \[
 V_{\rm tree}(x_*, 0) - V_{\rm tree}(0, r_0)
 = \frac{\lambda_{\rm eff}\, r_0^2}{\lambda_H^{\rm UV}}\, \lambda_H^{\rm SM}(v_R),
@@ -65,103 +64,125 @@ V_{\rm tree}(x_*, 0) - V_{\rm tree}(0, r_0)
 = -\frac{2\lambda_{\rm eff}\, r_0}{\lambda_H^{\rm UV}}\, \lambda_H^{\rm SM}(v_R).
 \]
 
-This completely classifies all tree-level regimes of `PS1-EW`:
-1. **$\lambda_H^{\rm SM}(v_R) > 0$, $\lambda_{\rm eff} > 0$ (`BM-LOW` and `BM-GUT` at central $m_t$, and `BM-LR` at $-2\sigma$):** $V_4(x, r)$ is strictly positive definite, $V_{\rm tree}(x_*, 0) > V_{\rm tree}(0, r_0)$, and the physical Pati–Salam vacuum $(x_{\rm EW}, r_0)$ is the **strict global minimum** (verified on a $121\times 121$ 2D grid).
-2. **$\lambda_H^{\rm SM}(v_R) < 0$, $\lambda_{h\Delta} \le 0$ (Phase 3 negative-portal `BM-LR` at $\lambda_{h\Delta} = -1.648$):** $V_4(x, r) = \lambda_H^{\rm SM}(v_R) x^2 < 0$ along the physical ray $r = 49.95\, x > 0$ (**unbounded below**), AND $\lambda_H^{\rm UV} = +41.15 > 4\pi$ is **immediately non-perturbative at $\mu = v_R$**, so 1-loop Coleman–Weinberg corrections overwhelm $V_{\rm tree}$ and perturbative radiative stabilization cannot be trusted.
-3. **$\lambda_H^{\rm SM}(v_R) < 0$, $\lambda_{h\Delta} > 2\sqrt{|\lambda_H^{\rm SM}(v_R)|\,\lambda_{\rm eff}}$ (`BM-LR` positive-portal branch at central $m_t$):** All three quartics $(\lambda_H^{\rm UV}, \lambda_{h\Delta}, \lambda_{\rm eff})$ are strictly positive, **restoring asymptotic boundedness below and UV perturbativity up to $M_{\rm Pl}$**. However, by the boundary-minimum identity above, $(x_*, 0)$ is a **strictly deeper local minimum** ($\partial V/\partial r > 0$, $V(x_*, 0) < V(0, r_0)$), so the physical vacuum at `BM-LR` is **cosmologically metastable** (with Euclidean bounce action $S_E \simeq \frac{8\pi^2}{3|\lambda_H^{\rm SM}|} \simeq 3050 \gg 400$, lifetime vastly exceeding the age of the Universe).
+This classifies all tree-level two-field regimes cleanly (including the exact boundary case $\lambda_H^{\rm SM} = 0, \lambda_{h\Delta} < 0$, which is now properly classified `BOUNDED_FLAT_DIRECTION` rather than `UNBOUNDED_BELOW`):
+1. **$\lambda_H^{\rm SM}(v_R) > 0$, $\lambda_{\rm eff} > 0$ (`BM-LOW`, `BM-GUT` at central $m_t$; `BM-LR` at $-2\sigma$):** $V_4(x, r)$ is strictly positive definite, $V_{\rm tree}(x_*, 0) > V_{\rm tree}(0, r_0)$, and $(x_{\rm EW}, r_0)$ is the strict two-field global minimum.
+2. **$\lambda_H^{\rm SM}(v_R) < 0$, $\lambda_{h\Delta} \le 0$ (Phase 3 negative-portal `BM-LR` at $\lambda_{h\Delta} = -1.648$):** $V_4(x, r) < 0$ along $r = 49.95\, x > 0$ (**unbounded below**), AND $\lambda_H^{\rm UV} = +41.15 > 4\pi$ is immediately non-perturbative at $\mu = v_R$.
+3. **$\lambda_H^{\rm SM}(v_R) < 0$, $\lambda_{h\Delta} > 2\sqrt{|\lambda_H^{\rm SM}(v_R)|\,\lambda_{\rm eff}}$ (`BM-LR` positive-portal branch at central $m_t$):** Bounded below, but $(x_*, 0)$ is a strictly deeper local minimum ($V(x_*, 0) < V(0, r_0)$). **Retraction:** Along the completing-the-square locus $r(x) = r_0 - \frac{\lambda_{h\Delta}}{2\lambda_{\rm eff}}x$, $V_{\rm tree}(x, r(x)) = -\lambda_{\rm eff} r_0^2 + \lambda_H^{\rm SM} x^2$ slopes strictly downhill at the critical point, so **no tree-level barrier exists**. The earlier scale-invariant $S_E = \frac{8\pi^2}{3|\lambda_H^{\rm SM}|} \simeq 3050$ bounce lifetime claim is **RETRACTED**; a genuine metastability lifetime requires a multi-field RG-improved bounce with the finite-$v_{\rm EW}$ / radiative barrier (**OPEN**).
 
-### 2.3. Exact 17-Operator Positive-Portal Realization, UV RGEs, and 1-Loop Coleman–Weinberg Audit
+### 2.3. Proven Full 188-Field Quartic Boundedness & $r=0$ Bare-Mass Audit
 
-Exploiting the **two independent exact kernel directions** of the 17-operator portal map (`rank = 16`, `kernel = 9`):
-- Fix $\alpha_{15,0} = 0.05$ (compensating $\mu_{15}^2$) so the **120 real components of $\Phi_{15}$** stay bare-mass-dominated with tiny portal coupling (preventing a large 120-mode 1-loop CW shift to $\lambda_{\rm eff}$);
-- Shift only $\alpha_{1,0}$ (8 real $\Phi_1$ components, compensating $\mu_1^2$) to set $\lambda_{h\Delta} = +0.06$ identically while leaving **all 188 high-scale scalar eigenvalues invariant** (with heavy doublets $(0.20, 0.30, 0.40)\,v_R^2$, octets $(0.25, 0.35)\,v_R^2$, triplets $(0.27, 0.41)\,v_R^2$, and $\max|\text{portal}| = 0.978 < \sqrt{4\pi}$).
+In the unrevised Phase 4 potential (heavy doublet masses $\sim 0.45\text{–}0.63\,v_R$ with large bare masses cancelled against negative portal couplings), hostile audit discovered both a **188-field $\Phi_{15}$–$\Delta_R$ quartic runaway** ($V_4/x^2 = -1.930 < 0$) and a **deeper $r=0$ bare-mass minimum** ($-0.3998 < -0.004125$).
 
-Integrating the coupled 1-loop UV portal RGEs $(g_4, g_{2L}, g_{2R}, y_t, \lambda_H^{\rm UV}, \lambda_{h\Delta}, \lambda_\Delta)$ (with exact $O(4)\times O(60)$ coefficients `24/30/136/2/12/124/4` + PS gauge + top Yukawa) to $M_{\rm Pl}$, and evaluating the 1-loop $\overline{\rm MS}$ Coleman–Weinberg + 3-coupling-matched RG-improved effective potential with **all 188 scalar, 21 gauge vector, and top + $3\,N_R$ fermion field-dependent masses** across all rays $\theta \in [0^\circ, 90^\circ]$ at $\rho = 10\,v_R$:
-
-| Benchmark ($\lambda_{h\Delta}=+0.06$) | $\lambda_H^{\rm SM}(v_R)$ | $\lambda_H^{\rm UV}(v_R)$ | $\lambda_H(M_{\rm Pl})$ | $\lambda_\Delta(M_{\rm Pl})$ | Pert. & copos. to $M_{\rm Pl}$? | All rays $>0$ at $10v_R$ (fixed $\mu$ & RG-imp.)? | Global stability classification |
-|---|---:|---:|---:|---:|---|---|---|
-| **`BM-LOW`** ($1.00\times 10^7$ GeV) | $+0.02314$ | $+0.07769$ | $+0.0920$ | $+0.1307$ | **YES** | **YES** (0 tachyons) | **ABSOLUTELY GLOBALLY STABLE** |
-| **`BM-GUT`** ($7.32\times 10^9$ GeV) | $+0.00283$ | $+0.05738$ | $+0.0721$ | $+0.0949$ | **YES** | **YES** (0 tachyons) | **ABSOLUTELY GLOBALLY STABLE** |
-| **`BM-LR`** ($5.08\times 10^{13}$ GeV, central) | $-0.00863$ | $+0.04592$ | $+0.0598$ | $+0.0711$ | **YES** | Fixed $\mu$: YES; RG: positive | **BOUNDED BELOW & METASTABLE** ($S_E \simeq 3050$) |
-| **`BM-LR`** ($-2\sigma$ $(m_t, m_h, \alpha_s)$) | $+0.00013$ | $+0.05467$ | — | — | **YES** | — | **ABSOLUTELY GLOBALLY STABLE** |
-| `BM-LR` Phase 3 neg. portal ($\lambda_{h\Delta}=-1.648$) | $-0.01122$ | $+41.15 > 4\pi$ | Blowup | — | **NO** (non-pert. at $v_R$) | Non-perturbative | **FAIL (UNBOUNDED BELOW)** |
-
-**Honest TP-00 grade for `NP-02`:** Upgraded from **`0 / FAIL`** to **`1 / PARTIAL (BRANCH-CONDITIONAL PASS)`** — globally stable and perturbative to $M_{\rm Pl}$ at `BM-LOW` and `BM-GUT` (and at `BM-LR` within $-2\sigma$), cosmologically metastable at `BM-LR` central $m_t$, while the full 138-parameter coupled scalar RGE system remains open.
-
----
-
-## 3. Gate `PERT-01` — True EW-Broken Vacuum, Full $188\times 188$ Scalar Hessian, and $21\times 21$ Gauge Spectrum
-
-Completing the gauge-invariant potential with the manifest $SU(4)_C\times SU(2)_L\times SU(2)_R$ quartic operator
+To eliminate BOTH obstructions simultaneously without adding ad hoc operators, we use **three exact kernel directions** of the rank-16 17-operator portal map (absorbing $\tilde{\mu}_1^2 \to 0$ into $\tilde{\alpha}_{1,0}$ and balancing $\mu_1^2 = \mu_{15}^2 - 2|\tilde{\mu}_{15}^2|$ while fixing $\lambda_{h\Delta} = +0.06$) with unified heavy scalar mass-squareds on the same natural scale as the $\Delta_R$ sextets ($0.012\text{–}0.021\,v_R^2$) and $\sigma$ ($0.033\,v_R^2$):
 \[
-V_{\rm bi}^{(4)}(\Phi_1, \Phi_{15}) = \lambda_{\rm bi}\left(\operatorname{Tr}(\Phi_1^\dagger\Phi_1) + \operatorname{Tr}(\Phi_{15}^\dagger\Phi_{15})\right)^2,
-\qquad
-\lambda_{\rm bi} = \frac{m_h^2}{2 v_{\rm EW}^2} + \frac{\lambda_{h\Delta}^2}{4\lambda_{\rm eff}} = 0.18383,
+m_{H_{2,3,4}}^2 = (0.0060,\, 0.0090,\, 0.0120)\,v_R^2, \qquad
+m_{\rm oct}^2 = (0.0078,\, 0.0090)\,v_R^2, \qquad
+m_{\rm trip}^2 = (0.0081,\, 0.0111)\,v_R^2,
 \]
-(verified gauge-invariant on random $SU(4)_C\times SU(2)_L\times SU(2)_R$ transformations to `9.40e-16`), we solve the exact stationarity equations $\nabla_{188} V_{\rm full} = 0$ for the two-stage vacuum $(v_R^{\rm EW}, \mathbf{v}_H)$ including the exact $\mathcal{O}(v_{\rm EW}^2/v_R)$ radial backreaction $\delta v_R$ and the exact $\mathcal{O}(v_{\rm EW}^3/v_R^2)$ induced VEVs of the three heavy doublets $H_{2,3,4}$.
+which keeps **all 17 portal couplings tiny** ($\max|\text{portal}| = 0.0767 \ll \sqrt{4\pi}$). Applying exact Cauchy–Schwarz bounds over all $SU(4)_C\times SU(2)_L\times SU(2)_R$ tensor contractions (with operator norms bounded by $1$ on unit bidoublets and $C_R = 3.0$ for the singlet–adjoint cross term) yields the **airtight analytic 188-field lower bound**:
+\[
+V_{\rm portal}(\Phi_1, \Phi_{15}, \Delta_R)
+\;\ge\; \bigl(c_1 I_1 + c_{15} I_{15} - c_{12}\sqrt{I_1 I_{15}}\bigr)\, r
+\;\ge\; c_{\min}\, r\,(I_1 + I_{15}),
+\]
+with $c_1 = +0.06584$, $c_{15} = +0.05157$, $c_{12} = 0.01360$, and **$c_{\min} = +0.04335 > 0$**. Since $\lambda_{\rm bi} = \lambda_H^{\rm UV}(v_R) > 0$ and $V_{\Delta}^{(4)} \ge \lambda_{\rm eff}\,r^2$ everywhere on $\mathbb{R}^{60}$ (Phase 2B theorem), this **proves $V_4(\Phi_1, \Phi_{15}, \Delta_R) > 0$ everywhere on $\mathbb{R}^{188}\setminus\{0\}$**:
+- Hostile-audit $\Phi_{15}$–$\Delta_R$ ray ($\Phi_1 = 0, \Phi_{15} = \texttt{neutral\_H}([0,0,1,1]), \Delta_R = \sqrt{r}\,e_{27}$): $V_{\rm portal}/(xr) = +0.06726 > 0$, $\min_{r/x} V_4/x^2 = \lambda_H^{\rm UV} > 0$.
+- Tilted $\Delta_R = e_{27} + 0.1 e_0$ ray: $V_{\rm portal}/(xr) = +0.06735 > 0$, $\min_{r/x} V_4/x^2 = \lambda_H^{\rm UV} > 0$.
+- Dense **1042-ray 188D adversarial bank** (all 4 neutral doublets, charged/octet/triplet bidoublets, all 60 $\Delta_R$ basis directions, 500+ random multi-field directions with exact closed-form 2D minimization): $\min V_{\rm portal}/(xr) = +0.06000 \ge c_{\min}$, **zero runaways**, and **no deeper $r=0$ or 188D minimum** at `BM-LOW` ($-0.003002 > -0.004125$) or `BM-GUT` ($-0.004065 > -0.004125$).
 
-We assemble BOTH (i) the **raw unrotated $188\times 188$ real scalar Hessian** (including the exact analytic $60\times 128$ $\Delta_R$–bidoublet cross block `H_db`, cross-checked against degree-(2,2) polarization to machine precision) at well-conditioned `Probe-1e5` ($10^5$ GeV) and physical `BM-LOW` ($10^7$ GeV), AND (ii) the **exact cancellation-free Schur-complement neutral-Higgs reduction + exact $21\times 21$ gauge boson mass matrix** across all three benchmarks:
+### 2.4. Honest Truncated UV RGE & 2-Field Coleman–Weinberg Diagnostics
 
-| Point | $v_R$ [GeV] | $\delta v_R$ [GeV] | Stationarity err | Raw $188\times 188$ Goldstones / orbit res. | Raw $m_h$ [GeV] | Schur $m_h$ [GeV] | Heavy modes ($>0$) | Massless vectors ($g + \gamma$) | $|\xi_{LR}|$ |
-|---|---:|---:|---:|---|---:|---:|---:|---:|---:|
-| `Probe-1e5` | $1.00\times 10^5$ | $-5.51\times 10^{-1}$ | `2.48e-16` | **12** / `3.34e-16` | 125.1853 | 125.1993 | **175** (0 tach.) | **9** (8+1) | `3.99e-06` |
-| **`BM-LOW`** | $1.00\times 10^7$ | $-5.51\times 10^{-3}$ | `1.81e-16` | **12** / `3.22e-16` | **125.2001** | **125.2000** | **175** (0 tach.) | **9** (8+1) | `3.99e-10` |
-| **`BM-GUT`** | $7.32\times 10^9$ | $-7.53\times 10^{-6}$ | `2.89e-16` | Schur exact (12) | — | **125.2000** | **175** (0 tach.) | **9** (8+1) | `6.48e-16` |
-| **`BM-LR`** | $5.08\times 10^{13}$ | $-1.09\times 10^{-9}$ | `2.98e-16` | Schur exact (12) | — | **125.2000** | **175** (0 tach.) | **9** (8+1) | `1.08e-23` |
+Correcting the $\Delta_R$ gauge trace in $\beta_{\lambda_\Delta}$ from the toy placeholder `1.5` to the exact $6\operatorname{Tr}[(M_V^2)^2] / (v_R^4 / 4)$ (`12.20` at `BM-LOW`, `7.33` at `BM-GUT`, `5.41` at `BM-LR`), and adding the $O(128)$ bidoublet pure-self-coupling Landau-pole diagnostic ($272\lambda_{\rm bi}^2$), reveals **sub-Planckian scalar Landau poles** in both truncated UV RGEs (all previous "UV-perturbative to $M_{\rm Pl}$" claims for scalar quartics are **RETRACTED**):
 
-In every case, the broken gauge orbit of all 21 $SU(4)_C\times SU(2)_L\times SU(2)_R$ generators has exact rank **12** ($9$ PS + $3$ EW Goldstones, including exact $\mathcal{O}(v_{\rm EW}/v_R)$ mixing between $\Delta_R$ and $\Phi_{15}$ leptoquarks), the $21\times 21$ gauge mass matrix reproduces **8 massless gluons + 1 massless photon + $M_W, M_Z$ (matching SM tree masses to $\mathcal{O}(v_{\rm EW}^2/v_R^2)$) + 9 heavy PS vectors ($6X, 2W_R, 1Z_R$)**, and **zero accidental Goldstones and zero tachyons** appear.
+| Benchmark ($\lambda_{h\Delta}=+0.06$) | $\lambda_H^{\rm SM}(v_R)$ | $\lambda_H^{\rm UV}(v_R)$ | $c_{\min}$ (188D) | $V_{\min}(r=0)/v_R^4$ vs $-0.004125$ | Trunc. $O(4)\times O(60)$ LP [GeV] | $O(128)$ $272\lambda_{\rm bi}^2$ LP [GeV] | 2-field CW @ $10v_R$ | Tree-level 188D verdict |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| **`BM-LOW`** ($1.00\times 10^7$ GeV) | $+0.02314$ | $+0.07769$ | $+0.04335$ | **$-0.003002$ (NO deeper min)** | $6.50\times 10^{10}$ | $1.76\times 10^{10}$ | Positive (0 tach.) | **188D BOUNDED & NO DEEPER MIN** |
+| **`BM-GUT`** ($7.32\times 10^9$ GeV) | $+0.00283$ | $+0.05738$ | $+0.04335$ | **$-0.004065$ (NO deeper min)** | $4.79\times 10^{14}$ | $1.81\times 10^{14}$ | Positive (0 tach.) | **188D BOUNDED & NO DEEPER MIN** |
+| **`BM-LR`** ($5.08\times 10^{13}$ GeV, central) | $-0.00863$ | $+0.04592$ | $+0.04335$ | $-0.005080$ (**deeper $r=0$ min**) | $9.28\times 10^{18}$ | $1.57\times 10^{19}$ | Positive (0 tach.) | **188D BOUNDED & METASTABLE** ($S_E$ retracted) |
+| **`BM-LR`** ($-2\sigma$ $(m_t, m_h, \alpha_s)$) | $+0.00013$ | $+0.05467$ | $+0.04335$ | **2-field globally stable** | — | — | — | **2-FIELD GLOBALLY STABLE** |
+| `BM-LR` Phase 3 neg. portal ($\lambda_{h\Delta}=-1.648$) | $-0.01122$ | $+41.15 > 4\pi$ | $< 0$ | Unbounded below | $v_R$ (non-pert.) | $5.15\times 10^{13}$ | Non-perturbative | **FAIL (UNBOUNDED BELOW)** |
 
-**Honest TP-00 grade for `PERT-01`:** Upgraded from **`1 / PARTIAL`** to **`2 / PASS AT TREE LEVEL`**.
+The 1-loop CW scan is explicitly scoped as a **2-field directional diagnostic** (not a 188D 1-loop stability proof). Full 138-parameter coupled scalar RGEs, sub-Planckian Landau-pole resolution, 188D 1-loop stability, and multi-field bounce analysis remain **OPEN**.
+
+**Honest TP-00 grade for `NP-02`:** **`1 / PARTIAL — BRANCH-CONDITIONAL TREE-LEVEL 188D BOUNDED`**.
 
 ---
 
-## 4. Gate `LAB-02` — Explicit Tree-Level SMEFT + 1-Loop Box Wilson-Coefficient Matching
+## 3. Gate `PERT-01` — Single-Potential EW-Broken Vacuum, Computed 188D Haynsworth Inertia, and $21\times 21$ Gauge Spectrum
 
-Replacing Phase 3's preliminary order-of-magnitude checks with direct matching from the actual $188\times 188$ mass eigenstates ($H_2^0, H_3^0, H_4^0$; $M_{\Delta_{uu}}, M_{\Delta_{ud}}, M_{\Delta_{dd}}$), actual $21\times 21$ gauge mass matrix, and fitted `PS1-EW-gen` / `PS1-EW-min` Yukawa matrices:
+`PERT-01` now uses the **exact same balanced benchmark potential** and **exact same $\lambda_{\rm bi} = \lambda_H^{\rm UV}(v_R) = \lambda_H^{\rm SM}(v_R) + \frac{\lambda_{h\Delta}^2}{4\lambda_{\rm eff}}$** as `NP-02` (eliminating the earlier inconsistency where `PERT-01` used an EW-scale $\lambda_{\rm bi} = 0.1838$ while `NP-02` used $\lambda_H^{\rm UV}(v_R)$). The consistent UV-scale tree-level Higgs mass is therefore the running mass $m_h(v_R) = \sqrt{2\lambda_H^{\rm SM}(v_R)}\,v_{\rm EW}$ (`52.97` / `18.54` / `3.94` GeV at `BM-LOW` / `BM-GUT` / `BM-LR` $-2\sigma$), which runs via the 2-loop SM RGEs back down to the pole mass $m_h^{\rm pole} = 125.20\text{ GeV}$ at $\mu = M_t$. (At `BM-LR` central $m_t$, $\lambda_H^{\rm SM}(v_R) < 0$, so EWSB occurs in the IR EFT below $v_R^{\max}$; the consistent UV-scale `BM-LR` EW-broken check is evaluated on the $-2\sigma$ stable slice.)
 
-1. **Heavy-Higgs $\Delta F = 2$ matching + 1-loop QCD RG (Buras–Misiak–Urban 2000):**
-   Integrating out all 3 heavy neutral Higgs doublets ($H_k^0$, $k=2,3,4$, with Yukawas $\hat{\mathcal{Y}}_q^{(k)}$ rotated into the exact quark mass eigenbasis and exact CP-even/CP-odd splittings from the EW-broken Hessian) yields $C_4^{ij}(v_R) = -\sum_{k=2}^4 (\hat{\mathcal{Y}}_q^{(k)})_{ij} (\hat{\mathcal{Y}}_q^{(k)})_{ji}^* / M_{H_k}^2$ and tiny $C_2, \tilde{C}_2 \propto (M_{S_k}^{-2} - M_{P_k}^{-2}) = \mathcal{O}(v_{\rm EW}^2/M_{H_k}^4)$, evolved to $\mu_{\rm had} = 2.0, 4.6, 2.8\text{ GeV}$ via the exact $(Q_4, Q_5)$ anomalous-dimension matrix $\gamma^{(0)T} = \begin{pmatrix}-16 & -6 \\ 0 & 2\end{pmatrix}$ ($\eta_{44} \in [5.2, 13.0]$).
-2. **Exact $Z_R$ GIM cancellation & $W_L$–$W_R$ box:**
-   Universal $Z_R$ quark couplings cancel tree-level quark FCNCs to `<= 1.1e-15`. The Beall–Bander–Soni $W_L$–$W_R$ box diagram evaluated with the actual right-handed CKM matrix $V_R = U_{uR}^\dagger U_{dR}$ generates $C_5^{K, W_R}$ (and RG-induced $C_4^{K, W_R}(\mu=2\text{ GeV}) = \eta_{45} C_5^{K, W_R}$), orders of magnitude below UTfit bounds across all three benchmarks.
-3. **Exact $W_R/Z_R$ mixing and EWPO:**
-   Extracted directly from the $21\times 21$ gauge matrix: $|\xi_{LR}|$ matches the analytic formula $\frac{g_{2L} g_{2R} v_{\rm EW}^2 |\alpha_{1u}\alpha_{1d}+\alpha_{15u}\alpha_{15d}|}{2 M_{W_R}^2}$ to `< 3e-16`, and $|\xi_{LR}|, |\zeta_{LR}|, |\Delta\rho|$ are all $\le 4\times 10^{-10}$ even at `BM-LOW`.
-4. **Exact sextet-mediated $d=9$ $n\text{--}\bar{n}$ operator matching:**
-   Constructing the explicit $SU(4)_C\times SU(2)_R$ invariant $\mathcal{O}_{\Delta 4} = \epsilon^{abcd}\epsilon^{a'b'c'd'} g^{ij}g^{kl} (\Delta_R)_{aa',i}(\Delta_R)_{bb',j}(\Delta_R)_{cc',k}(\Delta_R)_{dd',l}$ verifies exact gauge invariance (`1.72e-15`) and extracts exact Clebsch coefficients `$+16$` for $\langle\Delta_{\nu\nu}\rangle\Delta_{uu}\Delta_{dd}^2 \to \mathcal{O}_1^{RRR}$ and `$-8$` for $\langle\Delta_{\nu\nu}\rangle\Delta_{ud}^2\Delta_{dd} \to \mathcal{O}_2^{RRR}$. Combining the actual sextet eigenmasses $(M_{\Delta_{uu}}, M_{\Delta_{ud}}, M_{\Delta_{dd}}) = (0.110, 0.128, 0.145)\,v_R$ and actual right-handed quark-basis couplings $(f_R^{(uu)}, f_R^{(ud)}, f_R^{(dd)})_{11}$ with Rinaldi et al. (2019) lattice QCD matrix elements ($|\langle\bar{n}|\mathcal{O}_{1,2}^{RRR}|n\rangle| = (4.6, 0.9)\times 10^{-4}\text{ GeV}^6$, $\eta_{\rm QCD} = 0.50$):
+All hardcoded `12` and `175` literals are removed: we directly diagonalize both the $175\times 175$ heavy block $H_{HH}$ and the $13\times 13$ Ward-identity cancellation-free Schur complement $S_{13}$ (using exact broken-orbit projection to eliminate $\mathcal{O}(10^{-16} v_R v_{\rm EW})$ noise), computing the exact 188-field Haynsworth inertia $\operatorname{In}(H_{188}) = \operatorname{In}(H_{HH}) + \operatorname{In}(S_{13}) = (0, 0, 175) + (0, 12, 1) = (0, 12, 176)$ directly from the matrices, cross-checked against the raw unrotated $188\times 188$ Hessian at `Probe-1e5` and `BM-LOW`:
 
-| Observable (SMEFT Wilson coeff / bound) | Experimental bound | `BM-LOW` (`gen`) | `BM-GUT` (`gen`) | `BM-LR` (`gen` / `min`) | Status |
+| Point | $v_R$ [GeV] | $\lambda_{\rm bi} = \lambda_H^{\rm UV}(v_R)$ | Stationarity err | Computed $\operatorname{In}(H_{HH}) + \operatorname{In}(S_{13})$ | $\max|\lambda_{\rm Gold}(S_{13})|$ [GeV$^2$] | Running $m_h(v_R)$ [GeV] (Raw / Schur) | Massless vectors ($g + \gamma$) | $|\xi_{LR}|$ |
+|---|---:|---:|---:|---|---:|---|---:|---:|
+| `Probe-1e5` | $1.00\times 10^5$ | $0.07769$ | `9.78e-17` | $(0,0,175) + (0,12,1) = (0,12,176)$ | `3.03e-12` | `52.9693` / `52.9698` | **9** (8+1) | `4.03e-06` |
+| **`BM-LOW`** | $1.00\times 10^7$ | $0.07769$ | `7.66e-17` | $(0,0,175) + (0,12,1) = (0,12,176)$ | `4.54e-12` | `52.9698` / `52.9698` | **9** (8+1) | `4.03e-10` |
+| **`BM-GUT`** | $7.32\times 10^9$ | $0.05738$ | `2.58e-15` | $(0,0,175) + (0,12,1) = (0,12,176)$ | `3.45e-12` | — / `18.5401` | **9** (8+1) | `6.52e-16` |
+| **`BM-LR` ($-2\sigma$)** | $5.08\times 10^{13}$ | $0.05467$ | `3.12e-15` | $(0,0,175) + (0,12,1) = (0,12,176)$ | `5.53e-12` | — / `3.9352` | **9** (8+1) | `1.08e-23` |
+
+**Honest TP-00 grades:** `PERT-01` = **`1 / PARTIAL — TREE-LEVEL LOCAL SPECTRUM VERIFIED`** (loop-level pole-mass & perturbative unitarity closure remain **OPEN**); `LAB-01` = **`1 / PARTIAL — DECOUPLING & CALIBRATED HIGGS`** (global EW/Higgs likelihood and EW-scale pole running remain **OPEN**).
+
+---
+
+## 4. Gate `LAB-02` — Explicit Tree-Level SMEFT, Exact Blanke/BBS $W_L$–$W_R$ Box, and Exact Rinaldi $n\text{--}\bar{n}$ Matching
+
+All Wilson-coefficient scale mixing and dimensional errors from the unrevised Phase 4 draft are fixed:
+
+1. **Mixed 6-eigenstate heavy neutral Higgs $\Delta F = 2$ matching + 1-loop QCD RG compared cleanly at 1 TeV UTfit scale:**
+   All **6 actual diagonalized real heavy neutral scalar eigenvectors** ($S_a$, $a=1,\dots,6$, with exact EW-broken mixing between CP-even and CP-odd components) are contracted directly with quark scalar/pseudoscalar currents to compute $C_4(v_R), C_2(v_R), \tilde{C}_2(v_R)$. Both the $(Q_4, Q_5)$ system ($\gamma^{(0)T}_{(4,5)} = \begin{pmatrix}-16 & -6 \\ 0 & 2\end{pmatrix}$) AND the $(Q_2, Q_3)$ / $(\tilde{Q}_2, \tilde{Q}_3)$ chiral systems ($\gamma^{(0)T}_{(2,3)} = \begin{pmatrix}-28/3 & 16/3 \\ 4/3 & 32/3\end{pmatrix}$) are evolved via 1-loop QCD RG from $\mu = v_R$ down to the **1 TeV UTfit reference scale** (where every bound is checked at a single consistent scale; hadronic-scale values are also exported in JSON).
+2. **Exact $Z_R$ GIM cancellation & exact Blanke et al. (arXiv:1111.5014 §3.3.1) $W_L$–$W_R$ box onto $Q_4 = Q_2^{LR}$ ($\mathrm{GeV}^{-2}$):**
+   Universal $Z_R$ quark couplings cancel tree-level FCNCs to `<= 1.11e-15`. The $W_L$–$W_R$ box now implements the exact Blanke et al. (arXiv:1111.5014 §3.3.1) / Beall–Bander–Soni amplitude onto $Q_4 = Q_2^{LR}$ with exact mass dimension **$\mathrm{GeV}^{-2}$** ($G_F^2 M_W^2 / (4\pi^2) \times \beta$, exact $I_1(x_i, x_j, \beta)$ and $I_2(x_i, x_j, \beta)$ loop functions verified against numerical integration). Dimensional sanity check: for manifest LRSM ($V_R = V_{\rm CKM}$, $g_R = g_L$, $M_{W_R} = 3\text{ TeV}$), $|C_4^{K, W_R}(M_W)| = 3.92\times 10^{-15}\text{ GeV}^{-2}$, reproducing the classic $\sim 3\text{ TeV}$ BBS $\Delta M_K$ bound.
+3. **Exact $21\times 21$ gauge EWPO:** $|\xi_{LR}|$, $|\zeta_{LR}|$, and $|\Delta\rho|$ are all $\le 4.03\times 10^{-10}$ even at `BM-LOW` (matching the analytic $\xi_{LR}$ formula to `< 1.3e-16`).
+4. **Exact Rinaldi et al. (2019, Table V) $d=9$ $n\text{--}\bar{n}$ matching (LO + 1-loop QCD RG $\gamma_{Q_1}^{(0)} = +4$):**
+   Using the exact $SU(4)_C\times SU(2)_R$ invariant $\mathcal{O}_{\Delta 4}$ (gauge-invariant to `1.72e-15`, Clebsch $+16:-8$) and the exact Rinaldi et al. (2019, Phys. Rev. D 99, 074510, Table V) isospin decomposition
+   \[
+   Q_1 = -\tfrac{4}{3}(O^2_{RRR} - O^1_{RRR}), \quad
+   Q_4 = -\tfrac{4}{5}(O^1_{RRR} + 4 O^2_{RRR})
+   \;\Longleftrightarrow\;
+   O^1_{RRR} = \tfrac{3}{5}Q_1 - \tfrac{1}{4}Q_4,\quad
+   O^2_{RRR} = -\tfrac{3}{20}Q_1 - \tfrac{1}{4}Q_4,
+   \]
+   with $\langle\bar{n}|Q_1|n\rangle = -4.6\times 10^{-4}\text{ GeV}^6$ and $\langle\bar{n}|Q_4|n\rangle = 0$ (exact $-4:1$ isospin ratio $\langle\bar{n}|O^1_{RRR}|n\rangle / \langle\bar{n}|O^2_{RRR}|n\rangle = -4.0$) and 1-loop QCD RG factor $\eta_{\rm QCD}(v_R \to 2\text{ GeV}) = 0.624 / 0.573 / 0.527$ at `BM-LOW` / `BM-GUT` / `BM-LR`. Explicitly noting that $\lambda_{\Delta 4} = 1$ **violates $\Delta_R$ quartic boundedness** at $\lambda_\Delta = 0.03$ ($|\lambda_{\Delta 4}|_{\rm stab, ray} = 0.24$, $|\lambda_{\Delta 4}|_{\rm stab, global} = 0.132$), we evaluate $\tau_{n\bar{n}}$ at the stability cap $|\lambda_{\Delta 4}|_{\rm stab, global} = 0.132$:
+
+| Observable (compared cleanly at 1 TeV UTfit / 2 GeV lattice) | Experimental bound | `BM-LOW` (`gen`) | `BM-GUT` (`gen`) | `BM-LR` (`gen` / `min`) | Status |
 |---|---|---:|---:|---:|---|
-| $|\operatorname{Im} C_4^K(\mu=2\text{ GeV})|$ [GeV$^{-2}$] | $< 1.8\times 10^{-17}$ (UTfit) | $2.43\times 10^{-22}$ | $2.39\times 10^{-26}$ | $7.93\times 10^{-30}$ / $8.07\times 10^{-33}$ | **PASS** |
-| $|C_4^{B_d}(v_R)|$ [GeV$^{-2}$] | $< 2.2\times 10^{-13}$ (UTfit) | $1.67\times 10^{-21}$ | $2.27\times 10^{-26}$ | $7.37\times 10^{-32}$ / $1.71\times 10^{-31}$ | **PASS** |
-| $|C_4^{B_s}(v_R)|$ [GeV$^{-2}$] | $< 1.0\times 10^{-11}$ (UTfit) | $2.53\times 10^{-19}$ | $6.43\times 10^{-25}$ | $3.29\times 10^{-32}$ / $1.12\times 10^{-30}$ | **PASS** |
-| $|C_4^D(v_R)|$ [GeV$^{-2}$] | $< 4.8\times 10^{-14}$ (UTfit) | $7.49\times 10^{-23}$ | $2.01\times 10^{-26}$ | $4.09\times 10^{-30}$ / $2.77\times 10^{-32}$ | **PASS** |
-| $|C_5^{K, W_R}|$ box [GeV$^{-2}$] | $< 5.2\times 10^{-17}$ (UTfit) | $4.21\times 10^{-29}$ | $1.52\times 10^{-34}$ | $5.41\times 10^{-42}$ / $3.14\times 10^{-37}$ | **PASS** |
-| $|\xi_{LR}|$, $|\zeta_{LR}|$, $|\Delta\rho|$ | $< 4\times 10^{-3}, 10^{-3}, 6\times 10^{-4}$ | $3.99\times 10^{-10}$, $1.68\times 10^{-11}$, $2.55\times 10^{-10}$ | $6.48\times 10^{-16}$, $5.11\times 10^{-17}$, $5.6\times 10^{-16}$ | $1.08\times 10^{-23}$, $1.72\times 10^{-24}$, $<10^{-16}$ | **PASS** |
-| $\tau_{n\bar{n}}$ (`PS1-MM` / if $\lambda_{\Delta 4}=1$) [s] | $> 4.7\times 10^8$ s | $\infty$ / $4.70\times 10^{11}$ ($|\lambda_{\Delta 4}|_{\max}=999$) | $\infty$ / $9.88\times 10^{25}$ | $\infty$ / $1.58\times 10^{45}$ / $1.58\times 10^{49}$ | **PASS** |
+| $|\operatorname{Im} C_4^K(1\text{ TeV})|$ [GeV$^{-2}$] | $< 1.8\times 10^{-17}$ (UTfit) | $2.58\times 10^{-21}$ | $2.53\times 10^{-25}$ | $8.40\times 10^{-29}$ / $8.54\times 10^{-32}$ | **PASS** |
+| $|C_2^K(1\text{ TeV})|$ [GeV$^{-2}$] | $< 1.2\times 10^{-17}$ (UTfit) | $2.40\times 10^{-31}$ | $2.75\times 10^{-40}$ | $1.03\times 10^{-44}$ / $4.09\times 10^{-48}$ | **PASS** |
+| $|C_4^{B_d}(1\text{ TeV})|$ [GeV$^{-2}$] | $< 2.2\times 10^{-13}$ (UTfit) | $1.17\times 10^{-19}$ | $2.22\times 10^{-24}$ | $1.01\times 10^{-29}$ / $2.35\times 10^{-29}$ | **PASS** |
+| $|C_4^{B_s}(1\text{ TeV})|$ [GeV$^{-2}$] | $< 1.0\times 10^{-11}$ (UTfit) | $1.78\times 10^{-17}$ | $6.31\times 10^{-23}$ | $4.52\times 10^{-30}$ / $1.53\times 10^{-28}$ | **PASS** |
+| $|C_4^D(1\text{ TeV})|$ [GeV$^{-2}$] | $< 4.8\times 10^{-14}$ (UTfit) | $5.25\times 10^{-21}$ | $1.98\times 10^{-24}$ | $5.61\times 10^{-28}$ / $3.81\times 10^{-30}$ | **PASS** |
+| $|C_4^{K, W_R}(1\text{ TeV})|$ box [GeV$^{-2}$] | $< 1.8\times 10^{-17}$ (UTfit) | $3.08\times 10^{-26}$ | $1.99\times 10^{-31}$ | $1.06\times 10^{-38}$ / $1.64\times 10^{-34}$ | **PASS** |
+| $|\xi_{LR}|$, $|\zeta_{LR}|$, $|\Delta\rho|$ | $< 4\times 10^{-3}, 10^{-3}, 6\times 10^{-4}$ | $4.03\times 10^{-10}$, $1.58\times 10^{-11}$, $2.55\times 10^{-10}$ | $6.52\times 10^{-16}$, $4.97\times 10^{-17}$, $6.7\times 10^{-16}$ | $1.08\times 10^{-23}$, $1.71\times 10^{-24}$, $<10^{-15}$ | **PASS** |
+| $\tau_{n\bar{n}}$ (`PS1-MM` / at $|\lambda_{\Delta 4}|_{\rm stab}=0.132$) [s] | $> 4.7\times 10^8$ s | $\infty$ / $3.87\times 10^{12}$ | $\infty$ / $8.87\times 10^{26}$ | $\infty$ / $1.55\times 10^{46}$ / $1.51\times 10^{50}$ | **PASS** |
 
-**Honest TP-00 grade for `LAB-02`:** Upgraded from **`1 / PARTIAL`** to **`2 / PASS AT TREE-LEVEL SMEFT + 1-LOOP BOX LEVEL`** (together with Phase 3's Valencia–Willenbrock $K_L/B_s \to \mu e$, MEG II $\mu\to e\gamma$, and perturbative $3B+L$ proton stability; full 1-loop $\mu\to e\gamma$ dipole matching remains a future refinement).
+**Honest TP-00 grade for `LAB-02`:** **`1 / PARTIAL — TREE-LEVEL SMEFT & BOX CHECKS`** (full 1-loop SMEFT, $\mu\to e\gamma$ dipole matching, and global flavour likelihood remain **OPEN**).
 
 ---
 
-## 5. Gate `COS-01` — Numerical Boltzmann Leptogenesis ODEs & Resonant Witnesses
+## 5. Gate `COS-01` — Consistent-Sign Boltzmann Leptogenesis ODEs & Resonant Witnesses
 
-Integrating the exact Bessel-$K_1, K_2$ Boltzmann equations (`scipy.special.kn`, Radau stiff solver) for both unflavored $(N_{N_1}, N_{B-L})$ and 3-flavor $(N_{N_1}, N_{\Delta_e}, N_{\Delta_\mu}, N_{\Delta_\tau})$ (with exact Abada et al. / Nardi et al. spectator $A$-matrix and verified sum rule $\left|\sum_\alpha \epsilon_{1\alpha} - \epsilon_1\right| < 3\times 10^{-16}$):
+All three leptogenesis audit bugs are fixed:
+1. **Consistent baryon sign:** With $\epsilon_i = [\Gamma(N_i \to \ell H) - \Gamma(N_i \to \bar{\ell}\bar{H})]/\Gamma_{\rm tot}$ and $\frac{dN_{B-L}}{dz} = -\epsilon_i D_i(N_{N_i} - N_{N_i}^{\rm eq}) - \text{washout}$, sphaleron conversion gives **$\eta_B = +\frac{28}{79}\frac{3}{4}\frac{g_{*s,0}}{g_{*s,{\rm SM}}} N_{B-L}^{\rm final}$** (removing the erroneous second minus sign). Both resonant witnesses refit $\omega_{12} = 0.5 - 0.4i$ so physical $N_{B-L}^{\rm final} > 0$ and $\eta_B = +6.120\times 10^{-10} > 0$.
+2. **Exact Onsager-symmetric spectator + Higgs-asymmetry washout:** Using the exact chemical-equilibrium matrix $A_{\rm eff} = A_{\rm lep} + \mathbf{1}(C_H/2)^T$ in doublet normalization (`[[-514, -40, -40], ...]/711` for $T < 10^5\text{ GeV}$ and exact symmetric `358`/`537` matrix for $10^5 \le T < 10^9\text{ GeV}$, symmetry error `1.39e-17`).
+3. **Actual reheating start $z_{\rm rh} = M_1 / T_{\rm rh} = 0.2$:** Resonant ODEs now begin at the actual declared $z_{\rm rh} = 0.2$ ($T_{\rm rh} = 5 M_1 < v_R$) with zero initial $N_{1,2}$ abundance (and thermal-initial comparison recorded: `0.30%–0.39%` difference in strong washout):
 
-| Witness | $M_{R1}$ [GeV] | $K_1$ | $\kappa_f$ (unfl.) | $|\eta_B|$ (unfl.) | $|\eta_B|$ (3-flavor) | Status vs $\eta_B^{\rm obs}=6.12\times 10^{-10}$ |
+| Witness | $M_{R1}$ [GeV] | $K_1$ | $\kappa_f$ (unfl.) | $\eta_B$ (unfl.) | $\eta_B$ (3-flavor) | Status vs $\eta_B^{\rm obs}=+6.12\times 10^{-10}$ |
 |---|---:|---:|---:|---:|---:|---|
-| Vanilla `BM-LR` (`PS1-EW-min`) | $6.80\times 10^9$ | 27.1 | $9.28\times 10^{-3}$ | $1.70\times 10^{-11}$ | $5.27\times 10^{-10}$ | $36.0\times$ short (unfl.); $1.16\times$ short (3-fl.) |
-| Vanilla `BM-LR` (`PS1-EW-gen`) | $5.43\times 10^{12}$ | 46.1 | $4.96\times 10^{-3}$ | $2.58\times 10^{-9}$ | $2.32\times 10^{-8}$ | Exceeds $\eta_B^{\rm obs}$ (strong washout verified) |
-| Vanilla `BM-GUT` (`PS1-EW-gen`) | $7.82\times 10^8$ | 44.7 | $5.15\times 10^{-3}$ | $3.73\times 10^{-13}$ | $3.38\times 10^{-12}$ | **$1639\times$ short (unfl.); $181\times$ short (3-fl.)** |
-| Vanilla `BM-LOW` (`PS1-EW-gen`) | $1.07\times 10^6$ | 42.7 | $5.42\times 10^{-3}$ | $5.14\times 10^{-16}$ | $4.69\times 10^{-15}$ | **$1.19\times 10^6\times$ short (unfl.); $1.31\times 10^5\times$ short (3-fl.)** |
-| **Resonant `BM-GUT` (`PS1-EW-gen`)** | $1.00\times 10^8$ ($\delta_M = 6.83\times 10^{-5}$) | 24.9 | coupled $N_1,N_2$ | $7.04\times 10^{-11}$ | **$6.120\times 10^{-10}$** | **EXACT MATCH** ($T_{\rm rh}=5\times 10^8 < v_R$) |
-| **Resonant `BM-LOW` (`PS1-EW-gen`)** | $2.00\times 10^5$ ($\delta_M = 1.38\times 10^{-7}$) | 23.8 | coupled $N_1,N_2$ | $6.99\times 10^{-11}$ | **$6.120\times 10^{-10}$** | **EXACT MATCH** ($T_{\rm rh}=10^6 < v_R$) |
+| Vanilla `BM-LR` (`PS1-EW-min`) | $6.80\times 10^9$ | 27.1 | $9.28\times 10^{-3}$ | $+1.70\times 10^{-11}$ | $+2.81\times 10^{-10}$ | $36.0\times$ short (unfl.); $2.18\times$ short (3-fl.) |
+| Vanilla `BM-LR` (`PS1-EW-gen`) | $5.43\times 10^{12}$ | 46.1 | $4.96\times 10^{-3}$ | $+2.58\times 10^{-9}$ | $+1.09\times 10^{-8}$ | Exceeds $\eta_B^{\rm obs}$ (strong washout verified) |
+| Vanilla `BM-GUT` (`PS1-EW-gen`) | $7.82\times 10^8$ | 44.7 | $5.15\times 10^{-3}$ | $+3.73\times 10^{-13}$ | $+1.58\times 10^{-12}$ | **$1639\times$ short (unfl.); $387\times$ short (3-fl.)** |
+| Vanilla `BM-LOW` (`PS1-EW-gen`) | $1.07\times 10^6$ | 42.7 | $5.42\times 10^{-3}$ | $+5.14\times 10^{-16}$ | $+2.19\times 10^{-15}$ | **$1.19\times 10^6\times$ short (unfl.); $2.80\times 10^5\times$ short (3-fl.)** |
+| **Resonant `BM-GUT` (`PS1-EW-gen`)** | $1.00\times 10^8$ ($\delta_M = 6.19\times 10^{-5}$) | 24.9 | coupled $N_1,N_2$ | $+1.71\times 10^{-10}$ | **$+6.120\times 10^{-10}$** | **EXACT MATCH** ($z_{\rm rh}=0.2$, $T_{\rm rh}=5\times 10^8 < v_R$) |
+| **Resonant `BM-LOW` (`PS1-EW-gen`)** | $2.00\times 10^5$ ($\delta_M = 1.25\times 10^{-7}$) | 23.8 | coupled $N_1,N_2$ | $+1.71\times 10^{-10}$ | **$+6.120\times 10^{-10}$** | **EXACT MATCH** ($z_{\rm rh}=0.2$, $T_{\rm rh}=10^6 < v_R$) |
 
-Both resonant `PS1-EW-gen` witnesses are constructed via explicit Casas–Ibarra matrices plugged into the exact 4-Yukawa inversion, verify all 18 SM+neutrino observables (direct $2\times 2$ contraction error $\le 2.3\times 10^{-12}$, charged-lepton-basis PMNS round-trip error $< 10^{-14}$), stay strictly perturbative ($\max\|Y\|_2 \le 2.03 < \sqrt{4\pi}$, $\|f_R\|_2 \le 0.39$), and satisfy $M_{R1} \approx M_{R2} < T_{\rm rh} < v_R$ so both $\pi_2(G_{\rm PS}/G_{\rm SM}) = \mathbb{Z}$ monopoles and $\pi_1(G_{\rm PS}/G_{\rm SM}) = \mathbb{Z}_2$ cosmic strings are inflated away.
+Both resonant `PS1-EW-gen` witnesses reproduce all 18 SM+neutrino observables (direct $2\times 2$ contraction error $\le 2.18\times 10^{-12}$, charged-lepton-basis PMNS round-trip error $< 10^{-14}$), stay strictly perturbative ($\max\|Y\|_2 \le 2.03 < \sqrt{4\pi}$, $\|f_R\|_2 \le 0.39$), and satisfy $M_{R1}\approx M_{R2} < T_{\rm rh} < v_R$ so both $\pi_2(G_{\rm PS}/G_{\rm SM})=\mathbb{Z}$ monopoles and $\pi_1(G_{\rm PS}/G_{\rm SM})=\mathbb{Z}_2$ strings are diluted.
 
-**Honest remaining limitations recorded under `COS-01`:**
-1. Resonant baryogenesis at `BM-GUT` / `BM-LOW` requires quasi-degenerate heavy neutrinos with explicit fine-tuning $\delta_M = (M_{R2}-M_{R1})/M_{R1} \simeq 6.83\times 10^{-5}$ (`BM-GUT`, $\sim 1.5\times 10^4$ tuning) and $1.38\times 10^{-7}$ (`BM-LOW`, $\sim 7.2\times 10^6$ tuning), though still well outside the unitarity pole ($\delta_M / (\Gamma_1/M_1) \sim 2\times 10^4$).
-2. **Dark matter remains `OPEN`**: bare `PS1-EW` contains no stable dark-matter particle without adding an extra stabilizing symmetry or multiplet.
+**Honest remaining limitations recorded under `COS-01` (withdrawing any "baryogenesis closed" claim):**
+1. Classical rate-equation resonant witnesses require explicit degeneracy tuning $\delta_M = 6.19\times 10^{-5}$ (`BM-GUT`, $\sim 1.6\times 10^4$) and $1.25\times 10^{-7}$ (`BM-LOW`, $\sim 8.0\times 10^6$), and omit $\Delta L = 1$ scatterings, thermal masses, and full quantum density-matrix transport for quasi-degenerate $N_1, N_2$.
+2. **BBN, recombination/CMB, and dark matter remain honestly `OPEN`** (bare `PS1-EW` contains no stable dark-matter particle without adding an extra stabilizing symmetry or multiplet).
 
-**Honest TP-00 grade for `COS-01`:** Remains **`1 / PARTIAL`** (baryogenesis closed via resonant 3-flavor Boltzmann witnesses with $T_{\rm rh} < v_R$; dark matter honestly `OPEN`).
+**Honest TP-00 grade for `COS-01`:** **`1 / PARTIAL — RESONANT LEPTOGENESIS WITNESS; BBN/CMB/DM OPEN`**.
 
 ---
 
@@ -172,4 +193,4 @@ python code/verify_phase4_ew_closure.py --root .
 pytest code/tests -v
 ```
 
-All Phase 4 computations live in `code/verify_phase4_ew_closure.py`, unit tests in `code/tests/test_phase4_ew_closure.py`, machine-readable outputs in `results/phase4_closure_results.json`, and the concise summary in `results/phase4_closure_summary.md`.
+All Phase 4 computations live in `code/verify_phase4_ew_closure.py`, unit tests (including explicit hostile-audit regressions) in `code/tests/test_phase4_ew_closure.py`, machine-readable outputs in `results/phase4_closure_results.json`, and the concise summary in `results/phase4_closure_summary.md`.
