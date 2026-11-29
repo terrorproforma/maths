@@ -1200,8 +1200,8 @@
       "K_Im_C4": 1.8e-17,
       "K_Re_C5": 1e-14,
       "K_Im_C5": 5.2e-17,
-      "K_Re_C2": 2.4e-15,
-      "K_Im_C2": 1.2e-17,
+      "K_Re_C2": 1.8e-14,
+      "K_Im_C2": 6.2e-17,
       "Bd_abs_C4": 2.2e-13,
       "Bs_abs_C4": 1e-11,
       "D_abs_C4": 4.8e-14,
@@ -1224,10 +1224,10 @@
     },
     "wl_wr_box_dimensional_sanity_check": {
       "manifest_LRSM_M_WR_3TeV_C4_K_MW_GeV_m2": [
-        3.922188110096961e-15,
-        1.3085231279026455e-16
+        -1.505863987768249e-14,
+        5.16968655009253e-16
       ],
-      "abs_C4_K_3TeV_GeV_m2": 3.924370255053482e-15,
+      "abs_C4_K_3TeV_GeV_m2": 1.506751112679169e-14,
       "expected_order_GeV_m2": "O(few x 10^-15 GeV^-2), matching the classic Beall-Bander-Soni ~3 TeV Delta M_K bound",
       "dimensional_sanity_pass": true
     },
@@ -1405,18 +1405,18 @@
           "Z_R_tree_FCNC_GIM_residual": 1.1102230246251565e-15,
           "W_L_W_R_box_operator": "Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) [Blanke et al. arXiv:1111.5014 Sec. 3.3.1]",
           "W_L_W_R_box_C4_K_at_MW_GeV_m2": [
-            -3.938624533795275e-26,
-            -1.6786917956138333e-26
+            1.206560068201103e-23,
+            1.2877394579240818e-23
           ],
-          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 4.2814447751752266e-26,
+          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 1.7646699718848444e-23,
           "W_L_W_R_box_C4_K_at_1TeV_UTfit_GeV_m2": [
-            -2.8311589404358995e-26,
-            -1.2066758952544356e-26
+            2.3561667529571445e-23,
+            2.5146936130212335e-23
           ],
-          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 3.0775847124324974e-26,
+          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 3.446042039080545e-23,
           "W_L_W_R_box_C4_K_at_2GeV_GeV_m2": [
-            -8.909122640171746e-26,
-            -3.7971812123361796e-26
+            7.414411908488085e-23,
+            7.9132660059747e-23
           ],
           "bounds_pass_at_1TeV_UTfit": {
             "K_Re_C4": true,
@@ -1650,18 +1650,18 @@
           "Z_R_tree_FCNC_GIM_residual": 8.881784197001252e-16,
           "W_L_W_R_box_operator": "Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) [Blanke et al. arXiv:1111.5014 Sec. 3.3.1]",
           "W_L_W_R_box_C4_K_at_MW_GeV_m2": [
-            -2.5518913957891976e-31,
-            -1.0905611567264031e-31
+            3.0472838321221395e-29,
+            3.275264654277241e-29
           ],
-          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 2.7751528484866143e-31,
+          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 4.473622392320434e-29,
           "W_L_W_R_box_C4_K_at_1TeV_UTfit_GeV_m2": [
-            -1.834348534169155e-31,
-            -7.839162993236359e-32
+            8.529617569804005e-29,
+            9.167756100168042e-29
           ],
-          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 1.9948331532120155e-31,
+          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 1.2522065636278925e-28,
           "W_L_W_R_box_C4_K_at_2GeV_GeV_m2": [
-            -5.772348497402307e-31,
-            -2.466836584324214e-31
+            2.6841096032371653e-28,
+            2.8849197501785036e-28
           ],
           "bounds_pass_at_1TeV_UTfit": {
             "K_Re_C4": true,
@@ -1895,18 +1895,18 @@
           "Z_R_tree_FCNC_GIM_residual": 4.440892098500626e-16,
           "W_L_W_R_box_operator": "Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) [Blanke et al. arXiv:1111.5014 Sec. 3.3.1]",
           "W_L_W_R_box_C4_K_at_MW_GeV_m2": [
-            -1.3598677268379517e-38,
-            -5.817569382517156e-39
+            8.867576096711599e-37,
+            9.61287477396372e-37
           ],
-          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 1.4790812586532996e-38,
+          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 1.3078274628209905e-36,
           "W_L_W_R_box_C4_K_at_1TeV_UTfit_GeV_m2": [
-            -9.774990328762394e-39,
-            -4.181780575323994e-39
+            3.538899031244889e-36,
+            3.8363350766929475e-36
           ],
-          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 1.063192008564565e-38,
+          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 5.219317309190034e-36,
           "W_L_W_R_box_C4_K_at_2GeV_GeV_m2": [
-            -3.076004896850779e-38,
-            -1.3159273917031766e-38
+            1.1136247078975867e-35,
+            1.2072222155704149e-35
           ],
           "bounds_pass_at_1TeV_UTfit": {
             "K_Re_C4": true,
@@ -2137,18 +2137,18 @@
           "Z_R_tree_FCNC_GIM_residual": 8.881784197001252e-16,
           "W_L_W_R_box_operator": "Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) [Blanke et al. arXiv:1111.5014 Sec. 3.3.1]",
           "W_L_W_R_box_C4_K_at_MW_GeV_m2": [
-            1.8126192644094768e-34,
-            -1.3947183251767506e-34
+            1.0562452409316e-33,
+            -1.1287047993521654e-33
           ],
-          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 2.2871003048166018e-34,
+          "W_L_W_R_box_abs_C4_K_at_MW_GeV_m2": 1.5458423377147057e-33,
           "W_L_W_R_box_C4_K_at_1TeV_UTfit_GeV_m2": [
-            1.3029455313665548e-34,
-            -1.0025503121286322e-34
+            4.215295385258686e-33,
+            -4.504469177851301e-33
           ],
-          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 1.6440116137233616e-34,
+          "W_L_W_R_box_abs_C4_K_at_1TeV_UTfit_GeV_m2": 6.169194255265071e-33,
           "W_L_W_R_box_C4_K_at_2GeV_GeV_m2": [
-            4.100123580706189e-34,
-            -3.1548365427768093e-34
+            1.3264738696032924e-32,
+            -1.4174714023004337e-32
           ],
           "bounds_pass_at_1TeV_UTfit": {
             "K_Re_C4": true,
@@ -2513,7 +2513,7 @@
     "topological_defects": "pi_2(G_PS/G_SM) = Z doubly-charged monopoles and pi_1(G_PS/G_SM) = Z_2 cosmic strings both require T_rh < v_R; satisfied by the resonant BM-GUT and BM-LOW witnesses (T_rh = 5 M_1 < v_R)."
   },
   "gate_verdicts": {
-    "NP-02": "1 / PARTIAL \u2014 BRANCH-CONDITIONAL TREE-LEVEL 188D BOUNDED (balanced 3-kernel positive-portal lambda_hDelta=+0.06 with heavy mass^2=0.006-0.012 v_R^2 PROVES 188-field quartic boundedness c_min=+0.04335>0 everywhere in R^188 and excludes deeper r=0/188D minima at BM-LOW and BM-GUT; BM-LR is 188D bounded below but metastable with no tree-level critical-point barrier, S_E~3050 retracted; sub-Planckian O(128)/gauge-trace Landau poles, 138-parameter RGEs, and 188D 1-loop stability remain OPEN)",
+    "NP-02": "1 / PARTIAL \u2014 BRANCH-CONDITIONAL TREE-LEVEL 188D BOUNDED (balanced 3-kernel positive-portal lambda_hDelta=+0.06 with heavy mass^2=0.006-0.012 v_R^2 PROVES 188-field quartic boundedness c_min=+0.04335>0 everywhere in R^188, excludes deeper r=0 bare-mass minima, and finds no deeper minimum across the 1042-ray 188D search at BM-LOW and BM-GUT; unrestricted non-convex 188D global-minimum proof remains OPEN; BM-LR central is 188D bounded below with a deeper r=0 minimum and no tree-level critical-point barrier, S_E~3050 retracted; sub-Planckian Landau poles, 138-parameter RGEs, and 188D 1-loop stability remain OPEN)",
     "PERT-01": "1 / PARTIAL \u2014 TREE-LEVEL LOCAL SPECTRUM VERIFIED (single consistent benchmark potential shared with NP-02; raw 188x188 Hessian at Probe-1e5 & BM-LOW and exact Ward-identity 175x175 + 13x13 Haynsworth inertia across BM-LOW, BM-GUT, BM-LR(-2sigma) compute (n_neg,n_zero,n_pos)=(0,12,176) directly with zero hardcoded literals; loop-level pole-mass/unitarity closure remains OPEN)",
     "LAB-01": "1 / PARTIAL \u2014 DECOUPLING & CALIBRATED HIGGS (single light SM-like Higgs doublet with v_EW^2/v_R^2 <= 6e-10 decoupling; global EW/Higgs likelihood and EW-scale pole running remain OPEN)",
     "LAB-02": "1 / PARTIAL \u2014 TREE-LEVEL SMEFT & BOX CHECKS (exact mixed 6-eigenstate heavy neutral Higgs Delta F=2 matching + 1-loop QCD RG for C_4, C_2, C_3 compared cleanly at 1 TeV UTfit scale, exact Z_R GIM, exact Blanke/BBS W_L-W_R box onto Q_4 with GeV^-2 dimension, exact 21x21 gauge EWPO, and exact Rinaldi 2019 Q_1/Q_4 n-nbar matching with -4:1 isospin ratio & |lam_Delta4|_stab cap all pass; full 1-loop SMEFT / mu->e gamma dipole & global flavour likelihood remain OPEN)",

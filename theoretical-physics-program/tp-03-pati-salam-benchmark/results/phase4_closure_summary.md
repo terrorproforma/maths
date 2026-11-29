@@ -33,7 +33,7 @@
    - Contracting the **6 actual diagonalized mixed heavy neutral scalar eigenvectors** + 1-loop QCD RG for $(C_4, C_5)$ AND $(C_2, C_3), (\tilde{C}_2, \tilde{C}_3)$ evaluated cleanly at the **1 TeV UTfit scale** (no scale mixing):
      - `BM-LOW`: $|\operatorname{Im} C_4^K(1\text{ TeV})| = 2.58e-21\text{ GeV}^{-2}$ ($< 1.8\times 10^{-17}$), $|C_2^K(1\text{ TeV})| = 2.40e-31\text{ GeV}^{-2}$ ($< 1.2\times 10^{-17}$), $Z_R$ GIM residual `1.11e-15`.
    - **Exact Blanke et al. (arXiv:1111.5014 §3.3.1) $W_L$–$W_R$ box onto $Q_4 = Q_2^{LR}$ ($\mathrm{GeV}^{-2}$):**
-     dimensional check at manifest-LRSM $M_{W_R} = 3\text{ TeV}$ gives $|C_4^{K, W_R}(M_W)| = 3.92e-15\text{ GeV}^{-2}$ (matching the classic $\sim 3\text{ TeV}$ BBS bound); at `BM-LOW` $|C_4^{K, W_R}(1\text{ TeV})| = 3.08e-26\text{ GeV}^{-2}$.
+     dimensional check at manifest-LRSM $M_{W_R} = 3\text{ TeV}$ gives $|C_4^{K, W_R}(M_W)| = 1.51e-14\text{ GeV}^{-2}$ (matching the classic $\sim 3\text{ TeV}$ BBS bound); at `BM-LOW` $|C_4^{K, W_R}(1\text{ TeV})| = 3.45e-23\text{ GeV}^{-2}$.
    - **Exact Rinaldi et al. (2019, Table V) $d=9$ $n\text{--}\bar{n}$ matching (LO + 1-loop QCD RG $\gamma_{Q_1}^{(0)}=+4$):**
      exact $Q_1, Q_4$ decomposition ($\langle\bar{n}|O^1_{RRR}|n\rangle / \langle\bar{n}|O^2_{RRR}|n\rangle = -4:1$, $\eta_{\rm QCD}(\text{BM-LOW}) = 0.624$); noting $\lambda_{\Delta 4}=1$ violates $\Delta_R$ quartic boundedness ($|\lambda_{\Delta 4}|_{\rm stab,global} = 0.132$), at `BM-LOW` $\tau_{n\bar{n}}(|\lambda_{\Delta 4}|_{\rm stab}) = 3.87e+12$ s ($> 4.7\times 10^8$ s; $\infty$ in `PS1-MM`).
 

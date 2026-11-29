@@ -424,6 +424,33 @@ class AnankeV5Tests(unittest.TestCase):
         self.assertTrue(res_non_vt["converged"])
         self.assertAlmostEqual(float(res_non_vt["exact_ratio"]), 1.0, places=6)
 
+        # (e) Codex Round-2 regression: catastrophic float64 cancellation in LinearProcess
+        #     ((2^53, 0.3, -2^53) cyclic shift has exact constant behavior 0.3 -> 1 state suffices!)
+        from ananke.process import LinearProcess
+        import sys
+
+        lp_cancel = LinearProcess(
+            alphabet=("x",),
+            initial=np.array([float(1 << 53), 0.3, -float(1 << 53)], dtype=float),
+            transitions={"x": np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=float)},
+            final=np.array([1.0, 1.0, 1.0], dtype=float),
+        )
+        c_cancel_st = certify_dynamical_staircase_noiseless(
+            lp_cancel, max_length=2, max_prefix_length=2, use_dynamical=False, max_total_nodes=200
+        )
+        c_cancel_dyn = certify_dynamical_staircase_noiseless(
+            lp_cancel, max_length=2, max_prefix_length=2, use_dynamical=True, max_total_nodes=200
+        )
+        self.assertEqual(c_cancel_st.certified_classical_state_lower_bound, 1)
+        self.assertEqual(c_cancel_dyn.certified_classical_state_lower_bound, 1)
+
+        # (f) Codex Round-2 regression: [[float_max, float_max]] default SVD must not overflow
+        fmax = sys.float_info.max
+        svd_big = certify_singular_values_exact_interval(np.array([[fmax, fmax]], dtype=float), prec=32)
+        target_big = D.from_float(fmax) * D(2).sqrt()
+        self.assertLessEqual(D(svd_big.certified_lower_bounds_decimal[0]), target_big)
+        self.assertGreaterEqual(D(svd_big.certified_upper_bounds_decimal[0]), target_big)
+
 
 if __name__ == "__main__":
     unittest.main()

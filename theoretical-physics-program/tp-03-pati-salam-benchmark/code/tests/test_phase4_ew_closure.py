@@ -172,11 +172,34 @@ class Phase4ClosureTests(unittest.TestCase):
             self.assertLess(abs(g21["M_Z_GeV"] - g21["M_Z_SM_tree_GeV"]) / g21["M_Z_SM_tree_GeV"], 1.0e-6)
 
     def test_codex_regression_lab02_wl_wr_box_dimension_mixed_eigvecs_and_rinaldi_nnbar(self):
-        # Codex FATAL #3 regression: W_L-W_R box exact dimension GeV^-2 & BBS ~3 TeV benchmark + 1/M_WR^2 scaling!
+        # Codex Round-1 & Round-2 regression: exact Blanke et al. (arXiv:1111.5014 Eqs. 3.6 & 3.10-3.14)
+        # W_L-W_R box in GeV^-2 verified directly against independent scipy.integrate.quad (real & imag signs!)
+        import scipy.integrate as spi
+        from verify_phase4_ew_closure import GF_GEV_M2, MT_CENTRAL_GEV, MW_GEV
+
         V_ckm = standard_unitary_3x3(0.22736, 0.04183, 0.00369, 1.144)
+        c4_3T_mu0 = compute_wl_wr_box_C4_K(3000.0, 0.65, 0.65, V_ckm, V_ckm, mu_GeV=0.0)
         c4_3T = compute_wl_wr_box_C4_K(3000.0, 0.65, 0.65, V_ckm, V_ckm)
         c4_6T = compute_wl_wr_box_C4_K(6000.0, 0.65, 0.65, V_ckm, V_ckm)
-        self.assertGreater(abs(c4_3T), 1.0e-15)
+
+        # Independent numerical quadrature reference for m_u = 0 at M_WR = 3 TeV:
+        beta_ref = (MW_GEV / 3000.0) ** 2
+        x_ref = {1: (1.27 / MW_GEV) ** 2, 2: (MT_CENTRAL_GEV / MW_GEV) ** 2}
+        pref_ref = ((GF_GEV_M2**2) * (MW_GEV**2) / (2.0 * math.pi**2)) * beta_ref
+        c4_quad = 0.0 + 0.0j
+        for i_u in (1, 2):
+            for j_u in (1, 2):
+                lam_LR = V_ckm[i_u, 1].conjugate() * V_ckm[i_u, 0]
+                lam_RL = V_ckm[j_u, 1].conjugate() * V_ckm[j_u, 0]
+                i1_q, _ = spi.quad(lambda u: -u / ((u + x_ref[i_u]) * (u + x_ref[j_u]) * (u + 1.0) * (beta_ref * u + 1.0)), 0.0, np.inf, epsrel=1e-11)
+                i2_q, _ = spi.quad(lambda u: (u * u) / ((u + x_ref[i_u]) * (u + x_ref[j_u]) * (u + 1.0) * (beta_ref * u + 1.0)), 0.0, np.inf, epsrel=1e-11)
+                c4_quad += pref_ref * lam_LR * lam_RL * math.sqrt(x_ref[i_u] * x_ref[j_u]) * (
+                    (4.0 + beta_ref * x_ref[i_u] * x_ref[j_u]) * i1_q - (1.0 + beta_ref) * i2_q
+                )
+        self.assertLess(c4_3T_mu0.real, 0.0)
+        self.assertGreater(c4_3T_mu0.imag, 0.0)
+        self.assertLess(abs(c4_3T_mu0 - c4_quad) / abs(c4_quad), 1.0e-7)
+        self.assertGreater(abs(c4_3T), 1.0e-14)
         self.assertLess(abs(c4_3T), 2.0e-14)
         # Doubling M_WR reduces |C4| by roughly 4x (modulo ln(1/beta) shift)
         ratio = abs(c4_3T) / abs(c4_6T)

@@ -1029,7 +1029,11 @@ def exact_symmetry_reduced_linear_witness_supremum(
     vertex_transitive: bool = False,
     max_iters: int = 80,
 ) -> dict[str, object]:
-    """Compute exact sup_W <W, H> / gamma_+(W) over symmetry-invariant W via cutting-plane LP.
+    """Compute sup_W <W, H> / gamma_+(W) over symmetry-invariant W via cutting-plane LP.
+
+    Uses an exact binary separation oracle paired with a floating-point HiGHS LP solver
+    (hence a numerical diagnostic unless verified independently in exact rational arithmetic,
+    as in ``hexagon_single_qubit_linear_witness``).
 
     By convexity of gamma_+(W) = max_{a, b in {0,1}} a^T W b, if H is invariant under a finite
     symmetry group G acting on rows and columns, the global supremum over ALL real matrices W

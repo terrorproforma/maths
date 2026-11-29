@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ANANKE — Interactive Visual Guide</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground);
+    line-height: 1.55;
+    font-size: 13.5px;
+  }
+  .shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 540px) {
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+  .tab-btn {
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 7px 6px;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .tab-btn:hover {
+    color: var(--foreground);
+    border-color: var(--ring, var(--primary));
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+
+  /* Chapter Cards */
+  .chapter { display: none; flex-direction: column; gap: 12px; }
+  .chapter.active { display: flex; }
+
+  .card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .badge {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+  }
+  .badge.ok {
+    background: var(--accent-surface, var(--secondary));
+    color: var(--success);
+    border-color: var(--success);
+  }
+
+  p { margin: 0 0 9px 0; }
+  p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted-foreground); font-size: 12.5px; }
+
+  /* Crisp Native HTML/CSS Math Typography (Zero raw TeX!) */
+  .m {
+    font-family: "Cambria Math", "STIX Two Text", "Times New Roman", serif;
+    font-variant-numeric: lining-nums;
+    font-size: 1.06em;
+    white-space: nowrap;
+  }
+  .m i { font-style: italic; }
+  .m .op { font-style: normal; font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.9em; }
+  .m sub, .m sup, .eq-row sub, .eq-row sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+  .m sup, .eq-row sup { top: -0.45em; }
+  .m sub, .eq-row sub { bottom: -0.22em; }
+
+  .eq-box {
+    background: var(--code-background, var(--secondary));
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 8px;
+    padding: 11px 14px;
+    margin: 10px 0;
+    overflow-x: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .eq-row {
+    display: block;
+    text-align: center;
+    font-family: "Cambria Math", "STIX Two Text", "Times New Roman", serif;
+    font-variant-numeric: lining-nums;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+  .eq-row i { font-style: italic; }
+  .eq-row .op { font-style: normal; font-family: var(--font-sans, system-ui, sans-serif); font-size: 13px; }
+  .eq-note {
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    line-height: 1.15;
+    font-size: 0.92em;
+  }
+  .frac .num {
+    padding: 0 4px 2px 4px;
+    border-bottom: 1.2px solid currentColor;
+  }
+  .frac .den {
+    padding: 2px 4px 0 4px;
+  }
+  .ceil {
+    font-size: 1.25em;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  /* Two-column layouts & Interactive Controls */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .grid-even {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 620px) {
+    .grid-2, .grid-even { grid-template-columns: 1fr; }
+  }
+
+  .callout {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  .callout strong { color: var(--foreground); }
+
+  .controls { display: flex; flex-direction: column; gap: 10px; }
+  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .ctrl-label strong {
+    color: var(--foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.pill {
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    cursor: pointer;
+  }
+  button.pill.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--code-background, var(--secondary));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .stat-k { font-size: 11px; color: var(--muted-foreground); }
+  .stat-v {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .ok-txt { color: var(--success); }
+  .bad-txt { color: var(--destructive); }
+  .info-txt { color: var(--info, var(--chart-2)); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-top: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; margin-top: 8px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--muted-foreground);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  td.num, th.num {
+    text-align: right;
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+
+  /* Footer pager */
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2px;
+  }
+  .pager-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .pager-btn:disabled { opacity: 0.4; cursor: default; }
+  .pager-ind { font-size: 11.5px; color: var(--muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP CHAPTER TABS -->
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="0">1. Black Box</button>
+    <button class="tab-btn" data-tab="1">2. Eigenvalues</button>
+    <button class="tab-btn" data-tab="2">3. B-Spline</button>
+    <button class="tab-btn" data-tab="3">4. Geometry &amp; v5</button>
+    <button class="tab-btn" data-tab="4">5. Scorecard</button>
+  </div>
+
+  <!-- ================= CHAPTER 1: THE BLACK BOX ================= -->
+  <section class="chapter active" data-ch="0">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Chapter 1 &mdash; The Core Question: How Many Classical States to Fake a Qubit?</h3>
+        <span class="badge">Operational Framework</span>
+      </div>
+      <p>
+        Imagine a sealed black box with a few buttons (say <span class="m"><i>x</i></span>, <span class="m"><i>y</i></span>, <span class="m"><i>z</i></span>) and a single indicator light that flashes <strong>1</strong> ("click") or <strong>0</strong> ("no click") when you press <em>Measure</em>. You do <strong>not</strong> assume quantum mechanics, Hilbert spaces, or equations of motion. You only run button sequences (&ldquo;words&rdquo; <span class="m"><i>w</i> &isin; &Sigma;<sup>*</sup></span>) many times and record the click probability:
+      </p>
+
+      <div class="eq-box">
+        <div class="eq-row">
+          <i>f</i>(<i>w</i>) &nbsp;=&nbsp; <span class="op">Pr</span>(1 &mid; <i>w</i>) &nbsp;&isin;&nbsp; [0, 1]
+        </div>
+        <div class="eq-note">Operational law: the click probability observed after applying gate sequence <i>w</i></div>
+      </div>
+
+      <p>
+        Now try to build a <strong>classical counterfeit</strong> with <span class="m"><i>N</i></span> hidden internal states (a Hidden Markov Model): an initial probability row vector <span class="m"><i>p</i> &isin; &Delta;<sub><i>N</i></sub></span>, one <span class="m"><i>N</i> &times; <i>N</i></span> row-stochastic transition matrix <span class="m"><i>M</i><sub><i>a</i></sub></span> per button (nonnegative entries, each row sums to 1), and a click-probability vector <span class="m"><i>e</i> &isin; [0, 1]<sup><i>N</i></sup></span>. Its output on word <span class="m"><i>w</i> = <i>a</i><sub>1</sub>&hellip;<i>a</i><sub><i>k</i></sub></span> is:
+      </p>
+
+      <div class="eq-box">
+        <div class="eq-row">
+          <i>g</i>(<i>w</i>) &nbsp;=&nbsp; <i>p</i> &middot; <i>M</i><sub><i>a</i><sub>1</sub></sub> <i>M</i><sub><i>a</i><sub>2</sub></sub> &hellip; <i>M</i><sub><i>a</i><sub><i>k</i></sub></sub> &middot; <i>e</i>
+        </div>
+        <div class="eq-row" style="font-size:13.5px;">
+          <i>C</i><sub>classical</sub>(<i>f</i>; &varepsilon;, <i>W</i>) &nbsp;:=&nbsp; <span class="op">inf</span>&thinsp;{ <i>N</i> &ge; 1 : &exist; <i>N</i>-state classical <i>g</i> with <span class="op">max</span><sub><i>w</i>&isin;<i>W</i></sub> |<i>f</i>(<i>w</i>) &minus; <i>g</i>(<i>w</i>)| &le; &varepsilon; }
+        </div>
+        <div class="eq-note"><b>Classical Counterfeit Complexity:</b> minimum classical memory <i>N</i> needed to match <i>f</i> within error &varepsilon; on word set <i>W</i></div>
+      </div>
+
+      <div class="callout">
+        <strong>Why this is hard (and surprising):</strong> A single qubit has quantum dimension only <span class="m"><i>C</i><sub>quantum</sub> = 2</span> (just two complex amplitudes!). Yet its Bloch vector rotates continuously on the unit sphere <span class="m"><i>S</i><sup>2</sup></span>, so forcing a finite-state classical Markov chain to mimic those exact probabilities requires far more than 2&mdash;in fact, <strong>arbitrarily many</strong>&mdash;classical states.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Interactive Lab &mdash; Press Buttons on the Qubit Black Box</h3>
+        <span class="badge ok">Live Bloch Simulator</span>
+      </div>
+      <div class="grid-2">
+        <div style="width:100%; max-width:290px; margin:0 auto;">
+          <svg id="blochSvg" viewBox="0 0 280 240" style="height:230px;"></svg>
+        </div>
+        <div class="controls">
+          <p class="muted">Click gates to append to word <span class="m"><i>w</i></span>. Each gate rotates the qubit's Bloch vector <span class="m"><i>r</i> &isin; <i>S</i><sup>2</sup></span>; measurement returns <span class="m"><i>f</i>(<i>w</i>) = (1 + <i>r</i> &middot; <i>m</i><sub>0</sub>) / 2</span>.</p>
+          <div class="btn-group">
+            <button class="pill active" id="btnX">+ Apply Gate x (R<sub>x</sub>)</button>
+            <button class="pill" id="btnZ">+ Apply Gate z (R<sub>z</sub>)</button>
+            <button class="pill" id="btnY">+ Apply Gate y (R<sub>y</sub>)</button>
+            <button class="pill" id="btnReset">Reset (&epsilon;)</button>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-k">Current word w (length L)</div>
+              <div class="stat-v" id="wordVal">&epsilon; (L = 0)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Click prob. f(w) = Pr(1 | w)</div>
+              <div class="stat-v info-txt" id="probVal">0.5000</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Bloch vector r = (r<sub>x</sub>, r<sub>y</sub>, r<sub>z</sub>)</div>
+              <div class="stat-v" id="blochVal" style="font-size:11.5px;">(1.00, 0.00, 0.00)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Quantum dim vs Hankel rank</div>
+              <div class="stat-v">d = 2 &nbsp;|&nbsp; rank &le; 4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 2: KARPELEVIC & GOLDEN ANGLE ================= -->
+  <section class="chapter" data-ch="1">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Chapter 2 &mdash; The Eigenvalue Fingerprint &amp; Karpelevi&#269; Markov Theorem</h3>
+        <span class="badge">v1 &ndash; v2 Core Geometry</span>
+      </div>
+      <p>
+        Apply a single gate <span class="m"><i>x</i></span> repeatedly: <span class="m"><i>f</i>(<i>x</i><sup><i>k</i></sup>)</span> oscillates like <span class="m"><i>c</i><sub>0</sub> + <i>A</i> cos(<i>k</i>&theta; + &phi;)</span> forever, because a qubit rotation has unit-circle eigenvalues <span class="m"><i>e</i><sup>&plusmn;<i>i</i>&theta;</sup></span> with <span class="m">|&lambda;| = 1</span>. In contrast, every <span class="m"><i>N</i> &times; <i>N</i></span> row-stochastic matrix <span class="m"><i>M</i></span> has its eigenvalues trapped inside the star-shaped <strong>Karpelevi&#269; region</strong> <span class="m">&Theta;<sub><i>N</i></sub> &sub; &Dopf;</span>, which touches the unit circle <em>only</em> at rational roots of unity <span class="m"><i>e</i><sup>2&pi;<i>ip</i>/<i>q</i></sup></span> with denominator <span class="m"><i>q</i> &le; <i>N</i></span>.
+      </p>
+      <p>
+        Between consecutive Farey fractions <span class="m"><i>p</i>/<i>q</i> &lt; <i>r</i>/<i>s</i></span>, our <strong>Zero-Cancellation Gap Theorem</strong> expresses the boundary radius <span class="m">&rho;<sub><i>N</i></sub>(&theta;)</span> cleanly, and shows the forbidden radial gap shrinks as <span class="m"><i>O</i>(<i>N</i><sup>&minus;3</sup>)</span> for badly approximable irrational angles. Which irrational angle stays <em>farthest</em> from <span class="m">&Theta;<sub><i>N</i></sub></span>?
+      </p>
+
+      <div class="eq-box">
+        <div class="eq-row">
+          &kappa;<sub>&Theta;</sub>(&alpha;) &nbsp;:=&nbsp; <span class="op">lim&thinsp;inf</span><sub><i>N</i>&rarr;&infin;</sub> <i>N</i><sup>3</sup> &middot; <span class="op">dist</span>(<i>e</i><sup>2&pi;<i>i</i>&alpha;</sup>, &Theta;<sub><i>N</i></sub>)
+          &nbsp;&le;&nbsp;
+          <span class="frac"><span class="num">2&pi;<sup>2</sup>&varphi;<sup>3</sup></span><span class="den">5&radic;5</span></span>
+          &nbsp;&approx;&nbsp; <strong>7.4789</strong>
+        </div>
+        <div class="eq-row" style="font-size:13.5px;">
+          Every non-noble irrational: &nbsp; &kappa;<sub>&Theta;</sub>(&alpha;) &nbsp;&le;&nbsp;
+          <span class="frac"><span class="num">3&pi;<sup>2</sup></span><span class="den">4</span></span>
+          &nbsp;&approx;&nbsp; 7.4022 &nbsp;&lt;&nbsp; 7.4789 &nbsp;&nbsp;(&hArr; 245 &lt; 256)
+        </div>
+        <div class="eq-note"><b>Karpelevi&#269; Markov Theorem (PROVED):</b> Attained strictly on <em>noble</em> golden-tail irrationals [0; <i>a</i><sub>1</sub>,&hellip;,<i>a</i><sub><i>m</i></sub>, 1&#772;]. Choosing [0; 2, 1&#772;] (&theta; &approx; 2.400 rad) boosts fixed-rank 99% bounds from N &ge; 17 to <b>N &ge; 21</b>.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Interactive Lab &mdash; Exact Karpelevi&#269; Region &Theta;<sub>N</sub> vs. Qubit Mode e<sup>i&theta;</sup></h3>
+        <span class="badge ok">Exact Farey Solver</span>
+      </div>
+      <div class="grid-2">
+        <div style="width:100%; max-width:300px; margin:0 auto;">
+          <svg id="karpSvg" viewBox="0 0 300 300" style="height:286px;"></svg>
+        </div>
+        <div class="controls">
+          <div class="ctrl-row">
+            <div class="ctrl-label">
+              <span>Classical state budget N</span>
+              <strong id="nLabel">N = 5</strong>
+            </div>
+            <input id="nSlider" type="range" min="2" max="16" step="1" value="5" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-label">
+              <span>Qubit rotation angle &theta;</span>
+              <strong id="thetaLabel">Golden [0;2,1&#772;]</strong>
+            </div>
+            <div class="btn-group" id="angleBtns">
+              <button class="pill active" data-mode="golden">Golden (2.400)</button>
+              <button class="pill" data-mode="baseline">Baseline (0.730)</button>
+              <button class="pill" data-mode="niven">Niven xz (1.823)</button>
+              <button class="pill" data-mode="rational">Rational 2&pi;/6</button>
+            </div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-k">Boundary radius &rho;<sub>N</sub>(&theta;)</div>
+              <div class="stat-v" id="rhoVal">&mdash;</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Forbidden gap 1 &minus; &rho;<sub>N</sub></div>
+              <div class="stat-v" id="gapVal">&mdash;</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Rescaled N&sup3;&middot;gap</div>
+              <div class="stat-v" id="scaledVal">&mdash;</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Exact N-state fit?</div>
+              <div class="stat-v" id="statusVal">&mdash;</div>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="swatch" style="background:var(--chart-1);"></span>Karpelevi&#269; &Theta;<sub>N</sub></span>
+            <span class="leg-item"><span class="swatch" style="background:var(--chart-2);"></span>Qubit e<sup>i&theta;</sup></span>
+            <span class="leg-item"><span class="swatch" style="background:var(--destructive);"></span>Spectral gap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 3: LOOPHOLE & B-SPLINE ================= -->
+  <section class="chapter" data-ch="2">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Chapter 3 &mdash; The Shift-Register Loophole &amp; Closing the Rank Cap (v3)</h3>
+        <span class="badge">Rank-Unrestricted</span>
+      </div>
+      <p>
+        In v2, certifying <span class="m"><i>N</i> &ge; 21</span> assumed we already knew the true system has minimal Hankel rank <span class="m"><i>r</i> = 4</span>. What if we refuse to assume <em>any</em> rank cap at all? Immediately, a sneaky classical trick appears:
+      </p>
+      <div class="callout">
+        <strong>The Shift-Register Loophole (Proposition):</strong> On unary words <span class="m">{<i>x</i><sup>0</sup>, <i>x</i><sup>1</sup>, &hellip;, <i>x</i><sup><i>L</i></sup>}</span>, an <span class="m">(<i>L</i> + 1)</span>-state classical conveyor belt (<span class="m">0 &rarr; 1 &rarr; 2 &rarr; &hellip; &rarr; <i>L</i></span>) simply memorizes the exact probability of each step with <strong>zero error</strong> and eigenvalues <span class="m">{1, 0, &hellip;, 0}</span>! Thus no single-button test of length <span class="m"><i>L</i></span> can ever certify <span class="m"><i>N</i> &gt; <i>L</i> + 1</span> without assuming a rank cap.
+      </div>
+      <p style="margin-top:9px;">
+        <strong>How v3 beats it for <span class="m"><i>L</i> &gt; <i>N</i></span>:</strong> By the Cayley&ndash;Hamilton theorem, every <span class="m"><i>N</i></span>-state classical matrix obeys its degree-<span class="m"><i>N</i></span> characteristic polynomial <span class="m">&chi;(<i>M</i><sub><i>x</i></sub>) = 0</span>. Weighting the time series with an <span class="m"><i>N</i></span>-fold discrete boxcar <strong>B-spline</strong> <span class="m"><i>w</i><sup>(<i>N</i>)</sup></span> kills all boundary/Jordan-block tricks by discrete summation by parts, bounding the Fourier amplitude strictly by the <strong>subharmonic dual functional</strong> over the Karpelevi&#269; boundary <span class="m">&part;&Theta;<sub><i>N</i></sub></span>:
+      </p>
+
+      <div class="eq-box">
+        <div class="eq-row">
+          <span style="font-size:17px;">|</span><span class="op">&Sigma;</span><sub><i>k</i>=0</sub><sup><i>N</i>(<i>M</i>&minus;1)</sup> <i>w</i><sub><i>k</i></sub><sup>(<i>N</i>)</sup> <i>e</i><sup>&minus;<i>ik</i>&theta;</sup> (<i>g</i>(<i>x</i><sup><i>k</i></sup>) &minus; <span class="frac"><span class="num">1</span><span class="den">2</span></span>)<span style="font-size:17px;">|</span>
+          &nbsp;&le;&nbsp;
+          <span class="frac"><span class="num">1</span><span class="den">2</span></span>(&Psi;<sub><i>N</i></sub>(<i>M</i>, &theta;) &minus; 1)
+        </div>
+        <div class="eq-note"><b>B-Spline Cayley&ndash;Hamilton Obstruction (v3):</b> Certifies <b>N &ge; 8</b> (200k shots, L = 4000) and <b>N &ge; 9</b> (L = 320) with <b>zero rank cap</b>.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Interactive Lab &mdash; Classical Damping &rho;<sub>N</sub><sup>k</sup> vs. Undamped Qubit &amp; B-Spline</h3>
+        <span class="badge ok">Time-Domain View</span>
+      </div>
+      <div class="ctrl-row" style="margin-bottom:8px;">
+        <div class="ctrl-label">
+          <span>Classical counterfeit state budget N (golden angle &theta; = 2.400 rad)</span>
+          <strong id="waveNLabel">N = 5 (&rho;<sub>5</sub> = 0.9355, shift-reg covers k &le; 4)</strong>
+        </div>
+        <input id="waveNSlider" type="range" min="3" max="12" step="1" value="5" />
+      </div>
+      <svg id="waveSvg" viewBox="0 0 680 205" style="height:205px;"></svg>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2);"></span>Qubit oscillation (undamped, |&lambda;| = 1)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-1);"></span>Best N-state Markov counterfeit (damps as &rho;<sub>N</sub><sup>k</sup>)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-4);"></span>B-spline window w<sup>(N)</sup></span>
+        <span class="leg-item"><span class="swatch" style="background:var(--warning);"></span>Shift-register zone k &lt; N</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 4: NON-CONVEX GEOMETRY & v5 ================= -->
+  <section class="chapter" data-ch="3">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Chapter 4 &mdash; Multi-Symbol Geometry: Kochen&ndash;Specker Walls, Support Envelopes &amp; v5</h3>
+        <span class="badge">v4 &ndash; v5 Breakthroughs</span>
+      </div>
+      <p>
+        Using two or three noncommuting gates (<span class="m">&Sigma; = {<i>x</i>, <i>z</i>}</span> or <span class="m">{<i>x</i>, <i>y</i>, <i>z</i>}</span>) lets us build exponentially many short words at tiny depth <span class="m"><i>L</i> = 5&ndash;8</span>. Three mathematical discoveries govern what classical lower bounds are possible here:
+      </p>
+
+      <div class="grid-even">
+        <div class="callout" style="margin-top:0;">
+          <strong>1. Linear Witness Wall (Thm 1 &amp; 1&prime;):</strong> By Kochen&ndash;Specker integration on <span class="m"><i>S</i><sup>2</sup></span> (mass 4) and <span class="m"><i>S</i><sup>1</sup></span> (mass &pi;), NO linear inequality <span class="m">&langle;<i>W</i>, <i>H</i><sub><i>f</i></sub>&rangle; / &gamma;<sub>+</sub>(<i>W</i>)</span> can exceed <strong>4</strong> on a qubit or <strong>&pi; &approx; 3.142</strong> on an equatorial rebit. Our exact <span class="m">6&times;6</span> regular hexagon witness attains <strong>3</strong> exactly!
+        </div>
+        <div class="callout" style="margin-top:0;">
+          <strong>2. Non-Convex Support Envelope (Thm 2 &amp; 2&prime;):</strong> Eliminating hidden effects <span class="m"><i>q</i></span> gives a non-convex hyperbola constraint <span class="m"><i>a</i><sub><i>p</i></sub><i>a</i><sub><i>q</i></sub> &le; <i>U</i><sub><i>p,j</i></sub><i>a</i><sub><i>q</i></sub> + <i>V</i><sub><i>q,j</i></sub><i>a</i><sub><i>p</i></sub></span> on each state column <span class="m"><i>a</i></span>. By <strong>Schmidt&ndash;L&eacute;vy</strong> spherical cap symmetrization, its exact continuum ceilings are <strong>12 on <i>S</i><sup>2</sup></strong> and <strong>7 on <i>S</i><sup>1</sup></strong>!
+        </div>
+      </div>
+
+      <div class="eq-box">
+        <div class="eq-row">
+          <i>a</i><sub><i>p</i></sub> <i>a</i><sub><i>q</i></sub> &nbsp;&le;&nbsp; <i>U</i><sub><i>p,j</i></sub> <i>a</i><sub><i>q</i></sub> + <i>V</i><sub><i>q,j</i></sub> <i>a</i><sub><i>p</i></sub>
+          &nbsp;&nbsp;&rArr;&nbsp;&nbsp;
+          <i>C</i><sub>classical</sub> &nbsp;&ge;&nbsp; <span class="ceil">&lceil;</span><span class="frac"><span class="num">1</span><span class="den"><span class="op">sup</span><sub><i>a</i>&isin;<i>A</i>(<i>U</i>,<i>V</i>)</sub> &langle;&mu;, <i>a</i>&rangle;</span></span><span class="ceil">&rceil;</span>
+        </div>
+        <div class="eq-row" style="font-size:13.5px;">
+          <b>Thm 5 (Dynamical Self-Transition Locking):</b> &nbsp;
+          <i>a</i><sub><i>u</i></sub> &lambda;<sub><i>w</i></sub> &nbsp;&le;&nbsp; <i>a</i><sub><i>uw</i></sub> &nbsp;&le;&nbsp; 1 &minus; <i>a</i><sub><i>u</i></sub>(1 &minus; &lambda;<sub><i>w</i></sub>)
+        </div>
+        <div class="eq-note">Every branch-and-bound proof tree is independently replayed in <b>32-digit outward-rounded Decimal arithmetic</b> (zero float64 trust).</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Interactive Lab &mdash; The Non-Convex Hyperbola Envelope &amp; Box-Scaled Secant Cut</h3>
+        <span class="badge ok">2D Slice of A(U, V)</span>
+      </div>
+      <div class="grid-2">
+        <div style="width:100%; max-width:290px; margin:0 auto;">
+          <svg id="envSvg" viewBox="0 0 280 260" style="height:252px;"></svg>
+        </div>
+        <div class="controls">
+          <p class="muted">Suppose prefix 1 rarely clicks (<span class="m"><i>g</i> &le; <i>U</i></span>) while prefix 2 almost always clicks (<span class="m">1 &minus; <i>g</i> &le; <i>V</i></span>). One classical state cannot have high probability on <em>both</em> prefixes at once: <span class="m">(<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>)</span> is trapped beneath the hyperbola!</p>
+          <div class="ctrl-row">
+            <div class="ctrl-label">
+              <span>Upper bound U (prefix 1 click prob.)</span>
+              <strong id="uLabel">U = 0.08</strong>
+            </div>
+            <input id="uSlider" type="range" min="0.02" max="0.45" step="0.01" value="0.08" />
+          </div>
+          <div class="ctrl-row">
+            <div class="ctrl-label">
+              <span>Complement bound V = 1 &minus; L (prefix 2 miss prob.)</span>
+              <strong id="vLabel">V = 0.08</strong>
+            </div>
+            <input id="vSlider" type="range" min="0.02" max="0.45" step="0.01" value="0.08" />
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-k">Max avg (a<sub>1</sub>+a<sub>2</sub>)/2 in A</div>
+              <div class="stat-v info-txt" id="envMaxVal">&mdash;</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-k">Box secant cut (1&minus;V)a<sub>1</sub>+(1&minus;U)a<sub>2</sub>&le;1</div>
+              <div class="stat-v ok-txt" id="envSecVal">&mdash;</div>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="swatch" style="background:var(--chart-1);"></span>Non-convex feasible A(U,V)</span>
+            <span class="leg-item"><span class="swatch" style="background:var(--destructive);"></span>Linear secant relaxation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAPTER 5: SCORECARD v0 -> v5 ================= -->
+  <section class="chapter" data-ch="4">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Chapter 5 &mdash; Audited Scorecard: Breaking Short-Depth Limits (v2 &rarr; v5)</h3>
+        <span class="badge ok">80/80 Tests &middot; 32-Digit Decimal</span>
+      </div>
+      <p>
+        Compare each quantum system's tiny dimension <span class="m"><i>C</i><sub>quantum</sub> = <i>d</i></span> against the unary shift-register cap <span class="m"><i>L</i> + 1</span> and our certified rank-unrestricted classical lower bounds <span class="m"><i>C</i><sub>classical</sub></span>. In <strong>v5</strong>, a 3-symbol single qubit (<span class="m"><i>d</i> = 2</span>) breaks past <span class="m"><i>L</i> + 1</span> already at depth <span class="m"><i>L</i> = 5</span> (<span class="m"><i>N</i> &ge; 7 &gt; 6</span>) and <span class="m"><i>L</i> = 6</span> (<span class="m"><i>N</i> &ge; 9</span> noiseless, <span class="m"><i>N</i> &ge; 8 &gt; 7</span> at 99% finite-shot confidence!), while exact 32-digit Weyl&ndash;Polar&ndash;Frobenius SVD certifies <span class="m"><i>N</i> &ge; <i>d</i><sup>2</sup> = 9, 16, 25</span> on qudits.
+      </p>
+
+      <svg id="barSvg" viewBox="0 0 680 232" style="height:232px; margin-top:4px;"></svg>
+
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2);"></span>Quantum dimension C<sub>quantum</sub> = d</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--muted-foreground);"></span>Unary shift-register cap (L + 1)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-3);"></span>Certified C<sub>classical</sub> lower bound (zero rank cap)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Evolution of the ANANKE Programme (v0 &rarr; v5)</h3>
+        <span class="badge">Cross-Model Audited</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Core Mathematical Engine</th>
+              <th class="num">Depth L</th>
+              <th class="num">Rank Cap</th>
+              <th class="num">Headline Bound</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>v2</strong></td>
+              <td>Zero-cancellation Karpelevi&#269; + Markov Thm ([0;2,1&#772;]) + Matrix Hoeffding</td>
+              <td class="num">7</td>
+              <td class="num">rank = 4</td>
+              <td class="num">N &ge; 21 (99%)</td>
+            </tr>
+            <tr>
+              <td><strong>v3</strong></td>
+              <td>B-spline Cayley&ndash;Hamilton + Subharmonic Dual on &part;&Theta;<sub>N</sub></td>
+              <td class="num">320&ndash;4000</td>
+              <td class="num">None</td>
+              <td class="num">N &ge; 8&ndash;9 (99%)</td>
+            </tr>
+            <tr>
+              <td><strong>v4</strong></td>
+              <td>Support Envelope A(U,V) + Niven Synergy + Weyl Qudit Rank</td>
+              <td class="num">6&ndash;10</td>
+              <td class="num">None</td>
+              <td class="num">Qubit &ge; 8; d&sup2; = 9,16,25</td>
+            </tr>
+            <tr>
+              <td><strong>v5</strong></td>
+              <td>3-sym Qubit + Thm 5 Locking + Hex=3 + S&sup2;=12 + 32-dig Decimal Replay</td>
+              <td class="num">5&ndash;6</td>
+              <td class="num">None</td>
+              <td class="num">Qubit &ge; 7, 9 (8 @ 99%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM PAGER -->
+  <div class="pager">
+    <button class="pager-btn" id="prevBtn" disabled>&larr; Previous Chapter</button>
+    <span class="pager-ind" id="pageInd">Chapter 1 / 5</span>
+    <button class="pager-btn" id="nextBtn">Next Chapter &rarr;</button>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // ===== TAB & PAGER NAVIGATION =====
+  let curTab = 0;
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const chapters = Array.from(document.querySelectorAll(".chapter"));
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const pageInd = document.getElementById("pageInd");
+
+  function setTab(idx) {
+    curTab = Math.max(0, Math.min(chapters.length - 1, idx));
+    tabBtns.forEach((b, i) => b.classList.toggle("active", i === curTab));
+    chapters.forEach((c, i) => c.classList.toggle("active", i === curTab));
+    prevBtn.disabled = curTab === 0;
+    nextBtn.disabled = curTab === chapters.length - 1;
+    pageInd.textContent = "Chapter " + (curTab + 1) + " / " + chapters.length;
+  }
+  tabBtns.forEach(b => b.addEventListener("click", () => setTab(parseInt(b.dataset.tab, 10))));
+  prevBtn.addEventListener("click", () => setTab(curTab - 1));
+  nextBtn.addEventListener("click", () => setTab(curTab + 1));
+
+  // ===== SHARED EXACT KARPELEVIC SOLVER =====
+  function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { const t = a % b; a = b; b = t; }
+    return a;
+  }
+  function farey(N) {
+    const out = [[0, 1]];
+    let a = 0, b = 1, c = 1, d = N;
+    while (c <= N) {
+      const k = Math.floor((N + b) / d);
+      const na = c, nb = d, nc = k * c - a, nd = k * d - b;
+      out.push([na, nb]);
+      a = na; b = nb; c = nc; d = nd;
+      if (a === 1 && b === 1) break;
+    }
+    return out;
+  }
+  function karpRadius(N, theta) {
+    let turns = ((theta / (2 * Math.PI)) % 1 + 1) % 1;
+    if (turns > 0.5) turns = 1 - turns;
+    if (turns < 1e-12) return 1.0;
+    if (N === 2) return Math.abs(turns - 0.5) < 1e-9 ? 1.0 : 0.0;
+    const F = farey(N);
+    let fl = F[0], fr = F[1];
+    for (let i = 0; i < F.length - 1; i++) {
+      const vl = F[i][0] / F[i][1], vr = F[i + 1][0] / F[i + 1][1];
+      if (turns >= vl - 1e-15 && turns <= vr + 1e-15) { fl = F[i]; fr = F[i + 1]; break; }
+    }
+    let p = fl[0], q = fl[1], r = fr[0], s = fr[1];
+    let t = (turns - p / q) * q * s;
+    if (t <= 1e-12 || t >= 1 - 1e-12) return 1.0;
+    if (q > s) { const tmp = q; q = s; s = tmp; t = 1 - t; }
+    const d = Math.floor(N / q);
+    const g = gcd(d, s);
+    const s1 = s / g, d1 = d / g, qd1 = q * d1;
+    const b1 = 2 * Math.PI * t / s, b2 = 2 * Math.PI * (1 - t) / (q * d);
+    const sb1 = Math.sin(b1), sb2 = Math.sin(b2);
+    const rhs = 4 * Math.sin(b1 / 2) * Math.sin(b2 / 2) * Math.sin((b1 + b2) / 2);
+    let lo = 0, hi = 1;
+    for (let it = 0; it < 55; it++) {
+      const mid = 0.5 * (lo + hi);
+      const om = 1 - mid;
+      const val = sb1 * (1 - Math.pow(om, s1)) + sb2 * (1 - Math.pow(om, qd1));
+      if (val < rhs) lo = mid; else hi = mid;
+    }
+    return Math.pow(1 - 0.5 * (lo + hi), d1);
+  }
+
+  // ===== CHAPTER 1: INTERACTIVE BLOCH BLACK BOX =====
+  const m0 = [0, 0, 1]; // measure along +z
+  let word = "";
+  let rVec = [1, 0, 0]; // start at +x
+  const trail = [[1, 0, 0]];
+
+  function rotX(v, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [v[0], c * v[1] - s * v[2], s * v[1] + c * v[2]];
+  }
+  function rotY(v, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]];
+  }
+  function rotZ(v, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [c * v[0] - s * v[1], s * v[0] + c * v[1], v[2]];
+  }
+  function drawBloch() {
+    const svg = document.getElementById("blochSvg");
+    const cx = 140, cy = 122, R = 92;
+    const proj = v => [cx + R * (v[0] - 0.36 * v[1]), cy - R * (v[2] - 0.24 * v[1])];
+    const [px, py] = proj(rVec);
+    const prob = 0.5 * (1 + rVec[0] * m0[0] + rVec[1] * m0[1] + rVec[2] * m0[2]);
+
+    document.getElementById("wordVal").textContent = (word ? word : "\u03b5") + " (L = " + word.length + ")";
+    document.getElementById("probVal").textContent = prob.toFixed(4);
+    document.getElementById("blochVal").textContent =
+      "(" + rVec.map(v => v.toFixed(2)).join(", ") + ")";
+
+    let trailSvg = "";
+    for (let i = 1; i < trail.length; i++) {
+      const a = proj(trail[i - 1]), b = proj(trail[i]);
+      const op = 0.25 + 0.65 * (i / trail.length);
+      trailSvg += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="var(--chart-4)" stroke-width="1.6" stroke-dasharray="3 2" opacity="${op.toFixed(2)}"/>`;
+    }
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="var(--chart-1)" fill-opacity="0.08" stroke="var(--border)" stroke-width="1.5"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${(R * 0.30).toFixed(1)}" fill="none" stroke="var(--border)" stroke-width="1.1" stroke-dasharray="4 3"/>
+      <line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy - R}" stroke="var(--border)" stroke-width="1.1"/>
+      <line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="var(--border)" stroke-width="1.1"/>
+      <text x="${cx + 5}" y="${cy - R - 6}" font-size="10.5" font-weight="650" fill="var(--success)" font-family="var(--font-mono)">+z (m&#8320;: Pr=1)</text>
+      <text x="${cx + 5}" y="${cy + R + 13}" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">&minus;z (Pr=0)</text>
+      <text x="${cx + R + 5}" y="${cy + 3}" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">+x</text>
+      <circle cx="${cx}" cy="${cy - R}" r="3.5" fill="var(--success)"/>
+      ${trailSvg}
+      <line x1="${cx}" y1="${cy}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--chart-2)" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.6"/>
+      <circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--foreground)"/>
+    `;
+  }
+  function applyGate(sym) {
+    if (word.length >= 16) { word = ""; rVec = [1, 0, 0]; trail.length = 1; }
+    word += sym;
+    if (sym === "x") rVec = rotX(rVec, 1.759);
+    if (sym === "y") rVec = rotY(rVec, 2.295);
+    if (sym === "z") rVec = rotZ(rVec, 1.295);
+    trail.push([...rVec]);
+    drawBloch();
+  }
+  document.getElementById("btnX").addEventListener("click", () => applyGate("x"));
+  document.getElementById("btnY").addEventListener("click", () => applyGate("y"));
+  document.getElementById("btnZ").addEventListener("click", () => applyGate("z"));
+  document.getElementById("btnReset").addEventListener("click", () => {
+    word = ""; rVec = [1, 0, 0]; trail.length = 0; trail.push([1, 0, 0]); drawBloch();
+  });
+  drawBloch();
+
+  // ===== CHAPTER 2: INTERACTIVE KARPELEVIC =====
+  const ANGLES = {
+    golden: { name: "Golden [0;2,1\u0304]", theta: 2 * Math.PI * (3 - Math.sqrt(5)) / 2 },
+    baseline: { name: "Baseline 0.730", theta: 0.73 },
+    niven: { name: "Niven arccos(-1/4)", theta: Math.acos(-0.25) },
+    rational: { name: "Rational 2\u03c0/6", theta: Math.PI / 3 }
+  };
+  let curN = 5, curMode = "golden";
+  function drawKarp() {
+    const svg = document.getElementById("karpSvg");
+    const cx = 150, cy = 150, R = 116;
+    const th = ANGLES[curMode].theta;
+    const rho = karpRadius(curN, th);
+    const gap = Math.max(0, 1 - rho);
+    const scaled = Math.pow(curN, 3) * gap;
+
+    document.getElementById("nLabel").textContent = "N = " + curN;
+    document.getElementById("thetaLabel").textContent = ANGLES[curMode].name;
+    document.getElementById("rhoVal").textContent = rho.toFixed(5);
+    document.getElementById("gapVal").textContent = gap.toFixed(5);
+    document.getElementById("scaledVal").textContent = scaled.toFixed(3);
+    const st = document.getElementById("statusVal");
+    st.textContent = gap > 1e-9 ? "EXCLUDED" : "ALLOWED";
+    st.className = "stat-v " + (gap > 1e-9 ? "bad-txt" : "ok-txt");
+
+    let pathD = "";
+    if (curN === 2) {
+      pathD = `M ${(cx - R).toFixed(1)} ${cy} L ${(cx + R).toFixed(1)} ${cy}`;
+    } else {
+      const pts = [];
+      for (let i = 0; i <= 360; i++) {
+        const a = (i / 360) * 2 * Math.PI;
+        const rad = karpRadius(curN, a) * R;
+        pts.push([(cx + rad * Math.cos(a)).toFixed(2), (cy - rad * Math.sin(a)).toFixed(2)]);
+      }
+      pathD = "M " + pts.map(p => p[0] + " " + p[1]).join(" L ") + " Z";
+    }
+    const F = farey(curN);
+    let dots = "";
+    const seen = new Set();
+    for (const [p, q] of F) {
+      const k = p + "/" + q;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const a = 2 * Math.PI * (p / q);
+      const vx = cx + R * Math.cos(a), vy = cy - R * Math.sin(a);
+      dots += `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="2" fill="var(--chart-1)" opacity="0.85"/>`;
+      if (p > 0 && p < q) dots += `<circle cx="${vx.toFixed(1)}" cy="${(cy + R * Math.sin(a)).toFixed(1)}" r="2" fill="var(--chart-1)" opacity="0.85"/>`;
+    }
+    const qx = cx + R * Math.cos(th), qy = cy - R * Math.sin(th);
+    const bx = cx + rho * R * Math.cos(th), by = cy - rho * R * Math.sin(th);
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--border)" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <line x1="${cx - R - 10}" y1="${cy}" x2="${cx + R + 10}" y2="${cy}" stroke="var(--border)" stroke-width="1"/>
+      <line x1="${cx}" y1="${cy - R - 10}" x2="${cx}" y2="${cy + R + 10}" stroke="var(--border)" stroke-width="1"/>
+      <text x="${cx + R + 5}" y="${cy - 5}" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">+1</text>
+      <text x="${cx - R - 18}" y="${cy - 5}" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">&minus;1</text>
+      <text x="${cx + 5}" y="${cy - R - 4}" font-size="10" fill="var(--muted-foreground)" font-family="var(--font-mono)">+i</text>
+      ${curN === 2
+        ? `<path d="${pathD}" stroke="var(--chart-1)" stroke-width="4" stroke-linecap="round"/>`
+        : `<path d="${pathD}" fill="var(--chart-1)" fill-opacity="0.22" stroke="var(--chart-1)" stroke-width="1.8"/>`
+      }
+      ${dots}
+      <line x1="${cx}" y1="${cy}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="var(--muted-foreground)" stroke-width="1" stroke-dasharray="2 2" opacity="0.55"/>
+      <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="var(--destructive)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.2" fill="var(--destructive)"/>
+      <circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="5" fill="var(--chart-2)" stroke="var(--card)" stroke-width="1.5"/>
+    `;
+  }
+  document.getElementById("nSlider").addEventListener("input", e => { curN = parseInt(e.target.value, 10); drawKarp(); });
+  document.querySelectorAll("#angleBtns button.pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#angleBtns button.pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      curMode = btn.dataset.mode;
+      drawKarp();
+    });
+  });
+  drawKarp();
+
+  // ===== CHAPTER 3: INTERACTIVE DAMPING & B-SPLINE =====
+  let waveN = 5;
+  function drawWave() {
+    const svg = document.getElementById("waveSvg");
+    const W = 680, H = 205, padL = 42, padR = 16, padT = 18, padB = 28;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const K = 40;
+    const th = 2 * Math.PI * (3 - Math.sqrt(5)) / 2;
+    const rhoN = karpRadius(waveN, th);
+    document.getElementById("waveNLabel").innerHTML =
+      "N = " + waveN + " (&rho;<sub>" + waveN + "</sub> = " + rhoN.toFixed(4) + ", shift-reg covers k &le; " + (waveN - 1) + ")";
+
+    const xOf = k => padL + (k / K) * plotW;
+    const yOf = v => padT + (1 - v) * plotH;
+
+    // Smooth approximate B-spline of order waveN scaled to [0, K]
+    let w = [1];
+    const M = Math.max(2, Math.round(K / waveN) + 1);
+    for (let fold = 0; fold < waveN; fold++) {
+      const nxt = new Array(w.length + M - 1).fill(0);
+      for (let i = 0; i < w.length; i++) for (let j = 0; j < M; j++) nxt[i + j] += w[i] / M;
+      w = nxt;
+    }
+    const wMax = Math.max(...w);
+    let qPts = [], cPts = [], sPts = [];
+    for (let k = 0; k <= K; k++) {
+      const qv = 0.5 + 0.45 * Math.cos(k * th);
+      const cv = 0.5 + 0.45 * Math.pow(rhoN, k) * Math.cos(k * th);
+      const idx = Math.min(w.length - 1, Math.round((k / K) * (w.length - 1)));
+      const sv = (w[idx] / wMax) * 0.85;
+      qPts.push(`${xOf(k).toFixed(1)},${yOf(qv).toFixed(1)}`);
+      cPts.push(`${xOf(k).toFixed(1)},${yOf(cv).toFixed(1)}`);
+      sPts.push(`${xOf(k).toFixed(1)},${yOf(sv).toFixed(1)}`);
+    }
+    const splineArea = `M ${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L ${sPts.join(" L ")} L ${xOf(K).toFixed(1)},${yOf(0).toFixed(1)} Z`;
+
+    let grid = "";
+    for (const v of [0, 0.5, 1.0]) {
+      const y = yOf(v).toFixed(1);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" stroke-dasharray="${v === 0.5 ? '3 3' : 'none'}"/>`;
+      grid += `<text x="${padL - 8}" y="${(parseFloat(y) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">${v.toFixed(1)}</text>`;
+    }
+    for (let k = 0; k <= K; k += 10) {
+      grid += `<text x="${xOf(k).toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">k=${k}</text>`;
+    }
+    const srX = xOf(waveN - 1);
+    svg.innerHTML = `
+      ${grid}
+      <rect x="${padL}" y="${padT}" width="${Math.max(0, srX - padL).toFixed(1)}" height="${plotH}" fill="var(--warning)" fill-opacity="0.14"/>
+      <line x1="${srX.toFixed(1)}" y1="${padT}" x2="${srX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--warning)" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <path d="${splineArea}" fill="var(--chart-4)" fill-opacity="0.16" stroke="var(--chart-4)" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <polyline points="${cPts.join(" ")}" fill="none" stroke="var(--chart-1)" stroke-width="2.1"/>
+      <polyline points="${qPts.join(" ")}" fill="none" stroke="var(--chart-2)" stroke-width="2.1"/>
+      <text x="${xOf(39.5).toFixed(1)}" y="${padT - 5}" text-anchor="end" font-size="10" font-weight="600" fill="var(--chart-1)" font-family="var(--font-mono)">&rho;^40 = ${Math.pow(rhoN, K).toFixed(3)}</text>
+    `;
+  }
+  document.getElementById("waveNSlider").addEventListener("input", e => { waveN = parseInt(e.target.value, 10); drawWave(); });
+  drawWave();
+
+  // ===== CHAPTER 4: INTERACTIVE NON-CONVEX HYPERBOLA ENVELOPE =====
+  let uVal = 0.08, vVal = 0.08;
+  function drawEnv() {
+    const svg = document.getElementById("envSvg");
+    const W = 280, H = 260, pL = 38, pR = 16, pT = 16, pB = 34;
+    const pw = W - pL - pR, ph = H - pT - pB;
+    const xOf = a1 => pL + a1 * pw;
+    const yOf = a2 => pT + (1 - a2) * ph;
+
+    document.getElementById("uLabel").textContent = "U = " + uVal.toFixed(2);
+    document.getElementById("vLabel").textContent = "V = " + vVal.toFixed(2);
+
+    // Hyperbola: a1 * a2 <= U * a2 + V * a1  <=>  a2 <= (V * a1) / (a1 - U) for a1 > U
+    const pts = [[0, 1]];
+    const a1Knee = Math.min(1, uVal / Math.max(1e-9, 1 - vVal));
+    if (a1Knee < 1) {
+      pts.push([a1Knee, 1]);
+      for (let i = 1; i <= 80; i++) {
+        const a1 = a1Knee + (1 - a1Knee) * (i / 80);
+        const a2 = Math.min(1, (vVal * a1) / (a1 - uVal));
+        pts.push([a1, a2]);
+      }
+      pts.push([1, 0]);
+    } else {
+      pts.push([1, 1], [1, 0]);
+    }
+    pts.push([0, 0]);
+    const polyD = "M " + pts.map(p => `${xOf(p[0]).toFixed(1)},${yOf(p[1]).toFixed(1)}`).join(" L ") + " Z";
+
+    // Exact max of (a1 + a2)/2 in A(U,V) is at corners (1, V/(1-U)) or (U/(1-V), 1)
+    const c1 = 0.5 * (1 + Math.min(1, vVal / (1 - uVal)));
+    const c2 = 0.5 * (Math.min(1, uVal / (1 - vVal)) + 1);
+    const maxAvg = Math.max(c1, c2);
+    document.getElementById("envMaxVal").textContent = maxAvg.toFixed(3) + " (\u21d2 1/S = " + (1 / maxAvg).toFixed(2) + ")";
+
+    // Box-scaled secant on [0,1]^2: (1-V)a1 + (1-U)a2 <= 1
+    // Intersects a2=1 at a1 = U/(1-V), and a1=1 at a2 = V/(1-U)
+    const sx1 = Math.min(1, uVal / (1 - vVal)), sy1 = 1;
+    const sx2 = 1, sy2 = Math.min(1, vVal / (1 - uVal));
+    document.getElementById("envSecVal").textContent = (1 - vVal).toFixed(2) + "a\u2081 + " + (1 - uVal).toFixed(2) + "a\u2082 \u2264 1";
+
+    svg.innerHTML = `
+      <rect x="${pL}" y="${pT}" width="${pw}" height="${ph}" fill="none" stroke="var(--border)" stroke-width="1.2"/>
+      <line x1="${xOf(0.5)}" y1="${pT}" x2="${xOf(0.5)}" y2="${pT + ph}" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="3 3"/>
+      <line x1="${pL}" y1="${yOf(0.5)}" x2="${pL + pw}" y2="${yOf(0.5)}" stroke="var(--border)" stroke-width="0.8" stroke-dasharray="3 3"/>
+      <path d="${polyD}" fill="var(--chart-1)" fill-opacity="0.26" stroke="var(--chart-1)" stroke-width="2"/>
+      ${uVal + vVal < 1
+        ? `<line x1="${xOf(sx1).toFixed(1)}" y1="${yOf(sy1).toFixed(1)}" x2="${xOf(sx2).toFixed(1)}" y2="${yOf(sy2).toFixed(1)}" stroke="var(--destructive)" stroke-width="2.2" stroke-dasharray="5 3"/>`
+        : ""
+      }
+      <circle cx="${xOf(1)}" cy="${yOf(1)}" r="3.6" fill="var(--destructive)"/>
+      <text x="${xOf(1) - 6}" y="${yOf(1) + 14}" text-anchor="end" font-size="9.5" font-weight="650" fill="var(--destructive)" font-family="var(--font-mono)">(1,1) forbidden</text>
+      <text x="${pL + pw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="var(--font-mono)">a&#8321; (prefix 1 weight)</text>
+      <text x="12" y="${pT + ph / 2}" text-anchor="middle" font-size="11" fill="var(--muted-foreground)" font-family="var(--font-mono)" transform="rotate(-90 12 ${pT + ph / 2})">a&#8322; (prefix 2 weight)</text>
+      <text x="${pL - 6}" y="${yOf(1) + 4}" text-anchor="end" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">1</text>
+      <text x="${pL - 6}" y="${yOf(0) + 3}" text-anchor="end" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">0</text>
+      <text x="${xOf(1)}" y="${pT + ph + 13}" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">1</text>
+    `;
+  }
+  document.getElementById("uSlider").addEventListener("input", e => { uVal = parseFloat(e.target.value); drawEnv(); });
+  document.getElementById("vSlider").addEventListener("input", e => { vVal = parseFloat(e.target.value); drawEnv(); });
+  drawEnv();
+
+  // ===== CHAPTER 5: v4 + v5 SCORECARD BAR CHART =====
+  (function drawBars() {
+    const svg = document.getElementById("barSvg");
+    const W = 680, H = 232, padL = 42, padR = 12, padT = 20, padB = 52;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const maxY = 26;
+    const yOf = v => padT + (1 - v / maxY) * plotH;
+
+    const data = [
+      { label: "3-Sym Qubit", sub: "v5 L=5 (Dec.)", q: 2, wall: 6, cl: 7, note: "noiseless" },
+      { label: "3-Sym Qubit", sub: "v5 L=6 (Dec.)", q: 2, wall: 7, cl: 9, note: "8 @ 99% shot" },
+      { label: "2-Sym Qubit", sub: "v5 L=8 (Dec.)", q: 2, wall: 9, cl: 9, note: "8 @ 99% shot" },
+      { label: "Qutrit (d=3)", sub: "v4/v5 L=6", q: 3, wall: 7, cl: 9, note: "63.5k shots" },
+      { label: "2-Qubit (d=4)", sub: "v4/v5 L=8", q: 4, wall: 9, cl: 16, note: "307k shots" },
+      { label: "Ququint (d=5)", sub: "v4/v5 L=10", q: 5, wall: 11, cl: 25, note: "1.23M shots" }
+    ];
+
+    let out = "";
+    for (const v of [0, 5, 10, 15, 20, 25]) {
+      const y = yOf(v).toFixed(1);
+      out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`;
+      out += `<text x="${padL - 8}" y="${(parseFloat(y) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted-foreground)" font-family="var(--font-mono)">${v}</text>`;
+    }
+    const groupW = plotW / data.length;
+    const barW = 19, gap = 4;
+    data.forEach((d, idx) => {
+      const gx = padL + idx * groupW + groupW / 2;
+      const bars = [
+        { x: gx - 1.5 * barW - gap, val: d.q, color: "var(--chart-2)", txt: String(d.q) },
+        { x: gx - 0.5 * barW, val: d.wall, color: "var(--muted-foreground)", txt: String(d.wall), op: "0.45" },
+        { x: gx + 0.5 * barW + gap, val: d.cl, color: "var(--chart-3)", txt: "\u2265" + d.cl }
+      ];
+      for (const b of bars) {
+        const y = yOf(b.val), h = yOf(0) - y;
+        out += `<rect x="${b.x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="3" fill="${b.color}" fill-opacity="${b.op || '0.92'}"/>`;
+        out += `<text x="${(b.x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="650" fill="${b.op ? 'var(--muted-foreground)' : b.color}" font-family="var(--font-mono)">${b.txt}</text>`;
+      }
+      out += `<text x="${gx.toFixed(1)}" y="${H - 33}" text-anchor="middle" font-size="10.5" font-weight="650" fill="var(--foreground)">${d.label}</text>`;
+      out += `<text x="${gx.toFixed(1)}" y="${H - 19}" text-anchor="middle" font-size="9.5" fill="var(--muted-foreground)">${d.sub}</text>`;
+      out += `<text x="${gx.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="var(--muted-foreground)" font-family="var(--font-mono)">${d.note}</text>`;
+    });
+    svg.innerHTML = out;
+  })();
+})();
+</script>
+</body>
+</html>

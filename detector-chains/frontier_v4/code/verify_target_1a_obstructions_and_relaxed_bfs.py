@@ -118,14 +118,26 @@ def verify_theorem_3_universal_single_bfs_wall() -> None:
                     d[i] = eta
                 x_cols.append(x)
                 d_cols.append(d)
-            # Column r + 1 on {0, 1} with x_0 = eps, d_0 = 1, d_1 = 2*eta
+            # Column r + 1 on {0, 1}:
+            # r == 1: x_0 = eps, d_1 = 2*eta -> lands at (0, +eta*(1-eps), 0, ...) in B_rho(0) subset Q
+            # r >= 2: convex repair (x_0 = eps - tau, d_1 = alpha*eta) -> exact convex combination
+            #         lam * q_{r-1}(eta) + (1 - lam) * v(eta) in Q for EVERY convex Q with 0 in int(Q)!
             xr1 = [F(0)] * m
-            xr1[0] = eps
-            xr1[1] = F(1) - eps
             dr1 = [F(1)] * m
-            dr1[1] = 2 * eta
             for i in range(2, m):
                 dr1[i] = eta
+            if r == 1:
+                xr1[0] = eps
+                xr1[1] = F(1) - eps
+                dr1[1] = 2 * eta
+            else:
+                tau = eps / 2
+                lam = F(1) - tau / (F(r - 1) * (F(1) - eps))
+                alpha = tau / (F(r - 1) * (F(1) - eps + tau))
+                assert F(0) < lam < F(1) and alpha != F(1)
+                xr1[0] = eps - tau
+                xr1[1] = F(1) - xr1[0]
+                dr1[1] = alpha * eta
             x_cols.append(xr1)
             d_cols.append(dr1)
 
@@ -147,12 +159,22 @@ def verify_theorem_3_universal_single_bfs_wall() -> None:
                 disc_r1[i] += d_cols[r][i] * (x_cols[r][i] - (F(1) if i == 0 else F(0)))
 
             assert disc_r[0] == F(r) * (F(1) - eps)
-            assert disc_r1[0] == F(r - 1) * (F(1) - eps)
-            assert all(abs(disc_r[i]) <= eta for i in range(1, m))
-            assert all(abs(disc_r1[i]) <= 2 * eta for i in range(1, m))
+            if r == 1:
+                assert disc_r1[0] == F(0) and disc_r1[1] == eta * (F(1) - eps)
+            else:
+                # Verify exact convex combination disc_r1 = lam * q_{r-1}(eta) + (1 - lam) * v(eta)
+                q_prev = [F(r - 1) * (F(1) - eps)] + [-eta * (F(1) - eps)] * (r - 1) + [F(0)] * (m - r)
+                v_vec = [(disc_r1[i] - lam * q_prev[i]) / (F(1) - lam) for i in range(m)]
+                assert v_vec[0] == F(0) and v_vec[1] == F(0)
+                assert max(abs(x) for x in v_vec) == eta * (F(1) - eps) / (F(1) - lam)
+                # Explicitly test Claude Opus 5.5's convex polytope Q = {x_0 + 10 x_1 <= 0.99} cap [-1.9, 1.9]^3
+                if m == 3 and r == 2:
+                    assert q_prev[0] + 10 * q_prev[1] <= F(99, 100)
+                    assert disc_r[0] + 10 * disc_r[1] > F(99, 100)
+                    assert disc_r1[0] + 10 * disc_r1[1] <= F(99, 100)
 
-    print("[Theorem 3] Universal Arbitrary-Shape Single-BFS Wall (m=3..6, all r=1..m-1): "
-          "PASS (exact trivial kernel at t=r and t=r+1, exact pullback to (r-1)*(1-eps) + O(eta))")
+    print("[Theorem 3] Universal Convex-Body Single-BFS Wall (m=3..6, all r=1..m-1, incl. Opus polytope): "
+          "PASS (exact trivial kernel at t=r and t=r+1, exact convex combination in Q)")
 
 
 def verify_theorem_4_conv_hull_wall() -> None:

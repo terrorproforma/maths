@@ -85,16 +85,18 @@ BENCHMARK_OCTET_SQ: Tuple[float, float] = (0.0078, 0.0090)
 BENCHMARK_TRIPLET_SQ: Tuple[float, float] = (0.0081, 0.0111)
 BENCHMARK_POS_PORTAL = 0.06
 
-# UTfit / PDG high-scale Delta F = 2 Wilson-coefficient bounds (GeV^-2) at mu_UTfit = 1 TeV
-# (Bona et al., JHEP 03 (2008) 049, arXiv:0707.0636 Table 4; Bertolini-Maiezza-Nesti PRD 89 (2014) 095028)
+# UTfit / PDG high-scale Delta F = 2 single-operator 95% probability bounds (GeV^-2) at Lambda = 1 TeV
+# (Bona et al., JHEP 03 (2008) 049, arXiv:0707.0636 Table IV; Bertolini-Maiezza-Nesti PRD 89 (2014) 095028).
+# Note: UTfit Table IV quotes one-coefficient-at-a-time bounds at the NP matching scale Lambda; we evolve
+# our multi-operator PS1-EW Wilson coefficients via 1-loop QCD RG to mu = 1 TeV and compare conservatively.
 UTFIT_SCALE_GEV = 1.0e3
 UTFIT_DF2_BOUNDS_GEV_M2 = {
     "K_Re_C4": 3.6e-15,
     "K_Im_C4": 1.8e-17,
     "K_Re_C5": 1.0e-14,
     "K_Im_C5": 5.2e-17,
-    "K_Re_C2": 2.4e-15,
-    "K_Im_C2": 1.2e-17,
+    "K_Re_C2": 1.8e-14,
+    "K_Im_C2": 6.2e-17,
     "Bd_abs_C4": 2.2e-13,
     "Bs_abs_C4": 1.0e-11,
     "D_abs_C4": 4.8e-14,
@@ -1957,57 +1959,31 @@ def _qcd_rg_nnbar_q1_factor(mu_high: float, mu_low: float = 2.0, alpha_s_mz: flo
 
 
 def _wl_wr_box_integrals(xi: float, xj: float, beta: float) -> Tuple[float, float]:
-    """Exact cancellation-free Passarino-Veltman box integrals for the W_L-W_R box:
-      I_1(xi, xj, beta) = int_0^inf u du / [(u + xi)(u + xj)(u + 1)(beta u + 1)]
-      I_2(xi, xj, beta) = int_0^inf u^2 du / [(u + xi)(u + xj)(u + 1)(beta u + 1)]
-    Uses exact subtraction for beta < 1e-5 so there is ZERO cancellation even at beta = 1e-24."""
-    if beta < 1.0e-5:
-        if abs(xi - xj) < 1.0e-10:
-            x = 0.5 * (xi + xj)
-            i1 = (-math.log(x) - (1.0 - x)) / ((1.0 - x) ** 2)
-            i0 = 1.0 / (x * (1.0 - x)) + math.log(x) / ((1.0 - x) ** 2)
-            j2 = 2.0 * x * i1 + (x**2) * i0
-            i2 = math.log(1.0 / beta) - j2
-            return float(i1), float(i2)
-        i1 = (
-            xi * math.log(xi) / ((xj - xi) * (1.0 - xi))
-            + xj * math.log(xj) / ((xi - xj) * (1.0 - xj))
-        )
-        i0 = -(
-            math.log(xi) / ((xj - xi) * (1.0 - xi))
-            + math.log(xj) / ((xi - xj) * (1.0 - xj))
-        )
-        j2 = (xi + xj) * i1 + xi * xj * i0
-        i2 = math.log(1.0 / beta) - j2
-        return float(i1), float(i2)
-
-    y = 1.0 / beta
-    if abs(xi - xj) < 1.0e-10:
+    """Exact cancellation-free Blanke et al. (arXiv:1111.5014 Eqs. 3.13-3.14) box integrals:
+      I_1(xi, xj, beta) = - int_0^inf u du   / [(u + xi)(u + xj)(u + 1)(beta u + 1)]   (< 0)
+      I_2(xi, xj, beta) = + int_0^inf u^2 du / [(u + xi)(u + xj)(u + 1)(beta u + 1)]   (> 0)
+    Exact to ALL orders in beta (retains every finite-beta term) with zero cancellation down to
+    beta = 1e-300."""
+    lb = -math.log(beta)
+    if abs(xi - xj) < 1.0e-12 * max(1.0, xi, xj):
         x = 0.5 * (xi + xj)
+        D = (1.0 - x) * (1.0 - beta * x)
+        Dp = -(1.0 + beta) + 2.0 * beta * x
+        d1 = ((math.log(x) + 1.0) * D - x * math.log(x) * Dp) / (D * D)
+        d2 = ((2.0 * x * math.log(x) + x) * D - (x * x) * math.log(x) * Dp) / (D * D)
+        t_beta_1 = -beta * lb / (((1.0 - beta * x) ** 2) * (1.0 - beta))
+        t_beta_2 = lb / (((1.0 - beta * x) ** 2) * (1.0 - beta))
+        i1_pos = t_beta_1 - d1
+        i2_pos = t_beta_2 + d2
+        return float(-i1_pos), float(i2_pos)
 
-        def eval_p(p_pow: int) -> float:
-            ty = (y**p_pow) * math.log(y) / (((x - y) ** 2) * (1.0 - y))
-            D = (1.0 - x) * (y - x)
-            Dp = -(1.0 - x) - (y - x)
-            hp = ((p_pow * (x ** (p_pow - 1)) * math.log(x) + (x ** (p_pow - 1))) * D - (x**p_pow) * math.log(x) * Dp) / (D**2)
-            return float(((-1) ** (p_pow + 1)) * (ty - hp) * y)
-
-        return eval_p(1), eval_p(2)
-
-    a = [xi, xj, 1.0, y]
-    res: List[float] = []
-    for p_pow in (1, 2):
-        s = 0.0
-        for k in range(4):
-            if a[k] == 1.0:
-                continue
-            prod = 1.0
-            for m in range(4):
-                if m != k:
-                    prod *= a[m] - a[k]
-            s += (a[k] ** p_pow) * math.log(a[k]) / prod
-        res.append(float(((-1) ** (p_pow + 1)) * s * y))
-    return res[0], res[1]
+    t_beta_1 = -beta * lb / ((1.0 - beta * xi) * (1.0 - beta * xj) * (1.0 - beta))
+    t_beta_2 = lb / ((1.0 - beta * xi) * (1.0 - beta * xj) * (1.0 - beta))
+    c_i = 1.0 / ((xj - xi) * (1.0 - xi) * (1.0 - beta * xi))
+    c_j = 1.0 / ((xi - xj) * (1.0 - xj) * (1.0 - beta * xj))
+    i1_pos = t_beta_1 + xi * math.log(xi) * c_i + xj * math.log(xj) * c_j
+    i2_pos = t_beta_2 - (xi * xi) * math.log(xi) * c_i - (xj * xj) * math.log(xj) * c_j
+    return float(-i1_pos), float(i2_pos)
 
 
 def compute_wl_wr_box_C4_K(
@@ -2016,27 +1992,37 @@ def compute_wl_wr_box_C4_K(
     g2R: float,
     V_L_ckm: np.ndarray,
     V_R_ckm: np.ndarray,
+    mu_GeV: float = 0.00216,
     mc_GeV: float = 1.27,
     mt_GeV: float = MT_CENTRAL_GEV,
 ) -> complex:
-    """Exact Blanke et al. (arXiv:1111.5014 Sec. 3.3.1) / Beall-Bander-Soni W_L-W_R box amplitude
-    matching onto Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) at mu = M_W with exact mass
-    dimension GeV^-2:
-      C_4^{K, WR}(M_W) = (G_F^2 M_W^2 / (4 pi^2)) * (g2R/g2L)^2 * beta
-                         * sum_{i,j=c,t} lam_i^{LR} lam_j^{RL} sqrt(x_i x_j)
-                         * [(4 + x_i x_j) I_1(x_i, x_j, beta) - (1 + beta) I_2(x_i, x_j, beta)]
-    where beta = M_W^2 / M_WR^2 and x_i = m_{u_i}^2 / M_W^2."""
+    """Exact Blanke et al. (arXiv:1111.5014 Sec. 3.3.1, Eqs. 3.6 & 3.10-3.14) / Beall-Bander-Soni
+    W_L-W_R box amplitude matching onto Q_4 = Q_2^{LR} = (sbar_a P_L d_a)(sbar_b P_R d_b) at
+    mu_R = M_WR with exact mass dimension GeV^-2:
+      C_4^{K, WR}(mu_R) = (G_F^2 M_W^2 / (2 pi^2)) * (g2R/g2L)^2 * beta
+                          * sum_{i,j=u,c,t} lam_i^{LR} lam_j^{RL} sqrt(x_i x_j)
+                          * [(4 + beta x_i x_j) I_1(x_i, x_j, beta) - (1 + beta) I_2(x_i, x_j, beta)]
+    where beta = M_W^2 / M_WR^2, x_i = m_{u_i}^2 / M_W^2, I_1 < 0, and I_2 > 0.
+    Uses fixed reference quark masses (m_u, m_c, m_t) as inputs (not 2-loop MSbar running to mu_R)."""
     beta = (MW_GEV / M_WR_GeV) ** 2
-    x_q = {1: (mc_GeV / MW_GEV) ** 2, 2: (mt_GeV / MW_GEV) ** 2}
-    # Prefactor G_F^2 M_W^2 / (4 pi^2) has exact dimension GeV^-4 * GeV^2 = GeV^-2!
-    prefac = ((GF_GEV_M2**2) * (MW_GEV**2) / (4.0 * math.pi**2)) * ((g2R / g2L) ** 2) * beta
+    x_q = {
+        0: (mu_GeV / MW_GEV) ** 2,
+        1: (mc_GeV / MW_GEV) ** 2,
+        2: (mt_GeV / MW_GEV) ** 2,
+    }
+    # Prefactor G_F^2 M_W^2 / (2 pi^2) has exact dimension GeV^-4 * GeV^2 = GeV^-2!
+    prefac = ((GF_GEV_M2**2) * (MW_GEV**2) / (2.0 * math.pi**2)) * ((g2R / g2L) ** 2) * beta
     C4_K = 0.0 + 0.0j
-    for i_u in (1, 2):
-        for j_u in (1, 2):
+    for i_u in (0, 1, 2):
+        if x_q[i_u] <= 0.0:
+            continue
+        for j_u in (0, 1, 2):
+            if x_q[j_u] <= 0.0:
+                continue
             lam_LR = V_L_ckm[i_u, 1].conjugate() * V_R_ckm[i_u, 0]
             lam_RL = V_R_ckm[j_u, 1].conjugate() * V_L_ckm[j_u, 0]
-            i1, i2 = _wl_wr_box_integrals(x_q[i_u], x_q[j_u], beta)
-            s_lr = (4.0 + x_q[i_u] * x_q[j_u]) * i1 - (1.0 + beta) * i2
+            i1_blanke, i2_blanke = _wl_wr_box_integrals(x_q[i_u], x_q[j_u], beta)
+            s_lr = (4.0 + beta * x_q[i_u] * x_q[j_u]) * i1_blanke - (1.0 + beta) * i2_blanke
             C4_K += prefac * lam_LR * lam_RL * math.sqrt(x_q[i_u] * x_q[j_u]) * s_lr
     return C4_K
 
@@ -2167,14 +2153,14 @@ def compute_smeft_df2_matching(
     zr_fcnc_L_err = float(np.max(np.abs(UdL.conj().T @ np.eye(3) @ UdL - np.eye(3))))
     zr_fcnc_R_err = float(np.max(np.abs(UdR.conj().T @ np.eye(3) @ UdR - np.eye(3))))
 
-    # Exact Blanke et al. (arXiv:1111.5014 Sec. 3.3.1) W_L-W_R box onto Q_4 = Q_2^{LR} at mu = M_W:
+    # Exact Blanke et al. (arXiv:1111.5014 Sec. 3.3.1, Eqs. 3.6 & 3.10-3.14) W_L-W_R box onto Q_4 = Q_2^{LR}
+    # matched at mu_R = M_WR and evolved cleanly via 1-loop QCD RG to mu_UTfit = 1 TeV and mu_K = 2 GeV:
     M_WR = math.sqrt(0.5) * g2R * v_r
     C4_K_WR_MW = compute_wl_wr_box_C4_K(M_WR, g2L, g2R, V_L_ckm, V_R_ckm)
-    # Evolve C4^{K, WR}(M_W) cleanly to mu_UTfit = 1 TeV (for UTfit comparison) AND to mu = 2 GeV:
-    eta44_MW_to_1T, _, _ = _qcd_rg_c4_c5_factor(MW_GEV, UTFIT_SCALE_GEV)
-    eta44_MW_to_2, _, _ = _qcd_rg_c4_c5_factor(MW_GEV, 2.0)
-    C4_K_WR_1T = eta44_MW_to_1T * C4_K_WR_MW
-    C4_K_WR_2GeV = eta44_MW_to_2 * C4_K_WR_MW
+    eta44_MR_to_1T, _, _ = _qcd_rg_c4_c5_factor(M_WR, UTFIT_SCALE_GEV)
+    eta44_MR_to_2, _, _ = _qcd_rg_c4_c5_factor(M_WR, 2.0)
+    C4_K_WR_1T = eta44_MR_to_1T * C4_K_WR_MW
+    C4_K_WR_2GeV = eta44_MR_to_2 * C4_K_WR_MW
 
     # Scale-consistent UTfit comparison at mu = 1 TeV (NO scale mixing!):
     pass_K_Re = abs(K0["C4_1TeV_UTfit_GeV_m2"][0]) < UTFIT_DF2_BOUNDS_GEV_M2["K_Re_C4"]
@@ -3297,10 +3283,11 @@ def build_phase4_results() -> Dict[str, object]:
         "NP-02": (
             "1 / PARTIAL — BRANCH-CONDITIONAL TREE-LEVEL 188D BOUNDED (balanced 3-kernel positive-portal "
             "lambda_hDelta=+0.06 with heavy mass^2=0.006-0.012 v_R^2 PROVES 188-field quartic boundedness "
-            "c_min=+0.04335>0 everywhere in R^188 and excludes deeper r=0/188D minima at BM-LOW and BM-GUT; "
-            "BM-LR is 188D bounded below but metastable with no tree-level critical-point barrier, S_E~3050 "
-            "retracted; sub-Planckian O(128)/gauge-trace Landau poles, 138-parameter RGEs, and 188D 1-loop "
-            "stability remain OPEN)"
+            "c_min=+0.04335>0 everywhere in R^188, excludes deeper r=0 bare-mass minima, and finds no deeper "
+            "minimum across the 1042-ray 188D search at BM-LOW and BM-GUT; unrestricted non-convex 188D "
+            "global-minimum proof remains OPEN; BM-LR central is 188D bounded below with a deeper r=0 minimum "
+            "and no tree-level critical-point barrier, S_E~3050 retracted; sub-Planckian Landau poles, "
+            "138-parameter RGEs, and 188D 1-loop stability remain OPEN)"
         ),
         "PERT-01": (
             "1 / PARTIAL — TREE-LEVEL LOCAL SPECTRUM VERIFIED (single consistent benchmark potential shared "

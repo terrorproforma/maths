@@ -2,7 +2,7 @@
 """Exact rational + numerical verification suite for Target 1C:
 
   - Theorem 6 (PROVED OBSTRUCTION — Universal Parameter-Free Non-Fresh PP2 Potential Phi_* at 1 + ln 2):
-      Define the C^1-smooth, convex, 1-Lipschitz, parameter-free row potential:
+      Define the piecewise-C^1, convex, 1-Lipschitz, parameter-free row potential (kink at a = 0):
           Phi_*(a) = 0                     if a <= 0,
                    = (exp(a) - 1) / 2      if 0 <= a <= ln 2,
                    = a + 1/2 - ln 2        if a >= ln 2.
@@ -16,12 +16,13 @@
             For EVERY q >= 2, EVERY non-monotone forced chain X -> {Y_1, ..., Y_{q-1}} with
             ARBITRARY non-fresh partner heights beta_1, ..., beta_{q-1} in (-c, c) satisfying
             Phi_*(alpha) + sum_r Phi_*(beta_r) <= 1, we have Delta Phi_* <= 0 identically!
-        (4) Disjoint q-way splits (q >= 2) and zero-branching transfers (K + PP1 consuming X, Z)
+        (4) Disjoint q-way splits (q >= 2, |L| >= 1) and zero-branching transfers (K + PP1 consuming X, Z)
             preserve sum_i Phi_*(a_i) < 1 on at least one -c-legal branch!
+            (Non-disjoint >= 3-row splits and L = empty lower-side interactions remain OPEN.)
 
   - Theorem 7 (PROVED OBSTRUCTION — Unconditional 2-Row Safe-Square Escape for Non-Disjoint Sibling Reuse):
       For EVERY c >= 1 + ln 2 and EVERY pre-split state (a_0, b_0) in [-(c - 1), c - 1]^2
-      (in particular (c - 1, -ln(c - h)) for any h <= h* = c - exp(-(c - 1)), which generates
+      (in particular (c - 1, -ln(c - h)) for any h in [c - exp(c - 1), c - exp(-(c - 1))], which generates
       the individually PP2-explosive sibling pair {(h', h' - 1), (h' - 1, h')} via split K),
       kappa_2 = 1 unconditionally guarantees a surviving schedule in (a_0, b_0) + [-1, 1]^2
       subset [-c, c]^2 for ANY offline 2-row continuation (arbitrary weights, splits, non-fresh PP2!).

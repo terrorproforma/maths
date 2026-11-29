@@ -36,7 +36,7 @@ We settle the minimal machine threshold and substantially advance both lower and
 \item \textbf{Exact phase transition at $m^*=3$:} using a zero-pollution initial split and dirty-helper ping-pong amplification, we prove $\kappa_3\ge c_3^*\approx 1.101721$ (the unique root of $2c-1=e^{-(c-1)}+e^{1-2c}$), alongside an explicit cleaned-helper $3\times 33$ counterexample ($\kappa_3>1001/1000$) certified in exact rational arithmetic, by independent exhaustive BFS over all $3^{33}$ schedules, and by HiGHS MILP. Combined with $\kappa_2=1$, the Liu--Reis bound holds on two machines and fails already on three. For every even $m\ge 4$, a zero-pollution ladder proves $\kappa_m\ge c_m^*$ solving $e^{-(c-1)}-(c-1)=2/m$ (giving $\kappa_4\ge 1.26625$ and $\kappa_8\ge 1.41220>1+1/e$).
 \item \textbf{Breaking the composition barrier to $\kappa\ge 1+\ln 2\approx 1.693147$:} amplifying height \emph{inside} each fresh block eliminates entry pollution and accumulator venting, yielding three escalating support-2 families: fresh cascades ($1+1/e$), two-row ping-pong ($1+\W(1)\approx 1.567143$), and recursive binary-tree splitting plus ping-pong ($1+\ln 2\approx 1.693147$).
 \item \textbf{Barrier for fresh-partner chains and abstract disjoint splits at $1+\ln 2$:} we prove universal optimality of the drain--gain law over arbitrary (possibly non-monotone) weights and splits, and construct a $1$-Lipschitz row-excess potential showing that no composition of forced fresh-partner chains ($\beta\le 0$) and abstract $q$-way disjoint-subtree splits ($q\ge 2$) reaches the single-row ping-pong threshold $h^*$ at any $c\ge 1+\ln 2$.
-\item \textbf{Tightened universal upper bound $\kappa_m\le m-1$ via BFS-Box Trapping:} improving on the $0/1$-simplex baseline $\kappa_m\le m$ of B\'ar\'any--Grinberg / Lenstra--Shmoys--Tardos / Beck--Fiala, we prove via an oriented-pivot basic-feasible-solution trapping invariant that every $m$-row instance admits a support-preserving integral assignment with $|\disc_i(t)|\le (m-1)D$ (computable in $O(n\cdot\mathrm{poly}(m))$ exact arithmetic). This unifies $\kappa_2=1$ without 2D geometry, squeezes $1.10172\le \kappa_3\le 2$ and $1.26625\le \kappa_4\le 3$, restores the origin-enclosing convex-hull property $0\in\mathrm{conv}(R_t)$ at budget $c=m-1$, and is sharp for BFS-box trapping. We also resolve the first half of Open Problem~3 of the companion detector-chains draft via an explicit nonnegative dual identity.
+\item \textbf{Tightened universal upper bound $\kappa_m\le m-1$ via BFS-Box Trapping and Frontier v4 refinements:} improving on the $0/1$-simplex baseline $\kappa_m\le m$ of B\'ar\'any--Grinberg / Lenstra--Shmoys--Tardos / Beck--Fiala, we prove via an oriented-pivot basic-feasible-solution trapping invariant that every $m$-row instance admits a support-preserving integral assignment with $|\disc_i(t)|\le (m-1)D$ (computable in $O(n\cdot\mathrm{poly}(m))$ exact arithmetic). In Section~\ref{sec:v4} (Frontier v4), we further introduce \emph{weight-$1$-preserving ping-pong} (\texttt{w1\_pp1}) plus generalized modulo-$1$ cleanup to double $\kappa_3-1$ to $\kappa_3\ge 1.221604$ ($2c-1=e^{-(c-1)}+e^{2-2c}$) and establish an odd-$m$ cleaned-helper ladder ($\kappa_5\ge 1.32356$, $\kappa_7\ge 1.37989$, $\kappa_9\ge 1.41528$), extend the single-BFS obstruction to every convex body $Q\subseteq[-c,c]^m$ ($0\in\mathrm{int}(Q)$) for $c<m-1$ and the $0\in\mathrm{conv}(R_t)$ wall on $m=3$ to $c<1+\W(1)\approx 1.567143$, and introduce the parameter-free convex $1$-Lipschitz potential $\Phi_*(a)$ closing the single-path and disjoint-split non-fresh \texttt{PP2} loophole at $1+\ln 2$ together with an unconditional $2$-row safe-square escape theorem via $\kappa_2=1$.
 \end{enumerate}
 \end{abstract}
 
@@ -323,15 +323,48 @@ Set nonnegative dual weights $\alpha_j=\frac{1}{d_j}-\frac{1}{d_{j+1}}\ge 0$ ($2
 Dividing by $\frac{1}{d_2}+1$ gives $\min\le\tau_{\mathrm{bal}}(d)$, while $\mathrm{dev}_2(x)=1+d_2 x_2\le 1+d_2$. Matching primal attainment uses $x_{j+1}=d_j/d_{j+1}$ and $x_2=\min(1,(\tau_{\mathrm{bal}}(d)-1)/d_2)$. (Optimality of chains among \emph{all} single-block gadgets---the second half of OP3---remains open.)
 \end{proof}
 
+\section{Frontier v4: Weight-1-Preserving Cleanup ($\kappa_3\ge 1.221604$), Convex-Body BFS Walls, and the Non-Fresh \texttt{PP2} Potential $\Phi_*$}\label{sec:v4}
+
+This section summarizes the four verified advances in \texttt{detector-chains/frontier\_v4/}.
+
+\begin{theorem}[Weight-1-Preserving Cleanup and Odd-$m$ Ladder]\label{thm:v4_ladder}
+Replacing every even level ($A\to H$) of Block~1's ping-pong by a single weight-$(1,1)$ column ($d_A=d_H=1$, $x_A=c-A_{\mathrm{cur}}$) copies $A$'s exact height onto $H$ with zero loss in the threshold $p_1<1-c+e^{-(c-1)}$ while keeping $d_A\equiv 1$ on every Block~1 column (preserving $\disc_A\bmod 1$ under all schedules, including off-support assignments). For every $c\in(1,3/2)$, one modulo-$1$ cleanup column $Z_1$ guarantees $\disc_A^{\mathrm{after}}\ge 1-c-\eps_{\mathrm{clean}}-O(n\eta)$ on every surviving branch, upgrading the Block~2 threshold from $p_1>c-e^{1-2c}$ to $p_1>c-e^{2-2c}$. Consequently, for every odd $m=2q+1\ge 3$, $\kappa_m\ge c_m^{\mathrm{new}}$, the unique root of
+\[
+ q\bigl(1-c+e^{-(c-1)}\bigr) = c - e^{2-2c}.
+\]
+In particular, $\kappa_3\ge \mathbf{1.221604}$ (more than doubling $\kappa_3-1$ over Theorem~\ref{thm:m3}), $\kappa_5\ge \mathbf{1.323562}$, $\kappa_7\ge \mathbf{1.379893}$, and $\kappa_9\ge \mathbf{1.415283}$.
+\end{theorem}
+Exact \texttt{fractions.Fraction} verifiers (\texttt{verify\_kappa3\_and\_odd\_m\_ladder.py}) certify $\kappa_3>1.215$, $\kappa_5>1.315$, and $\kappa_7>1.375$, and independent HiGHS MILP checks (off-support allowed) confirm infeasibility of concrete $3\times 147$ ($c=1.12$), $3\times 247$ ($c=1.15$), and $5\times 137$ ($c=1.22$) instances.
+
+\begin{theorem}[Convex-Body Single-BFS Wall and $1+\W(1)$ Hull Wall]\label{thm:v4_1a}
+\begin{enumerate}
+\item For every $m\ge 3$, every $c<m-1$, and every \emph{convex} body $Q\subseteq[-c,c]^m$ with $0\in\mathrm{int}(Q)$, single-BFS $Q$-trapping fails by step $t\le m$: taking the smallest $r\in\{1,\dots,m-1\}$ with $q_r(\eta)\notin Q$, a trivial-kernel pullback column with $x_0=\eps-\tau$ and $d_1=\alpha\eta$ ($\alpha=\frac{\tau}{(r-1)(1-\eps+\tau)}$ for $r\ge 2$; $x_0=\eps,d_1=2\eta$ for $r=1$) lands at an exact convex combination $\lambda q_{r-1}(\eta)+(1-\lambda)\mathbf{v}(\eta)\in Q$.
+\item On $m=3$ machines, for every $c<1+\W(1)\approx 1.567143$, taking $0<p_1<\min(c-1,1-c+e^{-(c-1)})$ on $J_1$ followed by clean \texttt{PP1} on $\{H,A\}$ yields a feasible instance ($R_n\neq\emptyset$ via $\kappa_2=1$ on $\{H,A\}$ after $J_1\to H$) in which every surviving schedule satisfies $\disc_B(n)>0$, so $0\notin\mathrm{conv}(R_n)$ (verified in exact rational arithmetic up to $c=1.56$ and by MILP at $c=1.45,1.50$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Non-Fresh \texttt{PP2} Potential $\Phi_*$ and $2$-Row Safe-Square Escape]\label{thm:v4_1c}
+Define the parameter-free, piecewise-$C^1$, convex, nondecreasing, $1$-Lipschitz potential (with convex kink at $0$, $\Phi_*'(0^-)=0<\frac{1}{2}=\Phi_*'(0^+)$)
+\[
+ \Phi_*(a) :=
+ \begin{cases}
+  0 & a\le 0,\\
+  \frac{1}{2}(e^a-1) & 0\le a\le \ln 2,\\
+  a+\frac{1}{2}-\ln 2 & a\ge \ln 2.
+ \end{cases}
+\]
+For every $c\ge 1+\ln 2$ and every $a\in[-c,c]^m$ with $S=\sum_i\Phi_*(a_i)<1$: (i) $\Phi_*(1)=\frac{3}{2}-\ln 2<1$; (ii) every \texttt{PP2}-explosive pair $(a_i,a_j)$ (fresh or non-fresh, including $(0.95,0.43)$) satisfies $\Phi_*(a_i)+\Phi_*(a_j)>1$; (iii) every support-$q$ forced chain $X\to\{Y_1,\dots,Y_{q-1}\}$ with arbitrary non-fresh partners $\beta_r\in(-c,c)$ obeys $\Delta\Phi_*\le 0$ (since $\frac{1}{2}e^{\beta_r^+}\le u$ and convexity maximizes $\sum\frac{1}{2}e^{\beta_r^+}(e^{g_r}-1)$ at a single vertex); and (iv) every disjoint $q$-way split with $|L|\ge 1$ legal branches and every zero-branching transfer preserves $\sum\Phi_*<1$ on at least one branch. Moreover, for any $2$-row pre-split state $(a_0,b_0)\in[-(c-1),c-1]^2$ (in particular $(c-1,-\ln(c-h))$ for $h\in[c-e^{c-1},h^*]$), $\kappa_2=1$ guarantees survival in $(a_0,b_0)+[-1,1]^2\subseteq[-c,c]^2$ for every finite $2$-row continuation. (Non-disjoint splits on $\ge 3$ rows and $L=\emptyset$ lower-side interactions remain open.)
+\end{theorem}
+
 \subsection*{Open Problems}
 \begin{enumerate}
-\item \textbf{Is $\kappa$ finite?} Now squeezed to $1+\ln 2\le\kappa\le\infty$. Breaking $1+\ln 2$ requires going beyond fresh-partner chains and abstract disjoint-subtree splits (e.g., pre-loaded non-fresh partners or genuinely non-disjoint multi-row coupling; Theorem~\ref{thm:barrier}).
-\item \textbf{Exact value of $\kappa_3$} (currently squeezed to $1.10172\le \kappa_3\le 2$ by Theorems~\ref{thm:m3} and~\ref{thm:km1}) and asymptotic growth of $\kappa_m$ as $m\to\infty$ (beating $\kappa_m\le m-1$ must go beyond BFS-box trapping by Corollary~\ref{cor:hull}).
+\item \textbf{Is $\kappa$ finite?} Squeezed to $1+\ln 2\le\kappa\le\infty$. Breaking $1+\ln 2$ now requires genuinely non-disjoint $\ge 3$-row splits or two-sided ($-c$) interactions beyond Theorems~\ref{thm:barrier} and~\ref{thm:v4_1c}.
+\item \textbf{Exact value of $\kappa_3$} (now squeezed to $1.221604\le \kappa_3\le 2$ by Theorems~\ref{thm:km1} and~\ref{thm:v4_ladder}) and asymptotic growth of $\kappa_m$ as $m\to\infty$ (beating $\kappa_m\le m-1$ must go beyond convex-body single-BFS trapping by Theorem~\ref{thm:v4_1a}).
 \item \textbf{Morell--Skutella (2022) costless two-sided unsplittable flow:} still open (unrelated to machine-dependent weights, which assign edge-by-commodity weights).
 \end{enumerate}
 
 \section*{Reproducibility and Disclosure}
-All lower-bound constructions, BFS-box trapping checks, and split-optimality proofs carry exact \texttt{fractions.Fraction} verifiers in \texttt{detector-chains/frontier\_next/code/}, \texttt{detector-chains/frontier\_v2/code/}, and \texttt{detector-chains/frontier\_v3/code/}, complemented by independent HiGHS MILP infeasibility checks (allowing off-support assignments) and numerical barrier-audit scripts. AI systems (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2, GPT-5.6 Pro) assisted with proof discovery, verification code, and adversarial cross-model refereeing; the author assumes responsibility for independent verification and final text.
+All lower-bound constructions, BFS-box trapping checks, split-optimality proofs, and Frontier v4 theorems carry exact \texttt{fractions.Fraction} verifiers in \nolinkurl{detector-chains/frontier_next/code/}, \nolinkurl{frontier_v2/code/}, \nolinkurl{frontier_v3/code/}, and \nolinkurl{frontier_v4/code/}, complemented by independent HiGHS MILP infeasibility checks (allowing off-support assignments) and numerical barrier-audit scripts. AI systems (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2, GPT-5.6 Pro) assisted with proof discovery, verification code, and adversarial cross-model refereeing; the author assumes responsibility for independent verification and final text.
 
 \begin{thebibliography}{10}
 \bibitem{Tijdeman1973} R.~Tijdeman, On a distribution problem in finite and countable sets, \emph{J.\ Combin.\ Theory Ser.\ A} 15 (1973), 129--137.

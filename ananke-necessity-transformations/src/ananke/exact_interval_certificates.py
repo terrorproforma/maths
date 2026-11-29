@@ -746,8 +746,18 @@ def certify_singular_values_exact_interval(
     m, n = h.shape
     k = min(m, n)
 
+    f_ctx = Context(prec=prec, rounding=ROUND_FLOOR)
+    c_ctx = Context(prec=prec, rounding=ROUND_CEILING)
+
+    scale_exp = 0
     if approx_svd is None:
-        u_np, s_np, vt_np = np.linalg.svd(h, full_matrices=False)
+        max_abs = float(np.max(np.abs(h)))
+        if max_abs > 1e150 or (0.0 < max_abs < 1e-150):
+            # Power-of-2 scaling avoids float64 SVD overflow/underflow with zero mantissa loss
+            _, scale_exp = math.frexp(max_abs)
+            u_np, s_np, vt_np = np.linalg.svd(np.ldexp(h, -scale_exp), full_matrices=False)
+        else:
+            u_np, s_np, vt_np = np.linalg.svd(h, full_matrices=False)
     else:
         u_np, s_np, vt_np = approx_svd
         u_np = np.asarray(u_np, dtype=float)
@@ -755,6 +765,8 @@ def certify_singular_values_exact_interval(
         vt_np = np.asarray(vt_np, dtype=float)
         if u_np.shape != (m, k) or s_np.shape != (k,) or vt_np.shape != (k, n):
             raise ValueError("approx_svd factor shapes do not match thin SVD dimensions")
+        if not (np.all(np.isfinite(u_np)) and np.all(np.isfinite(s_np)) and np.all(np.isfinite(vt_np))):
+            raise ValueError("approx_svd factors must contain finite entries")
 
     # Sort singular values descending and clamp tiny negatives to 0
     order = np.argsort(s_np)[::-1]
@@ -762,14 +774,21 @@ def certify_singular_values_exact_interval(
     s_np = np.maximum(0.0, s_np[order])
     vt_np = vt_np[order, :]
 
-    f_ctx = Context(prec=prec, rounding=ROUND_FLOOR)
-    c_ctx = Context(prec=prec, rounding=ROUND_CEILING)
-
-    # Lossless conversion of H, U, s, Vt to exact Decimal
+    # Lossless conversion of H, U, Vt to exact Decimal; rescale s_d in exact Decimal if needed
     h_d = [[Decimal.from_float(float(h[i, j])) for j in range(n)] for i in range(m)]
     u_d = [[Decimal.from_float(float(u_np[i, r])) for r in range(k)] for i in range(m)]
-    s_d = [Decimal.from_float(float(s_np[r])) for r in range(k)]
     vt_d = [[Decimal.from_float(float(vt_np[r, j])) for j in range(n)] for r in range(k)]
+    if scale_exp == 0:
+        s_d = [Decimal.from_float(float(s_np[r])) for r in range(k)]
+        s_approx_float = tuple(float(v) for v in s_np)
+    else:
+        if scale_exp > 0:
+            pow2_d = Decimal(1 << scale_exp)
+        else:
+            pow2_d = Decimal(5 ** (-scale_exp)).scaleb(scale_exp)
+        s_ctx = Context(prec=max(prec + 8, 64))
+        s_d = [s_ctx.multiply(Decimal.from_float(float(s_np[r])), pow2_d) for r in range(k)]
+        s_approx_float = tuple(float(v) for v in s_d)
 
     # 1. Exact outward-rounded upper bound on ||U^T U - I_k||_F
     eu_sq_hi = _ZERO
@@ -889,7 +908,7 @@ def certify_singular_values_exact_interval(
 
     return CertifiedSVDResult(
         matrix_shape=(m, n),
-        approximate_singular_values=tuple(float(v) for v in s_np),
+        approximate_singular_values=s_approx_float,
         certified_lower_bounds_decimal=tuple(str(v) for v in lb_decs),
         certified_upper_bounds_decimal=tuple(str(v) for v in ub_decs),
         certified_lower_bounds=tuple(_dec_to_float_down(v) for v in lb_decs),

@@ -58,8 +58,9 @@ Core mathematical theorems (PROVED in docs/ananke_v4_multisymbol_ontology_gap.md
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Context, Decimal, ROUND_CEILING, ROUND_FLOOR
 import heapq
-from math import acos, ceil, cos, log, nextafter, pi, sin, sqrt
+from math import acos, ceil, cos, isfinite, log, nextafter, pi, sin, sqrt
 from typing import Mapping, Sequence
 
 import numpy as np
@@ -170,6 +171,114 @@ def compute_voronoi_weights(bloch_points: FloatArray, *, quadrature_points: int 
     return counts / total
 
 
+def _dec_to_float_up_unit(val: Decimal) -> float:
+    """Convert a finite Decimal in [0, inf) upward to float64, clamped to [0.0, 1.0]."""
+    if val >= Decimal(1):
+        return 1.0
+    if val <= Decimal(0):
+        return 0.0
+    f = float(val)
+    if not isfinite(f) or f >= 1.0:
+        return 1.0
+    while f < 1.0 and Decimal.from_float(f) < val:
+        f = nextafter(f, float("inf"))
+    return min(1.0, f)
+
+
+def _evaluate_linear_process_words_exact_interval(
+    process: LinearProcess,
+    words: Sequence[str],
+    *,
+    initial_prec: int = 50,
+    max_prec: int = 400,
+) -> dict[str, tuple[Decimal, Decimal]]:
+    """Evaluate exact outward-rounded Decimal enclosures [f_lo, f_hi] of alpha B_w omega.
+
+    Eliminates catastrophic float64 cancellation (e.g., initial = (2^53, 0.3, -2^53))
+    by converting all float64 realization parameters losslessly via Decimal.from_float
+    and propagating outward-rounded intervals over prefix products.
+    """
+    dim = process.dimension
+    alpha_d = [Decimal.from_float(float(x)) for x in process.initial]
+    omega_d = [Decimal.from_float(float(x)) for x in process.final]
+    trans_d = {
+        sym: [
+            [Decimal.from_float(float(process.transitions[sym][r, c])) for c in range(dim)]
+            for r in range(dim)
+        ]
+        for sym in process.alphabet
+    }
+
+    needed: set[str] = {""}
+    for w in words:
+        for k in range(1, len(w) + 1):
+            needed.add(w[:k])
+    ordered = sorted(needed, key=lambda s: (len(s), s))
+    word_set = set(words)
+
+    def _run_at_prec(prec: int) -> tuple[dict[str, tuple[Decimal, Decimal]], Decimal]:
+        f_ctx = Context(prec=prec, rounding=ROUND_FLOOR)
+        c_ctx = Context(prec=prec, rounding=ROUND_CEILING)
+        zero = Decimal(0)
+        rows: dict[str, tuple[list[Decimal], list[Decimal]]] = {
+            "": (list(alpha_d), list(alpha_d))
+        }
+        for w in ordered:
+            if not w:
+                continue
+            p_lo, p_hi = rows[w[:-1]]
+            mat = trans_d[w[-1]]
+            n_lo = [zero] * dim
+            n_hi = [zero] * dim
+            for r in range(dim):
+                r_lo = p_lo[r]
+                r_hi = p_hi[r]
+                if r_lo == zero and r_hi == zero:
+                    continue
+                m_row = mat[r]
+                for c in range(dim):
+                    entry = m_row[c]
+                    if entry == zero:
+                        continue
+                    if entry > zero:
+                        n_lo[c] = f_ctx.add(n_lo[c], f_ctx.multiply(r_lo, entry))
+                        n_hi[c] = c_ctx.add(n_hi[c], c_ctx.multiply(r_hi, entry))
+                    else:
+                        n_lo[c] = f_ctx.add(n_lo[c], f_ctx.multiply(r_hi, entry))
+                        n_hi[c] = c_ctx.add(n_hi[c], c_ctx.multiply(r_lo, entry))
+            rows[w] = (n_lo, n_hi)
+
+        out: dict[str, tuple[Decimal, Decimal]] = {}
+        max_width = zero
+        for w in word_set:
+            r_lo, r_hi = rows[w]
+            acc_lo = zero
+            acc_hi = zero
+            for c in range(dim):
+                om = omega_d[c]
+                if om == zero:
+                    continue
+                if om > zero:
+                    acc_lo = f_ctx.add(acc_lo, f_ctx.multiply(r_lo[c], om))
+                    acc_hi = c_ctx.add(acc_hi, c_ctx.multiply(r_hi[c], om))
+                else:
+                    acc_lo = f_ctx.add(acc_lo, f_ctx.multiply(r_hi[c], om))
+                    acc_hi = c_ctx.add(acc_hi, c_ctx.multiply(r_lo[c], om))
+            out[w] = (acc_lo, acc_hi)
+            width = c_ctx.subtract(acc_hi, acc_lo)
+            if width > max_width:
+                max_width = width
+        return out, max_width
+
+    prec = int(initial_prec)
+    res, max_width = _run_at_prec(prec)
+    tol = Decimal("1e-14")
+    while max_width > tol and prec < max_prec:
+        prec = min(max_prec, prec * 2)
+        res, max_width = _run_at_prec(prec)
+    return res
+
+
 def build_staircase_envelope_noiseless(
     process: LinearProcess,
     max_length: int,
@@ -181,12 +290,11 @@ def build_staircase_envelope_noiseless(
 ) -> tuple[tuple[str, ...], tuple[str, ...], FloatArray, FloatArray, NDArray[np.bool_]]:
     """Build staircase upper/complement envelopes (U, V) for |u| + |v| <= max_length.
 
-    For every observed pair (u_i, v_j) with |u_i| + |v_j| <= max_length:
-        U[i, j] = min(1, f(u_i v_j) + target_epsilon + eval_pad) (rounded outward),
-        V[i, j] = min(1, 1 - f(u_i v_j) + target_epsilon + eval_pad) (rounded outward).
-    The default ``eval_pad = 1e-13`` plus outward ``nextafter`` ensures U + V >= 1 in
-    exact arithmetic even for binary64 complements like ``0.3 + (1.0 - 0.3) = 1 - 2^-54``
-    and absorbs float64 ``process.behavior(w)`` evaluation drift.
+    Evaluates ``f(w) = alpha B_w omega`` strictly in adaptive outward-rounded ``Decimal``
+    interval arithmetic from lossless ``Decimal.from_float`` realization parameters,
+    eliminating both catastrophic float64 cancellation in ``process.behavior(w)`` and
+    binary64 complement rounding so exact ``Decimal(U) >= f(w) + target_epsilon`` and
+    ``Decimal(V) >= 1 - f(w) + target_epsilon`` hold for every word ``w``.
     Unobserved pairs (|u_i| + |v_j| > max_length) receive +inf so they impose no constraint.
     """
     if max_length < 1 or max_prefix_length < 0:
@@ -199,25 +307,40 @@ def build_staircase_envelope_noiseless(
     prefixes = tuple(words_upto(process.alphabet, int(max_prefix_length)))
     suffixes = tuple(words_upto(process.alphabet, int(s_max)))
 
-    # Cache evaluations of unique words of length <= max_length
-    cache: dict[str, float] = {}
+    unique_words = sorted(
+        {u + v for u in prefixes for v in suffixes if len(u) + len(v) <= max_length},
+        key=lambda w: (len(w), w),
+    )
+    enclosures = _evaluate_linear_process_words_exact_interval(process, unique_words)
+
+    c_ctx = Context(prec=64, rounding=ROUND_CEILING)
+    eps_d = Decimal.from_float(float(target_epsilon))
+    pad_d = Decimal.from_float(float(eval_pad))
+    total_pad = c_ctx.add(eps_d, pad_d)
+    one_d = Decimal(1)
+    zero_d = Decimal(0)
+
+    u_word: dict[str, float] = {}
+    v_word: dict[str, float] = {}
+    for w, (f_lo, f_hi) in enclosures.items():
+        f_hi_clamped = min(one_d, max(zero_d, f_hi))
+        f_lo_clamped = min(one_d, max(zero_d, f_lo))
+        u_dec = c_ctx.add(f_hi_clamped, total_pad)
+        v_dec = c_ctx.add(c_ctx.subtract(one_d, f_lo_clamped), total_pad)
+        u_word[w] = _dec_to_float_up_unit(u_dec)
+        v_word[w] = _dec_to_float_up_unit(v_dec)
+
     m, n = len(prefixes), len(suffixes)
     u_mat = np.full((m, n), np.inf, dtype=float)
     v_mat = np.full((m, n), np.inf, dtype=float)
     valid = np.zeros((m, n), dtype=bool)
-    pad = float(eval_pad)
     for i, u in enumerate(prefixes):
         lu = len(u)
         for j, v in enumerate(suffixes):
             if lu + len(v) <= max_length:
                 w = u + v
-                if w not in cache:
-                    cache[w] = float(np.clip(process.behavior(w), 0.0, 1.0))
-                val = cache[w]
-                u_raw = val + target_epsilon + pad
-                v_raw = (1.0 - val) + target_epsilon + pad
-                u_mat[i, j] = min(1.0, nextafter(u_raw, float("inf")) if u_raw < 1.0 else 1.0)
-                v_mat[i, j] = min(1.0, nextafter(v_raw, float("inf")) if v_raw < 1.0 else 1.0)
+                u_mat[i, j] = u_word[w]
+                v_mat[i, j] = v_word[w]
                 valid[i, j] = True
     return prefixes, suffixes, u_mat, v_mat, valid
 
