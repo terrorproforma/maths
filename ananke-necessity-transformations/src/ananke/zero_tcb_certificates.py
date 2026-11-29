@@ -198,14 +198,74 @@ def kl_binomial_confidence_interval_exact_decimal(
         lo = max(_ZERO, min(_ONE, f_out.plus(exp_lo)))
         return (lo, _ONE)
 
-    # Interior case 0 < k < n: outward-certified monotonic bisection in Decimal
+    # Interior case 0 < k < n: outward-certified monotonic bisection in Decimal,
+    # accelerated by an untrusted pure-Decimal Newton bracket whose endpoints are
+    # independently verified by trusted outward log_interval arithmetic.
     q_iv = Interval.exact(k).div(Interval.exact(n), work_prec)
     omq_iv = Interval.exact(n - k).div(Interval.exact(n), work_prec)
     stop_tol = Decimal((0, (1,), -(prec + 2)))
+    est_ctx = Context(prec=work_prec)
+
+    def _propose_kl_root(is_upper: bool) -> Decimal | None:
+        try:
+            q_d = est_ctx.divide(Decimal(k), Decimal(n))
+            omq_d = est_ctx.divide(Decimal(n - k), Decimal(n))
+            lo_e = q_d if is_upper else _ZERO
+            hi_e = _ONE if is_upper else q_d
+            step0 = est_ctx.sqrt(est_ctx.divide(tau_hi, _TWO))
+            if is_upper:
+                p_e = est_ctx.add(q_d, step0)
+                if p_e <= lo_e or p_e >= hi_e:
+                    p_e = est_ctx.divide(est_ctx.add(lo_e, hi_e), _TWO)
+            else:
+                p_e = est_ctx.subtract(q_d, step0)
+                if p_e <= lo_e or p_e >= hi_e:
+                    p_e = est_ctx.divide(est_ctx.add(lo_e, hi_e), _TWO)
+            for _ in range(28):
+                if p_e <= _ZERO or p_e >= _ONE:
+                    p_e = est_ctx.divide(est_ctx.add(lo_e, hi_e), _TWO)
+                omp_e = est_ctx.subtract(_ONE, p_e)
+                t1_e = est_ctx.multiply(q_d, est_ctx.ln(est_ctx.divide(q_d, p_e)))
+                t2_e = est_ctx.multiply(omq_d, est_ctx.ln(est_ctx.divide(omq_d, omp_e)))
+                f_e = est_ctx.subtract(est_ctx.add(t1_e, t2_e), tau_hi)
+                if is_upper:
+                    if f_e > _ZERO:
+                        hi_e = p_e
+                    else:
+                        lo_e = p_e
+                else:
+                    if f_e > _ZERO:
+                        lo_e = p_e
+                    else:
+                        hi_e = p_e
+                if est_ctx.subtract(hi_e, lo_e) <= stop_tol:
+                    return p_e
+                denom_e = est_ctx.multiply(p_e, omp_e)
+                fp_e = est_ctx.divide(est_ctx.subtract(p_e, q_d), denom_e)
+                if fp_e == _ZERO:
+                    p_e = est_ctx.divide(est_ctx.add(lo_e, hi_e), _TWO)
+                else:
+                    p_new = est_ctx.subtract(p_e, est_ctx.divide(f_e, fp_e))
+                    if lo_e < p_new < hi_e:
+                        p_e = p_new
+                    else:
+                        p_e = est_ctx.divide(est_ctx.add(lo_e, hi_e), _TWO)
+            return p_e
+        except Exception:
+            return None
 
     # 1. Lower endpoint p_lo in [0, k/n]: maintain invariant a <= p_true_lo <= b
     a = _ZERO
     b = min(_ONE, q_iv.hi)
+    p_est_lo = _propose_kl_root(False)
+    if p_est_lo is not None:
+        a_cand = f_w.subtract(p_est_lo, stop_tol)
+        if _ZERO < a_cand < q_iv.lo:
+            if _kl_bernoulli_lower_bound_decimal(q_iv, omq_iv, a_cand, work_prec) > tau_hi:
+                a = a_cand
+                b_chk = min(b, c_w.add(p_est_lo, c_w.multiply(_TWO, stop_tol)))
+                if b_chk >= q_iv.lo or _kl_bernoulli_lower_bound_decimal(q_iv, omq_iv, b_chk, work_prec) <= tau_hi:
+                    b = b_chk
     for _ in range(int(max_bisect_steps)):
         if c_w.subtract(b, a) <= stop_tol:
             break
@@ -223,6 +283,15 @@ def kl_binomial_confidence_interval_exact_decimal(
     # 2. Upper endpoint p_hi in [k/n, 1]: maintain invariant a <= p_true_hi <= b
     a = max(_ZERO, q_iv.lo)
     b = _ONE
+    p_est_hi = _propose_kl_root(True)
+    if p_est_hi is not None:
+        b_cand = c_w.add(p_est_hi, stop_tol)
+        if q_iv.hi < b_cand < _ONE:
+            if _kl_bernoulli_lower_bound_decimal(q_iv, omq_iv, b_cand, work_prec) > tau_hi:
+                b = b_cand
+                a_chk = max(a, f_w.subtract(p_est_hi, c_w.multiply(_TWO, stop_tol)))
+                if a_chk <= q_iv.hi or _kl_bernoulli_lower_bound_decimal(q_iv, omq_iv, a_chk, work_prec) <= tau_hi:
+                    a = a_chk
     for _ in range(int(max_bisect_steps)):
         if c_w.subtract(b, a) <= stop_tol:
             break

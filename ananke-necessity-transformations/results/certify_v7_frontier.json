@@ -1,0 +1,454 @@
+{
+  "target_2b_theorem_7c_direct_spherical_upper_bound": {
+    "a_exact": "3/8",
+    "terms_exact": [
+      [
+        6,
+        1,
+        "3/10"
+      ],
+      [
+        6,
+        2,
+        "35/2"
+      ],
+      [
+        6,
+        6,
+        "6087/10"
+      ]
+    ],
+    "max_harmonic": 251,
+    "norm_L3_F2_upper_decimal": "562834.074520030315706870293054077552",
+    "value_tail_upper_decimal": "0.000179952506207154076215783023362503036",
+    "deriv_tail_0_01_upper_decimal": "0.0669156726785121083409800575762789064",
+    "min_F1_prime_on_0_01_lower_decimal": "3.69621025267113411665746663293579362",
+    "min_F1_on_01_1_lower_decimal": "0.212194021815680617242292493625498388",
+    "M1_upper_decimal": "3.49181298177152340703025474555292357",
+    "M2_upper_decimal": "0.257490773822267566240969739149595895",
+    "l_qubit_upper_bound_decimal": "3.74930375559379097327122448470251947",
+    "l_qubit_upper_bound_float_hi": 3.7493037555937914,
+    "v6_twelve_over_pi_lower_decimal": "3.81971863420548805845321032094034468",
+    "strictly_beats_v6_12_over_pi": true,
+    "improvement_over_12_over_pi_decimal": "0.07041487861169708518198583623782521",
+    "subintervals_evaluated": 914,
+    "decimal_precision": 36,
+    "epistemic_status": "PROVED ANALYTICALLY & ZERO-FLOAT64-TCB 36-DIGIT EXACT-DECIMAL-CERTIFIED: Theorem 7c (Direct 3D Spherical Antipodal-Band Abel-Inversion Decomposition on S^2) proves 3 <= L_qubit <= M* < 3.75 < 12/pi ~ 3.819719 < 4 for ALL pure/mixed single-qubit states and ALL sharp/unsharp POVM effects."
+  },
+  "target_2b_s2_lower_bound_audit": {
+    "exact_fraction_hexagon_verification": {
+      "shape": [
+        6,
+        6
+      ],
+      "inner_product_exact": "6",
+      "gamma_plus_exact": "2",
+      "ratio_exact": "3",
+      "ratio_float": 3.0,
+      "strictly_exceeds_3": false
+    },
+    "s2_geometry_cutting_plane_audit": {
+      "hexagon_exact_baseline": "3",
+      "geometries_audited": 13,
+      "max_exact_ratio_observed": 3.0,
+      "any_witness_exceeding_3": false,
+      "entries": [
+        {
+          "name": "octahedron_6x6",
+          "shape": [
+            6,
+            6
+          ],
+          "kind": "platonic",
+          "exact_ratio": 1.9999999999999993,
+          "converged": true
+        },
+        {
+          "name": "cube_8x8",
+          "shape": [
+            8,
+            8
+          ],
+          "kind": "platonic",
+          "exact_ratio": 1.044680266025859,
+          "converged": false
+        },
+        {
+          "name": "octa_x_cube_6x8",
+          "shape": [
+            6,
+            8
+          ],
+          "kind": "cross_dual",
+          "exact_ratio": 2.6188021535170063,
+          "converged": true
+        },
+        {
+          "name": "hex6_plus_poles_8x8",
+          "shape": [
+            8,
+            8
+          ],
+          "kind": "symmetric_3d",
+          "exact_ratio": 3.0,
+          "converged": true
+        },
+        {
+          "name": "thomson_10x10",
+          "shape": [
+            10,
+            10
+          ],
+          "kind": "thomson",
+          "exact_ratio": 1.7468228458333965,
+          "converged": false
+        },
+        {
+          "name": "icosahedron_12x12",
+          "shape": [
+            12,
+            12
+          ],
+          "kind": "platonic",
+          "exact_ratio": 2.110316219459076,
+          "converged": false
+        },
+        {
+          "name": "cuboctahedron_12x12",
+          "shape": [
+            12,
+            12
+          ],
+          "kind": "archimedean",
+          "exact_ratio": 1.7866042961805464,
+          "converged": false
+        },
+        {
+          "name": "icosa_x_cubocta_12x12",
+          "shape": [
+            12,
+            12
+          ],
+          "kind": "cross_dual",
+          "exact_ratio": 0.5506820352503333,
+          "converged": false
+        },
+        {
+          "name": "rhombic_14x14",
+          "shape": [
+            14,
+            14
+          ],
+          "kind": "catalan",
+          "exact_ratio": 1.3454395871418228,
+          "converged": false
+        },
+        {
+          "name": "fibonacci_12x12",
+          "shape": [
+            12,
+            12
+          ],
+          "kind": "quasi_uniform",
+          "exact_ratio": 0.8556470317099953,
+          "converged": false
+        },
+        {
+          "name": "antipodal_broken_10x12",
+          "shape": [
+            10,
+            12
+          ],
+          "kind": "asymmetric",
+          "exact_ratio": 1.2603322002890551,
+          "converged": false
+        },
+        {
+          "name": "mixed_states_unsharp_povm_10x12",
+          "shape": [
+            10,
+            12
+          ],
+          "kind": "mixed_unsharp",
+          "exact_ratio": 1.1818432227040057,
+          "converged": false
+        },
+        {
+          "name": "thomson_9x9_alternating_bloch_opt",
+          "shape": [
+            9,
+            9
+          ],
+          "kind": "alternating_opt",
+          "exact_ratio": 2.8348772704741902,
+          "converged": true
+        }
+      ],
+      "epistemic_status": "NUMERICAL AUDIT (EXACT 2^min(m,n) SEPARATION PER GEOMETRY): across all audited Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and alternating-optimized S^2 configurations, max <W, H>/gamma_+(W) = 3.000000 (attained by regular hexagon & hex6_plus_poles_8x8). Whether L_qubit = 3 or L_qubit in (3, 3.749304] remains OPEN."
+    }
+  },
+  "target_2a_theorem_8_exact_rational_hmm_fuzzing": {
+    "num_hmms_tested": 1200,
+    "exact_rational_pairs_checked": 25200,
+    "tv_overlap_violations": 0,
+    "ratio_false_exclusions": 0,
+    "all_exact_rational_checks_passed": true
+  },
+  "target_2a_theorem_8_half_mass_barrier_breakthrough": {
+    "model1_masked_6state_shift_tv_separation": {
+      "true_classical_states": 6,
+      "all_probs_in_quarter_to_three_quarters": true,
+      "static_thm2_thm5_thm6_all_mu_upper_bound": {
+        "regime": "composition_theorem6",
+        "cover_size": 1,
+        "min_row_sum_decimal": "0.5",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "theorem8_without_shift_tv": {
+        "numerator_lower_bound_decimal": "0.668800",
+        "denominator_upper_bound_decimal": "0.33442021484375002145196093966320",
+        "continuous_state_lower_bound_decimal": "1.9998791051326878289210298663132",
+        "continuous_state_lower_bound": 1.9998791051326876,
+        "certified_classical_state_lower_bound": 2,
+        "active_prefix_count": 6,
+        "suffix_count": 6,
+        "active_edge_count": 15,
+        "verified_leaf_count": 527,
+        "verified_pruned_count": 0,
+        "verified_split_count": 526,
+        "unverified_prune_fallbacks": 0,
+        "used_shift_tv_propagation": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
+      },
+      "theorem8_with_shift_tv": {
+        "numerator_lower_bound_decimal": "0.689500",
+        "denominator_upper_bound_decimal": "0.33442021484375002145196093966320",
+        "continuous_state_lower_bound_decimal": "2.0617772771964537351092256172592",
+        "continuous_state_lower_bound": 2.0617772771964535,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 6,
+        "suffix_count": 6,
+        "active_edge_count": 15,
+        "verified_leaf_count": 527,
+        "verified_pruned_count": 0,
+        "verified_split_count": 526,
+        "unverified_prune_fallbacks": 0,
+        "used_shift_tv_propagation": true,
+        "shift_words": [
+          "x",
+          "xx"
+        ],
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
+      },
+      "breaks_half_mass_barrier": true,
+      "shift_tv_strictly_beats_static_tv": true
+    },
+    "model2_4state_cyclic_half_mass": {
+      "true_classical_states": 4,
+      "all_probs_in_quarter_to_three_quarters": true,
+      "static_thm2_thm5_thm6_all_mu_upper_bound": {
+        "regime": "composition_theorem6",
+        "cover_size": 1,
+        "min_row_sum_decimal": "0.5",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "theorem8_exact_decimal": {
+        "numerator_lower_bound_decimal": "0.75400",
+        "denominator_upper_bound_decimal": "0.33602001953125000000845677694543",
+        "continuous_state_lower_bound_decimal": "2.2439139223068752006573044986498",
+        "continuous_state_lower_bound": 2.243913922306875,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 4,
+        "suffix_count": 4,
+        "active_edge_count": 6,
+        "verified_leaf_count": 653,
+        "verified_pruned_count": 0,
+        "verified_split_count": 652,
+        "unverified_prune_fallbacks": 0,
+        "used_shift_tv_propagation": true,
+        "shift_words": [
+          "x"
+        ],
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
+      },
+      "breaks_half_mass_barrier": true
+    },
+    "model3_6state_cyclic_half_mass": {
+      "true_classical_states": 6,
+      "all_probs_in_quarter_to_three_quarters": true,
+      "static_thm2_thm5_thm6_all_mu_upper_bound": {
+        "regime": "composition_theorem6",
+        "cover_size": 1,
+        "min_row_sum_decimal": "0.5",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "theorem8_exact_decimal": {
+        "numerator_lower_bound_decimal": "0.689500",
+        "denominator_upper_bound_decimal": "0.25323194444444447896251186117911",
+        "continuous_state_lower_bound_decimal": "2.7228002435185130689926467006368",
+        "continuous_state_lower_bound": 2.722800243518513,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 6,
+        "suffix_count": 6,
+        "active_edge_count": 15,
+        "verified_leaf_count": 1801,
+        "verified_pruned_count": 0,
+        "verified_split_count": 1800,
+        "unverified_prune_fallbacks": 0,
+        "used_shift_tv_propagation": true,
+        "shift_words": [
+          "x"
+        ],
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
+      },
+      "breaks_half_mass_barrier": true
+    },
+    "model4_50pct_depolarized_rebit_8gon": {
+      "hankel_rank": 3,
+      "all_probs_in_quarter_to_three_quarters": true,
+      "static_thm2_thm5_thm6_all_mu_upper_bound": {
+        "regime": "composition_theorem6",
+        "cover_size": 1,
+        "min_row_sum_decimal": "0.5",
+        "universal_mu_upper_bound_decimal": "2",
+        "universal_mu_upper_bound": 2.0,
+        "all_atoms_feasible": true,
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED universal upper bound over ALL mu in Delta_m: max_r <mu, a^(r)> >= (1/K) sum_r <mu, a^(r)> >= S_min / K, so 1/sup <= K / S_min."
+      },
+      "theorem8_exact_decimal": {
+        "numerator_lower_bound_decimal": "0.73656854249492380195206754896834",
+        "denominator_upper_bound_decimal": "0.35406781800169021226552647451331",
+        "continuous_state_lower_bound_decimal": "2.0803035606342727464653822426422",
+        "continuous_state_lower_bound": 2.0803035606342726,
+        "certified_classical_state_lower_bound": 3,
+        "active_prefix_count": 8,
+        "suffix_count": 8,
+        "active_edge_count": 12,
+        "verified_leaf_count": 1508,
+        "verified_pruned_count": 0,
+        "verified_split_count": 1507,
+        "unverified_prune_fallbacks": 0,
+        "used_shift_tv_propagation": true,
+        "shift_words": [
+          "x"
+        ],
+        "decimal_precision": 32,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted multi-state lower bound on C_classical via Theorem 8 (Multi-State Total-Variation Overlap Coupling with Data-Processing shift propagation and 4-corner concavity verification)."
+      },
+      "breaks_half_mass_barrier": true
+    },
+    "epistemic_status": "PROVED & ZERO-FLOAT64-TCB 32-DIGIT EXACT-DECIMAL-CERTIFIED: Theorem 8 (Multi-State Total-Variation Overlap Coupling) provably breaks the v6 Half-Mass Barrier on four explicit finite processes where Static Thm 2, Dynamical Thm 5, and Composition Thm 6 are ALL certified <= 2 across ALL mu in Delta_m, yet Theorem 8 certifies N >= 3 (including a strict integer separation of Dynamical Shift-TV over Static TV!)."
+  },
+  "target_2a_short_depth_single_qubit_frontier": {
+    "two_symbol_L8_noiseless_exact_decimal": {
+      "max_length": 8,
+      "max_prefix_length": 5,
+      "max_suffix_length": 6,
+      "shift_register_L_plus_1": 9,
+      "strictly_breaks_L_plus_1": false,
+      "certificate": {
+        "certified_sup_upper_bound_decimal": "0.12091124363483591417003778173987",
+        "certified_sup_upper_bound": 0.12091124363483592,
+        "continuous_state_lower_bound_decimal": "8.2705294390991488100017468924855",
+        "continuous_state_lower_bound": 8.270529439099148,
+        "certified_classical_state_lower_bound": 9,
+        "active_prefix_count": 26,
+        "suffix_count": 127,
+        "verified_leaf_count": 9970,
+        "verified_pruned_count": 7,
+        "verified_split_count": 9873,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": false,
+        "used_composition_locking": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "max_length": 8,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": null,
+        "total_shots": null,
+        "unique_word_count": null,
+        "epistemic_status": "PROVED & EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): exact Decimal proof-tree replay (Theorem 2 / 5 / 6) on the provided outward-rounded envelopes."
+      }
+    },
+    "three_symbol_L7_99pct_zero_tcb_finite_shot": {
+      "max_length": 7,
+      "max_prefix_length": 3,
+      "max_suffix_length": 5,
+      "shots_per_word": 2000000,
+      "shift_register_L_plus_1": 8,
+      "strictly_breaks_L_plus_1": true,
+      "certificate": {
+        "certified_sup_upper_bound_decimal": "0.11318828369460785873345262772669",
+        "certified_sup_upper_bound": 0.11318828369460787,
+        "continuous_state_lower_bound_decimal": "8.8348366753054555541433723027970",
+        "continuous_state_lower_bound": 8.834836675305455,
+        "certified_classical_state_lower_bound": 9,
+        "active_prefix_count": 32,
+        "suffix_count": 364,
+        "verified_leaf_count": 13917,
+        "verified_pruned_count": 14,
+        "verified_split_count": 13803,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": false,
+        "used_composition_locking": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "max_length": 7,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": "0.01",
+        "total_shots": 6560000000,
+        "unique_word_count": 3280,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      }
+    },
+    "three_symbol_L8_99pct_zero_tcb_finite_shot": {
+      "max_length": 8,
+      "max_prefix_length": 3,
+      "max_suffix_length": 5,
+      "shots_per_word": 10000000,
+      "shift_register_L_plus_1": 9,
+      "strictly_breaks_L_plus_1": true,
+      "certificate": {
+        "certified_sup_upper_bound_decimal": "0.10946475951844885949296616436718",
+        "certified_sup_upper_bound": 0.10946475951844886,
+        "continuous_state_lower_bound_decimal": "9.1353601323306522634893014172744",
+        "continuous_state_lower_bound": 9.135360132330652,
+        "certified_classical_state_lower_bound": 10,
+        "active_prefix_count": 40,
+        "suffix_count": 364,
+        "verified_leaf_count": 26117,
+        "verified_pruned_count": 43,
+        "verified_split_count": 26000,
+        "unverified_prune_fallbacks": 0,
+        "used_dynamical_locking": false,
+        "used_composition_locking": false,
+        "shift_words": [],
+        "decimal_precision": 32,
+        "max_length": 8,
+        "target_epsilon_decimal": "0",
+        "alpha_decimal": "0.01",
+        "total_shots": 98410000000,
+        "unique_word_count": 9841,
+        "epistemic_status": "PROVED & ZERO-FLOAT64-TCB EXACT-DECIMAL-CERTIFIED rank-unrestricted lower bound on C_classical(f; eps, W): raw integer counts -> exact Decimal Chernoff--KL -> exact Decimal proof-tree replay (Theorem 2 / 5 / 6) with ZERO float64 in the TCB."
+      }
+    }
+  }
+}
