@@ -238,13 +238,15 @@ class Phase6MatchingWRAndDMTests(unittest.TestCase):
         # Verify PDG 4.07 MeV calibration at m_h = 125.20 GeV
         self.assertAlmostEqual(_gamma_h_star_SM(MH_CENTRAL_GEV), GAMMA_H_SM_GEV, delta=1.0e-5)
 
-        # Verify smooth continuity (< 1% jump across delta_m = 1e-3 GeV) everywhere on [20, 20000] GeV,
-        # explicitly including 140.2 GeV (old discontinuity), 2 M_W, 2 M_Z, 2 m_t, and 1000 GeV!
-        check_masses = list(np.geomspace(20.0, 20000.0, 200)) + [125.2, 140.2, 160.74, 182.38, 345.14, 1000.0]
+        # Verify smooth continuity (< 1% jump across delta_m = 1e-3 GeV) everywhere on [10, 20000] GeV,
+        # explicitly including 10.0 GeV (spline join), 140.2 GeV (old discontinuity), 2 M_W, 2 M_Z, 2 m_t, and 1000 GeV!
+        check_masses = list(np.geomspace(10.0, 20000.0, 200)) + [10.0, 125.2, 140.2, 160.74, 182.38, 345.14, 1000.0]
         for m in check_masses:
             g_lo = _gamma_h_star_SM(m - 1.0e-3)
             g_hi = _gamma_h_star_SM(m + 1.0e-3)
             self.assertLess(abs(g_hi / g_lo - 1.0), 0.01, f"Discontinuity in Gamma_h* near m={m} GeV")
+        self.assertGreater(_gamma_h_star_SM(10.0), 0.0)
+        self.assertAlmostEqual(_gamma_h_star_SM(10.0) / _gamma_h_star_SM(10.0 + 1.0e-6), 1.0, delta=1.0e-4)
 
         # Verify sigmav_real_scalar_S is zero strictly below threshold and hits true finite s-wave limit AT threshold!
         mS_t, lam_t = 100.0, 0.1

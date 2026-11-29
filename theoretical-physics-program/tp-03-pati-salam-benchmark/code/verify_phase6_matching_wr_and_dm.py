@@ -1296,7 +1296,7 @@ def audit_full_WR_resonant_leptogenesis(
     )
     M_WR = math.sqrt(0.5) * g2R * v_r
     M_ZR = math.sqrt(1.5 * (g4**2) + g2R**2) * v_r
-    wr = tabulate_WR_boltzmann_rates(M1_GeV, M_WR, g2R, z_grid, M2=M1_GeV, M3=M3_GeV)
+    wr = tabulate_WR_boltzmann_rates(M1_GeV, M_WR, g2R, z_grid, M2=M1_GeV * (1.0 + delta_M_p4), M3=M3_GeV)
     K_WR_3b = float(wr["K_WR_3body"])
     Gam_3b = float(wr["Gamma_3body_N1_GeV"])
     Ss_wr = np.asarray(wr["Ss_grid"], dtype=np.float64)
@@ -2209,10 +2209,11 @@ def audit_candidate_A_fermionic_triplet_SigmaL() -> Dict[str, object]:
             "LZ_2024_safety_margin": float(lz_bound_nlo / sigma_SI_1loop_cm2),
             "pass_LHC_disappearing_track_660GeV": bool(M_born_ode > COLLIDER_WINO_MASS_BOUND_GEV),
             "indirect_gamma_ray_status": (
-                "EXCLUDED ACROSS H.E.S.S. TESTED HALOS: The H.E.S.S. Inner Galaxy Survey (PRL 129 (2022) 111101 / "
-                "arXiv:2207.10471) excludes a 100% thermal Wino near 2.84 TeV across all tested halo profiles "
-                "(Einasto, NFW, and its cored NFW model). Viability would require an untested extreme core or "
-                "sub-component DM fraction (not established here)."
+                "EXCLUDED ACROSS H.E.S.S. TESTED HALOS: The 2026 H.E.S.S. Inner Galaxy Survey spectral-line "
+                "analysis (arXiv:2608.07234) excludes a 100% thermal Wino near 2.84 TeV across all adopted halo "
+                "profiles (Einasto, NFW, and its cored NFW model; the earlier 2022 continuum analysis PRL 129 "
+                "(2022) 111101 excluded cored profiles from its baseline). Viability would require an untested "
+                "extreme core or sub-component DM fraction (not established here)."
             ),
         },
         "two_loop_gauge_unification_impact": {
@@ -2233,7 +2234,7 @@ def audit_candidate_A_fermionic_triplet_SigmaL() -> Dict[str, object]:
     }
 
 
-_GAMMA_H_SPLINE_CACHE: CubicSpline | None = None
+_GAMMA_H_SPLINE_CACHE: Tuple[CubicSpline, float] | None = None
 
 
 def _split_gl16(a: float, b: float, breaks: Sequence[float]) -> Tuple[np.ndarray, np.ndarray]:
@@ -2247,8 +2248,8 @@ def _split_gl16(a: float, b: float, breaks: Sequence[float]) -> Tuple[np.ndarray
 
 def _gamma_VV_offshell_exact(m: float, MV: float, GV: float, delta_V: float) -> float:
     """Smooth double-off-shell Breit-Wigner width for h*(m) -> V* V* (delta_W = 1, delta_Z = 1/2),
-    continuous across m = M_V and m = 2 M_V and approaching the exact 2-body width for m >> 2 M_V."""
-    if m <= 1.0:
+    continuous for all m >= 0 across m = M_V and m = 2 M_V and approaching the exact 2-body width for m >> 2 M_V."""
+    if m <= 0.0:
         return 0.0
     t_min = math.atan(-MV / GV)
     t_max = math.atan((m * m - MV * MV) / (MV * GV))
@@ -2277,6 +2278,8 @@ def _gamma_VV_offshell_exact(m: float, MV: float, GV: float, delta_V: float) -> 
 
 def _gamma_gg_1loop(m: float) -> float:
     """Smooth 1-loop top-mediated h*(m) -> gg width with NLO QCD K-factor."""
+    if m <= 0.0:
+        return 0.0
     tau = 4.0 * (MT_CENTRAL_GEV**2) / (m**2)
     if tau >= 1.0:
         f_tau = complex(math.asin(1.0 / math.sqrt(tau)) ** 2, 0.0)
@@ -2288,6 +2291,8 @@ def _gamma_gg_1loop(m: float) -> float:
 
 
 def _gamma_h_direct_smooth(m: float, mb_eff: float) -> float:
+    if m <= 0.0:
+        return 0.0
     gam = 0.0
     for nc, mf, kqcd in ((3.0, mb_eff, 1.20), (3.0, 0.62, 1.20), (1.0, 1.77686, 1.0), (3.0, MT_CENTRAL_GEV, 1.0)):
         if m > 2.0 * mf:
@@ -2299,7 +2304,7 @@ def _gamma_h_direct_smooth(m: float, mb_eff: float) -> float:
     return float(gam)
 
 
-def _get_gamma_h_spline() -> CubicSpline:
+def _get_gamma_h_spline() -> Tuple[CubicSpline, float]:
     global _GAMMA_H_SPLINE_CACHE
     if _GAMMA_H_SPLINE_CACHE is None:
         # Calibrate running m_b(m_h) so Gamma_h(125.20 GeV) equals PDG 4.070 MeV identically
@@ -2316,17 +2321,19 @@ def _get_gamma_h_spline() -> CubicSpline:
             )
         )
         g_grid = np.array([_gamma_h_direct_smooth(float(m), mb_cal) for m in m_grid], dtype=np.float64)
-        _GAMMA_H_SPLINE_CACHE = CubicSpline(np.log(m_grid), np.log(g_grid))
+        _GAMMA_H_SPLINE_CACHE = (CubicSpline(np.log(m_grid), np.log(g_grid)), mb_cal)
     return _GAMMA_H_SPLINE_CACHE
 
 
 def _gamma_h_star_SM(sq_s: float) -> float:
-    """Smooth continuous SM total decay width of an off-shell Higgs of invariant mass sq_s (GeV)
+    """Smooth continuous SM total decay width of an off-shell Higgs of invariant mass sq_s >= 0 (GeV)
     including double-off-shell Breit-Wigner W*W* / Z*Z*, 1-loop gg, and f fbar channels,
-    calibrated to PDG Gamma_h(125.20 GeV) = 4.07 MeV with zero threshold jumps."""
-    if sq_s <= 10.0:
+    calibrated to PDG Gamma_h(125.20 GeV) = 4.07 MeV with zero threshold or cutoff jumps."""
+    if sq_s <= 0.0:
         return 0.0
-    cs = _get_gamma_h_spline()
+    cs, mb_cal = _get_gamma_h_spline()
+    if sq_s < 10.0:
+        return _gamma_h_direct_smooth(sq_s, mb_cal)
     if sq_s <= 60000.0:
         return float(math.exp(float(cs(math.log(sq_s)))))
     # Asymptotic high-mass scaling above 60 TeV
@@ -2731,13 +2738,13 @@ def write_phase6_summary_md(res: Mapping[str, object], out_path: Path) -> None:
         f"- **$W_R$ asymptotics & 3-gen pole width:** Fermi limit $\\gamma_s / \\gamma_s^{{\\rm ana}} = {asym['fermi_limit_gs_num_over_analytic']:.5f}$, $t_1:t_2:s = {asym['fermi_limit_t1_over_s_expected_3']:.4f}:{asym['fermi_limit_t2_over_s_expected_1']:.4f}:1$, $T^8$ ratio `{asym['fermi_limit_T8_scaling_ratio']:.5f}`; narrow-width inclusive pole `{asym['narrow_width_pole_num_over_analytic']:.5f}`; 3-body $f_3$ err `{asym['f3_3body_phase_space_err_at_r1e3']:.2e}`. Using actual $(M_1, M_2, M_3)$ masses gives $\\Gamma_{{W_R}} = {gut4b['Gamma_WR_GeV']:.3e}$ GeV (`BM-GUT`) and `{low4b['Gamma_WR_GeV']:.3e}` GeV (`BM-LOW`).",
         f"- **Self-consistent 16-species spectator closure & exact channel-specific $r_N$ affinities:** Equilibrium/conservation residuals `< 1e-15` in both regimes (tracking dynamical $N_{{e_R}}, D_{{q1}}$ in `decoupled_1st_gen` for $10^5 \\le M_1 < 10^9$ GeV vs `all_yukawa` below $10^5$ GeV), with distinct affinities $r_N\\mu_{{\\ell_R}}+\\bar{{\\mu}}_u-\\bar{{\\mu}}_d$ ($s$), $\\mu_{{\\ell_R}}-\\bar{{\\mu}}_d+r_N\\bar{{\\mu}}_u$ ($t_1$), and $\\mu_{{\\ell_R}}+\\bar{{\\mu}}_u-r_N\\bar{{\\mu}}_d$ ($t_2$).",
         f"- **`BM-GUT` ($v_R = 7.32\\times 10^9$ GeV, $M_1 = 10^8$ GeV, Phase 4 starting $\\delta_M = {gut4b['at_phase4_deltaM']['delta_M_phase4']:.3e}$):** In the self-consistent `decoupled_1st_gen` regime (where $y_e, y_u, y_d$ are decoupled and $p_{{R,1e}} = 0.737$ hits decoupled $e_R$), $W_R$ shifts $\\eta_B$ by **`{gut4b['at_phase4_deltaM']['WR_pct_shift']:+.2f}%`**; Planck refit sits at $\\delta_M = {gut_vac['delta_M_refit_to_Planck_with_WR']:.3e}$ (vacuum reg) / `{gut_td['delta_M_refit_to_Planck_with_WR']:.3e}` (thermal-damped reg).",
-        f"- **`BM-LOW` ($v_R = 10^7$ GeV, $M_1 = 2\\times 10^5$ GeV):** Thermal gauge-scattering relaxation $\\Gamma_{{W_R}}^{{\\rm scat}}(z=5) = {low4b['Gamma_WR_scat_at_z5_GeV']:.2e}$ GeV exceeds vacuum width $\\Gamma_{{\\rm vac}} = {low4b['Gamma_vac_total_N1_GeV']:.2e}$ GeV and peak splitting! At Phase 4 $\\delta_M$, $W_R$ suppresses $\\eta_B$ by **`{low4b['at_phase4_deltaM']['WR_suppression_factor']:.1f}x`** (`decoupled_1st_gen`). Planck refits: **vacuum reg** peak `{low_vac['max_eta_B_over_Planck']:.1f}x` Planck (refit $\\delta_M = {low_vac['delta_M_refit_to_Planck_with_WR']:.2e}$); **thermal-damped reg** peak drops to `{low_td['max_eta_B_over_Planck']:.1f}x` Planck (refit $\\delta_M = {low_td['delta_M_refit_to_Planck_with_WR']:.2e}$). Under late-time `all_yukawa` sensitivity: `{low_ay_v['max_eta_B_over_Planck']:.1f}x` (vac) / `{low_ay_t['max_eta_B_over_Planck']:.1f}x` (thermal-damped). Full QKE gauge-damped coherence remains OPEN.",
+        f"- **`BM-LOW` ($v_R = 10^7$ GeV, $M_1 = 2\\times 10^5$ GeV):** Thermal gauge-scattering relaxation $\\Gamma_{{W_R}}^{{\\rm scat}}(z=5) = {low4b['Gamma_WR_scat_at_z5_GeV']:.2e}$ GeV exceeds vacuum width $\\Gamma_{{\\rm vac}} = {low4b['Gamma_vac_total_N1_GeV']:.2e}$ GeV and peak splitting! At Phase 4 $\\delta_M$, $W_R$ suppresses $\\eta_B$ by **`{low4b['at_phase4_deltaM']['WR_suppression_factor']:.1f}x`** (`decoupled_1st_gen`). Planck refits: **vacuum reg** peak `{low_vac['max_eta_B_over_Planck']:.1f}x` Planck (refit $\\delta_M = {low_vac['delta_M_refit_to_Planck_with_WR']:.2e}$); **thermal-damped reg** peak drops to `{low_td['max_eta_B_over_Planck']:.1f}x` Planck (refit $\\delta_M = {low_td['delta_M_refit_to_Planck_with_WR']:.2e}$). Under a separate full `all_yukawa` sensitivity run (from $z_{{\\rm rh}} = 0.2$): `{low_ay_v['max_eta_B_over_Planck']:.1f}x` (vac) / `{low_ay_t['max_eta_B_over_Planck']:.1f}x` (thermal-damped). Full QKE gauge-damped coherence remains OPEN.",
         f"- **Slice-dependent $W_R$-washout floor ($M_1/v_R = 0.02$, uniform $p_R = 1/3$):** $v_R^{{\\min, \\rm lepto}} = {vr_scan['vR_min_lepto_GeV_vacuum_reg']:.2e}$ GeV (vacuum reg) rising to **`{vr_scan['vR_min_lepto_GeV_thermal_damped_reg']:.2e}` GeV** (thermal-damped reg); both relax at $M_1/v_R = 0.01$ (`{vr_scan['smaller_M1_ratio_check_at_3p5e6_M1_0p01vR']['ratio_to_Planck_vacuum_reg']:.1f}x` / `{vr_scan['smaller_M1_ratio_check_at_3p5e6_M1_0p01vR']['ratio_to_Planck_thermal_damped_reg']:.1f}x` Planck at $3.5\\times 10^6$ GeV).",
         "",
         "## 3. Target 4C (`COS-01` Dark Matter Extension) — Minimal Gauge-Invariant `PS1-EW + DM` Audit",
         "- **Candidate A — Accidental Fermionic Triplet $\\Sigma_L \\sim (1, 3, 1)$ (Pati–Salam Wino):**",
         f"  - Exact all-orders gauge matter parity $P_{{\\rm DM}} = (-1)^{{2s}} z_4^2$ (no ad-hoc $\\mathbb{{Z}}_2$, zero local/Witten anomalies); 1-loop $\\Delta M = {ca['electroweak_mass_splitting']['Delta_M_1loop_MeV']:.1f}$ MeV; converged Born s-wave ODE ($x_{{\\max}}=10^4$ + analytic tail, conv err `{ca['thermal_freezeout_boltzmann_ODE']['omega_tail_convergence_rel_err_1e4_vs_1e5']:.1e}`) gives $M_\\Sigma^{{\\rm Born\\,ODE}} = {ca['thermal_freezeout_boltzmann_ODE']['M_Sigma_born_swave_ODE_GeV']:.0f}$ GeV, anchored to Beneke et al. (arXiv:2009.00640) NLO Sommerfeld `2842 GeV` (`2207 GeV` Born); 1-loop $\\sigma_{{\\rm SI}} = 2.3\\times 10^{{-47}}\\text{{ cm}}^2$ (**`{ca['experimental_constraints']['LZ_2024_safety_margin']:.1f}x`** below official LZ 2024 HEPData Fig. 5 `{ca['experimental_constraints']['LZ_2024_bound_at_2842GeV_cm2']:.2e}`).",
-        f"  - **Two honest obstructions:** (1) Breaks `BM-GUT` triple unification on the 6-point benchmark threshold scan ($g_4 = g_{{2L}} \\le {ca['two_loop_gauge_unification_impact']['max_M_g4_eq_g2L_GeV_on_6pt_scan']:.2e}$ GeV, $|g_{{2R}}-g_{{2L}}| \\ge {ca['two_loop_gauge_unification_impact']['min_abs_g2R_minus_g2L_at_crossing_on_6pt_scan']:.3f}$; not a global UV bound); (2) **H.E.S.S. Inner Galaxy Survey (PRL 129 (2022) 111101) excludes a 100% thermal Wino across all tested halos including its cored NFW model.**",
+        f"  - **Two honest obstructions:** (1) Breaks `BM-GUT` triple unification on the 6-point benchmark threshold scan ($g_4 = g_{{2L}} \\le {ca['two_loop_gauge_unification_impact']['max_M_g4_eq_g2L_GeV_on_6pt_scan']:.2e}$ GeV, $|g_{{2R}}-g_{{2L}}| \\ge {ca['two_loop_gauge_unification_impact']['min_abs_g2R_minus_g2L_at_crossing_on_6pt_scan']:.3f}$; not a global UV bound); (2) **2026 H.E.S.S. Inner Galaxy Survey spectral-line analysis (arXiv:2608.07234) excludes a 100% thermal Wino across all adopted halos including its cored NFW model.**",
         "- **Candidate B — $SU(4)_C$-Singlet Real Scalar $S \\sim (1, 1, 1)$ Higgs-Portal DM ($\\mathbb{Z}_2$):**",
         f"  - **Higgs-resonance funnel ($m_S = {cbr['m_S_GeV']:.1f}$ GeV, $\\lambda_{{HS}} = {cbr['lam_HS_thermal']:.5f}$):** Smooth double-off-shell $\\Gamma_{{h^*}}$ + converged Gondolo–Gelmini ODE (quad err `{cbr['Omega_h2_quadrature_convergence_rel_err']:.1e}`) hits $\\Omega h^2 = {cbr['Omega_h2']:.4f}$ (with explicit kinetic-decoupling caveat near $m_h/2$, Binder et al. arXiv:1706.07433); $\\sigma_{{\\rm SI}} = {cbr['sigma_SI_cm2']:.2e}\\text{{ cm}}^2$ (**`{cbr['LZ_2024_safety_margin']:.1f}x`** below official LZ 2024 Fig. 5 `{cbr['LZ_2024_bound_cm2']:.2e}`); $\\mathrm{{BR}}(h\\to\\mathrm{{inv}}) = {cbr['BR_h_to_inv']:.2e} \\ll 0.107$; Fermi-LAT dSph pass; leaves 2-loop gauge beta functions unchanged at fixed charged inputs ($S^4$ and $S$–$\\Delta_R/\\Phi$ portals NOT RG-evolved here).",
         f"  - **High-mass sampled exclusion (LZ 2024 Fig. 5 ends at 10 TeV):** All 4 sampled points `{{0.5, 1.0, 5.0, 10.0}}` TeV are excluded (`{hm[0]['ratio_over_LZ_2024']:.1f}x`, `{hm[1]['ratio_over_LZ_2024']:.1f}x`, `{hm[2]['ratio_over_LZ_2024']:.1f}x`, `{hm[3]['ratio_over_LZ_2024']:.1f}x` over bound; no continuous interval or extrapolation above 10 TeV is claimed).",

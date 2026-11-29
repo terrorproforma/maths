@@ -565,12 +565,12 @@
         "M_WR_GeV": 2428261630.1686234,
         "M_ZR_GeV": 7056268144.387912,
         "ZR_over_WR_quartic_suppression": 0.01402431331937967,
-        "Gamma_WR_GeV": 39439716.945408426,
+        "Gamma_WR_GeV": 39439715.82977258,
         "f3_3body_phase_space": 1.0010187125026253,
         "Gamma_3body_N1_GeV": 0.0013165334092967876,
         "Gamma_Y1_vac_GeV": 0.3503306564257841,
         "Gamma_vac_total_N1_GeV": 0.35164718983508086,
-        "Gamma_WR_scat_at_z5_GeV": 0.010366960552823674,
+        "Gamma_WR_scat_at_z5_GeV": 0.010366960552858445,
         "K_WR_3body": 0.09370860841962834,
         "spectator_closure": {
           "regime": "decoupled_1st_gen",
@@ -591,15 +591,15 @@
           0.12782690216614065
         ],
         "WR_scattering_diagnostics": {
-          "S_s_1chg_at_z0p2": 3402298.968271957,
+          "S_s_1chg_at_z0p2": 3402299.065927394,
           "S_t1_1chg_at_z0p2": 55871.952226497706,
-          "S_t2_1chg_at_z0p2": 26521.19321111776,
-          "S_t_1chg_at_z0p2": 82393.14543761546,
-          "S_s_1chg_at_z1": 102.82879794222369,
-          "S_t1_1chg_at_z1": 227.89430861212648,
-          "S_t2_1chg_at_z1": 80.28729640071455,
-          "S_t_1chg_at_z1": 308.18160501284103,
-          "S_s_1chg_at_z5": 0.4097987189068701,
+          "S_t2_1chg_at_z0p2": 26521.193211117698,
+          "S_t_1chg_at_z0p2": 82393.14543761541,
+          "S_s_1chg_at_z1": 102.82879796923805,
+          "S_t1_1chg_at_z1": 227.8943086121267,
+          "S_t2_1chg_at_z1": 80.28729640081716,
+          "S_t_1chg_at_z1": 308.18160501294386,
+          "S_s_1chg_at_z5": 0.4097987189130574,
           "S_t1_1chg_at_z5": 1.030819201568407,
           "S_t2_1chg_at_z5": 0.40413861985663463,
           "S_t_1chg_at_z5": 1.4349578214250416
@@ -607,30 +607,30 @@
         "at_phase4_deltaM": {
           "delta_M_phase4": 6.189786126934577e-05,
           "eta_B_DMPT_no_WR": 1.2155256143496403e-09,
-          "eta_B_DMPT_full_WR": 1.2264751690127995e-09,
-          "eta_B_DMPT_full_WR_thermal_damped": 1.226475166683915e-09,
-          "eta_B_DMPT_full_WR_flavor_universal_pR": 1.1652283395111257e-09,
-          "WR_suppression_ratio": 1.0090080822106062,
-          "WR_suppression_factor": 0.9910723388945798,
-          "WR_pct_shift": 0.9008082210606281
+          "eta_B_DMPT_full_WR": 1.2264751483252206e-09,
+          "eta_B_DMPT_full_WR_thermal_damped": 1.226475174380655e-09,
+          "eta_B_DMPT_full_WR_flavor_universal_pR": 1.1652283444401884e-09,
+          "WR_suppression_ratio": 1.009008065191155,
+          "WR_suppression_factor": 0.9910723556115,
+          "WR_pct_shift": 0.900806519115508
         },
         "resonant_peak_and_refit_with_WR_vacuum_reg": {
-          "max_achievable_eta_B_with_WR": 1.3608557723530422e-05,
-          "max_eta_B_over_Planck": 22236.205430605267,
+          "max_achievable_eta_B_with_WR": 1.3608557832295024e-05,
+          "max_eta_B_over_Planck": 22236.205608325203,
           "delta_M_at_resonant_peak": 3.1622776601683795e-09,
           "peak_mass_splitting_GeV": 0.31622776601683794,
           "can_reproduce_Planck_eta_B": true,
-          "delta_M_refit_to_Planck_with_WR": 0.00012406121015298748,
-          "eta_B_refit_with_WR": 6.119853524002256e-10
+          "delta_M_refit_to_Planck_with_WR": 0.00012406121124855255,
+          "eta_B_refit_with_WR": 6.119853482363308e-10
         },
         "resonant_peak_and_refit_with_WR_thermal_damped_reg": {
-          "max_achievable_eta_B_with_WR": 1.3344071990223178e-05,
-          "max_eta_B_over_Planck": 21804.03919971108,
+          "max_achievable_eta_B_with_WR": 1.3344071994379936e-05,
+          "max_eta_B_over_Planck": 21804.039206503166,
           "delta_M_at_resonant_peak": 3.1622776601683795e-09,
           "peak_mass_splitting_GeV": 0.31622776601683794,
           "can_reproduce_Planck_eta_B": true,
-          "delta_M_refit_to_Planck_with_WR": 0.00012406121012098777,
-          "eta_B_refit_with_WR": 6.119853516811313e-10
+          "delta_M_refit_to_Planck_with_WR": 0.00012406121393581342,
+          "eta_B_refit_with_WR": 6.119853355890535e-10
         },
         "all_yukawa_spectator_sensitivity_check": {
           "vacuum_reg": null,
@@ -646,12 +646,12 @@
         "M_WR_GeV": 3012134.5040034903,
         "M_ZR_GeV": 10813059.816820854,
         "ZR_over_WR_quartic_suppression": 0.006021476863427261,
-        "Gamma_WR_GeV": 41205.766718184415,
+        "Gamma_WR_GeV": 41205.766712193166,
         "f3_3body_phase_space": 1.0026530236427027,
         "Gamma_3body_N1_GeV": 1.2126411943711578e-05,
         "Gamma_Y1_vac_GeV": 1.3394171225287295e-06,
         "Gamma_vac_total_N1_GeV": 1.3465829066240308e-05,
-        "Gamma_WR_scat_at_z5_GeV": 9.530345355206183e-05,
+        "Gamma_WR_scat_at_z5_GeV": 9.53034535520637e-05,
         "K_WR_3body": 215.78434325022968,
         "spectator_closure": {
           "regime": "decoupled_1st_gen",
@@ -672,65 +672,65 @@
           0.12782653054107274
         ],
         "WR_scattering_diagnostics": {
-          "S_s_1chg_at_z0p2": 2734550695.8361416,
+          "S_s_1chg_at_z0p2": 2734550696.236921,
           "S_t1_1chg_at_z0p2": 72370536.86398582,
           "S_t2_1chg_at_z0p2": 40560228.02725817,
           "S_t_1chg_at_z0p2": 112930764.891244,
-          "S_s_1chg_at_z1": 1409577.4557474626,
-          "S_t1_1chg_at_z1": 472759.3915750639,
-          "S_t2_1chg_at_z1": 174550.07507004027,
-          "S_t_1chg_at_z1": 647309.4666451042,
-          "S_s_1chg_at_z5": 960.4748089473094,
+          "S_s_1chg_at_z1": 1409577.4559013634,
+          "S_t1_1chg_at_z1": 472759.39157506236,
+          "S_t2_1chg_at_z1": 174550.0750701268,
+          "S_t_1chg_at_z1": 647309.4666451891,
+          "S_s_1chg_at_z5": 960.4748089473632,
           "S_t1_1chg_at_z5": 2353.562059304029,
-          "S_t2_1chg_at_z5": 925.6741917202947,
-          "S_t_1chg_at_z5": 3279.236251024324
+          "S_t2_1chg_at_z5": 925.6741917203228,
+          "S_t_1chg_at_z5": 3279.236251024352
         },
         "at_phase4_deltaM": {
           "delta_M_phase4": 1.2497745848690187e-07,
           "eta_B_DMPT_no_WR": 1.2138793144523495e-09,
-          "eta_B_DMPT_full_WR": 2.2422655751056573e-11,
-          "eta_B_DMPT_full_WR_thermal_damped": 2.2422634771119865e-11,
-          "eta_B_DMPT_full_WR_flavor_universal_pR": 2.0397305029570822e-11,
-          "WR_suppression_ratio": 0.01847189871686109,
-          "WR_suppression_factor": 54.1362864385567,
-          "WR_pct_shift": -98.15281012831389
+          "eta_B_DMPT_full_WR": 2.2422656162280455e-11,
+          "eta_B_DMPT_full_WR_thermal_damped": 2.242263542964783e-11,
+          "eta_B_DMPT_full_WR_flavor_universal_pR": 2.0397304580048753e-11,
+          "WR_suppression_ratio": 0.01847189905562943,
+          "WR_suppression_factor": 54.136285445715636,
+          "WR_pct_shift": -98.15281009443706
         },
         "resonant_peak_and_refit_with_WR_vacuum_reg": {
-          "max_achievable_eta_B_with_WR": 2.709807795687838e-08,
-          "max_eta_B_over_Planck": 44.27790515829801,
+          "max_achievable_eta_B_with_WR": 2.7098077432240966e-08,
+          "max_eta_B_over_Planck": 44.277904301047336,
           "delta_M_at_resonant_peak": 2.6801134534758685e-11,
           "peak_mass_splitting_GeV": 5.360226906951737e-06,
           "can_reproduce_Planck_eta_B": true,
-          "delta_M_refit_to_Planck_with_WR": 4.5783438900602265e-09,
-          "eta_B_refit_with_WR": 6.119989779077233e-10
+          "delta_M_refit_to_Planck_with_WR": 4.578344036879236e-09,
+          "eta_B_refit_with_WR": 6.119989814865917e-10
         },
         "resonant_peak_and_refit_with_WR_thermal_damped_reg": {
-          "max_achievable_eta_B_with_WR": 1.4498421903497537e-08,
-          "max_eta_B_over_Planck": 23.690231868460028,
+          "max_achievable_eta_B_with_WR": 1.4498421906247077e-08,
+          "max_eta_B_over_Planck": 23.690231872952744,
           "delta_M_at_resonant_peak": 7.968812441084566e-11,
           "peak_mass_splitting_GeV": 1.593762488216913e-05,
           "can_reproduce_Planck_eta_B": true,
-          "delta_M_refit_to_Planck_with_WR": 4.575216612947951e-09,
-          "eta_B_refit_with_WR": 6.119990095034987e-10
+          "delta_M_refit_to_Planck_with_WR": 4.575216611452527e-09,
+          "eta_B_refit_with_WR": 6.11999012949378e-10
         },
         "all_yukawa_spectator_sensitivity_check": {
           "vacuum_reg": {
-            "max_achievable_eta_B_with_WR": 7.826849672562424e-09,
-            "max_eta_B_over_Planck": 12.788970053206576,
+            "max_achievable_eta_B_with_WR": 7.82684967751357e-09,
+            "max_eta_B_over_Planck": 12.788970061296682,
             "delta_M_at_resonant_peak": 2.6801134534758685e-11,
             "peak_mass_splitting_GeV": 5.360226906951737e-06,
             "can_reproduce_Planck_eta_B": true,
-            "delta_M_refit_to_Planck_with_WR": 1.3204010233857961e-09,
-            "eta_B_refit_with_WR": 6.1199669401159e-10
+            "delta_M_refit_to_Planck_with_WR": 1.3204010571179068e-09,
+            "eta_B_refit_with_WR": 6.119966849871513e-10
           },
           "thermal_damped_reg": {
-            "max_achievable_eta_B_with_WR": 5.449702255415461e-09,
-            "max_eta_B_over_Planck": 8.904742247410883,
+            "max_achievable_eta_B_with_WR": 5.449702338371646e-09,
+            "max_eta_B_over_Planck": 8.904742382960206,
             "delta_M_at_resonant_peak": 7.968812441084566e-11,
             "peak_mass_splitting_GeV": 1.593762488216913e-05,
             "can_reproduce_Planck_eta_B": true,
-            "delta_M_refit_to_Planck_with_WR": 1.3171518727682613e-09,
-            "eta_B_refit_with_WR": 6.119969672624996e-10
+            "delta_M_refit_to_Planck_with_WR": 1.317151879690254e-09,
+            "eta_B_refit_with_WR": 6.119969808015832e-10
           }
         },
         "scope_note": "Uses a self-consistent 16-species SM spectator chemical-potential solver matching the benchmark temperature regime (tracking dynamical N_{e_R} and D_{q1} in the decoupled 1st-gen regime 10^5 <= M_1 < 10^9 GeV, vs all-Yukawa equilibrium below 10^5 GeV, with all conservation/equilibrium residuals < 1e-15), exact 3-generation (M_1, M_2, M_3) phase space in Gamma_{W_R}, and exact channel-specific off-equilibrium r_N-weighted W_R scattering affinities (r_N mu_{l_R}+mu_u-mu_d for s, mu_{l_R}-mu_d+r_N mu_u for t_1, mu_{l_R}+mu_u-r_N mu_d for t_2). The inclusive s-channel Breit-Wigner pole integrates out on-shell W_R (no RIS subtraction is needed only in this inclusive regime). Flavor projectors use the separate f_R Takagi orientation V_R^{ell N} (checked against uniform 1/3). Both vacuum-width (Gamma_Y + Gamma_{W_R}^{3b}) and thermal gauge-scattering-damped (Gamma_eff(z) = Gamma_vac + Gamma_{W_R}^{scat}(z)) DMPT regulators are reported; a full QKE / density-matrix treatment of gauge-damped thermal coherence, subleading Z_R Delta L=0 scattering, high-T H->N ell decays, and RIS-subtracted Delta L=2 scatterings remain OPEN (1 / PARTIAL)."
@@ -884,7 +884,7 @@
         "pass_LZ_2024": true,
         "LZ_2024_safety_margin": 3.552915156993197,
         "pass_LHC_disappearing_track_660GeV": true,
-        "indirect_gamma_ray_status": "EXCLUDED ACROSS H.E.S.S. TESTED HALOS: The H.E.S.S. Inner Galaxy Survey (PRL 129 (2022) 111101 / arXiv:2207.10471) excludes a 100% thermal Wino near 2.84 TeV across all tested halo profiles (Einasto, NFW, and its cored NFW model). Viability would require an untested extreme core or sub-component DM fraction (not established here)."
+        "indirect_gamma_ray_status": "EXCLUDED ACROSS H.E.S.S. TESTED HALOS: The 2026 H.E.S.S. Inner Galaxy Survey spectral-line analysis (arXiv:2608.07234) excludes a 100% thermal Wino near 2.84 TeV across all adopted halo profiles (Einasto, NFW, and its cored NFW model; the earlier 2022 continuum analysis PRL 129 (2022) 111101 excluded cored profiles from its baseline). Viability would require an untested extreme core or sub-component DM fraction (not established here)."
       },
       "two_loop_gauge_unification_impact": {
         "scan_scope": "6-point BM-GUT heavy-threshold scan (log10(v_R/GeV) in {7.0, 8.5, 9.865, 11.0, 12.5, 13.0}), NOT a global unification bound over arbitrary UV thresholds",
