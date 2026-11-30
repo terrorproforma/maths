@@ -1001,11 +1001,12 @@ def audit_s2_linear_witness_lower_bounds(*, seed: int = 202607, max_iters: int =
         "any_witness_exceeding_3": bool(max_ratio > 3.0 + 1e-6),
         "entries": [e.to_dict() for e in entries],
         "epistemic_status": (
-            "NUMERICAL AUDIT (EXACT 2^min(m,n) MULTI-CUT SEPARATION PER GEOMETRY): across all audited "
-            "Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and "
+            "NUMERICAL AUDIT (EXACT 2^min(m,n) MULTI-CUT SEPARATION PER GEOMETRY): across these 13 "
+            "N <= 14 Platonic, Archimedean, Catalan, Thomson, Fibonacci, asymmetric, mixed/unsharp, and "
             "alternating-optimized S^2 configurations, max <W, H>/gamma_+(W) = 3.000000 (attained "
-            "by regular hexagon, hex6_plus_poles_8x8, and cuboctahedron_12x12). Whether L_qubit = 3 "
-            "or L_qubit in (3, 3.749304] remains OPEN."
+            "by regular hexagon, hex6_plus_poles_8x8, and cuboctahedron_12x12). Strict separation "
+            "L_qubit > 3 is subsequently proved on the 30-vertex icosidodecahedron in Theorem 7d "
+            "(theorem7d_qubit_vs_rebit.py: 3.045375 <= L_qubit <= 3.749304)."
         ),
     }
 

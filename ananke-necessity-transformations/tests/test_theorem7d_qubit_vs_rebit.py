@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from decimal import Context, Decimal, ROUND_DOWN, ROUND_UP, localcontext
 from fractions import Fraction
+import json
+from pathlib import Path
 
 import pytest
 
@@ -95,9 +97,25 @@ def test_theorem7d_unrestricted_full_2_pow_29_and_antipodal_cross_check() -> Non
     assert cross_a.ratio_qsqrt5_a == "15/22"
     assert cross_a.ratio_qsqrt5_b == "23/22"
 
+    # Verify committed JSON matches certified 7d(b) & 7d(a) exactly, and 7d(b) Decimal enclosure is hostile-context invariant
+    json_path = Path(__file__).resolve().parent.parent / "results" / "certify_theorem7d_qubit_vs_rebit.json"
+    saved = json.loads(json_path.read_text(encoding="utf-8"))
+    assert saved["theorem_7d_b_unrestricted_2_pow_29"] == cert_b.to_dict()
+    assert saved["theorem_7d_a_independent_full_2_pow_29_cross_check"] == cross_a.to_dict()
+
+    ratio_b_q5 = QSqrt5.of(Fraction(-907, 1540), Fraction(2503, 1540))
+    ref_iv = ratio_b_q5.to_exact_decimal_interval(prec=36)
+    with localcontext(Context(prec=1, rounding=ROUND_DOWN)):
+        h1_iv = ratio_b_q5.to_exact_decimal_interval(prec=36)
+    with localcontext(Context(prec=2, Emin=-4, Emax=4)):
+        h2_iv = ratio_b_q5.to_exact_decimal_interval(prec=36)
+    assert ref_iv == h1_iv == h2_iv
+    assert str(ref_iv.lo) == cert_b.ratio_decimal_lo
+    assert str(ref_iv.hi) == cert_b.ratio_decimal_hi
+
 
 def test_theorem7d_fail_closed_validation() -> None:
-    """Reject non-int parameters, bools, wrong weight lengths, and antipodal-negativity violations."""
+    """Reject non-int parameters, bools, wrong weight lengths, antipodal violations, and non-separating PROVED labels."""
     with pytest.raises(TypeError):
         certify_theorem7d_antipodal_icosidodecahedron(prec=True)  # type: ignore[arg-type]
     with pytest.raises(TypeError):
@@ -112,6 +130,12 @@ def test_theorem7d_fail_closed_validation() -> None:
         certify_theorem7d_antipodal_icosidodecahedron(weights_9=(-2 * 10**9, 0, 0, 0, 0, 0, 0, 0, 0))
     with pytest.raises(ValueError, match="overflow"):
         certify_theorem7d_antipodal_icosidodecahedron(weights_9=(-(10**100), 0, 0, 0, 0, 0, 0, 0, 0))
+    # Non-separating witness (ratio == 2 <= 3) must NOT emit a "PROVED ... L_qubit > 3" status (Fable 5.2 M1)
+    weak = certify_theorem7d_antipodal_icosidodecahedron(weights_9=(-1, 0, 0, 0, 0, 0, 0, 0, 1), prec=36)
+    assert weak.strictly_exceeds_3_exact_algebraic is False
+    assert weak.ratio_qsqrt5_a == "2" and weak.ratio_qsqrt5_b == "0"
+    assert "proving L_qubit > 3" not in str(weak.to_dict()["epistemic_status"])
+    assert "does NOT exceed L_rebit = 3" in str(weak.to_dict()["epistemic_status"])
     # QSqrt5 rational comparison edge cases
     assert QSqrt5.of(Fraction(15, 22), Fraction(23, 22)).strictly_greater_than_rational(3) == (True, 2645, 2601)
     assert QSqrt5.of(3, 0).strictly_greater_than_rational(3)[0] is False

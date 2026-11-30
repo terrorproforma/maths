@@ -371,7 +371,7 @@ def _verify_maximizing_subset_python_int(
     return sum(a_bits), b_count
 
 
-def _exact_gamma_plus_antipodal_free_3_14(w_mat: NDArray[np.int32]) -> tuple[int, tuple[int, ...]]:
+def _exact_gamma_plus_antipodal_free_3_14(w_mat: NDArray[np.int32]) -> tuple[int, tuple[int, ...], int]:
     """Exact int32 exhaustive enumeration over all 3^14 = 4,782,969 antipodal-free subsets with a[0]=1, a[15]=0.
 
     Requires verified antipodal-pair negativity: W[k, j] + W[k + 15, j] <= 0 for all k in 0..14, j in 0..29.
@@ -401,8 +401,11 @@ def _exact_gamma_plus_antipodal_free_3_14(w_mat: NDArray[np.int32]) -> tuple[int
     best = 0
     best_hi = 0
     best_lo = 0
+    checked_count = 0
+    lo_len = int(len(lo_tbl))
     for h in range(len(hi_tbl)):
         sc = np.sum(np.maximum(0, lo_tbl + (base + hi_tbl[h])), axis=1, dtype=np.int64)
+        checked_count += lo_len
         k = int(np.argmax(sc))
         val = int(sc[k])
         if val > best:
@@ -428,10 +431,10 @@ def _exact_gamma_plus_antipodal_free_3_14(w_mat: NDArray[np.int32]) -> tuple[int
             a_bits[p_idx] = 1
         elif d == 2:
             a_bits[p_idx + 15] = 1
-    return best, tuple(a_bits)
+    return best, tuple(a_bits), checked_count
 
 
-def _exact_gamma_plus_full_2_29(w_mat: NDArray[np.int32]) -> tuple[int, tuple[int, ...]]:
+def _exact_gamma_plus_full_2_29(w_mat: NDArray[np.int32]) -> tuple[int, tuple[int, ...], int]:
     """Exact int32 exhaustive Gray-code enumeration over ALL 2^29 = 536,870,912 subsets with a[0]=1.
 
     Uses ONLY exact vertex-transitivity (ZERO antipodal elimination assumption, ZERO pruning).
@@ -448,6 +451,8 @@ def _exact_gamma_plus_full_2_29(w_mat: NDArray[np.int32]) -> tuple[int, tuple[in
     best = 0
     best_hi_gray = 0
     best_lo_idx = 0
+    checked_count = 0
+    lo_len = int(len(low_sums))
 
     for step in range(1 << m_hi):
         if step > 0:
@@ -460,6 +465,7 @@ def _exact_gamma_plus_full_2_29(w_mat: NDArray[np.int32]) -> tuple[int, tuple[in
                 hi_sum -= w_hi[bit]
             gray_prev = gray
         sc = np.sum(np.maximum(0, low_sums + hi_sum), axis=1, dtype=np.int64)
+        checked_count += lo_len
         k = int(np.argmax(sc))
         val = int(sc[k])
         if val > best:
@@ -475,7 +481,7 @@ def _exact_gamma_plus_full_2_29(w_mat: NDArray[np.int32]) -> tuple[int, tuple[in
     for i in range(m_hi):
         if (best_hi_gray >> i) & 1:
             a_bits[1 + m_low + i] = 1
-    return best, tuple(a_bits)
+    return best, tuple(a_bits), checked_count
 
 
 @dataclass(frozen=True)
@@ -532,6 +538,11 @@ class Theorem7dQubitSeparationCertificate:
             "epistemic_status": (
                 "PROVED (EXACT Q(sqrt(5)) + EXACT INTEGER ENUMERATION, ZERO FLOAT64 IN TCB): "
                 "Explicit 30x30 icosidodecahedron single-qubit linear witness proving L_qubit > 3 = L_rebit."
+                if self.strictly_exceeds_3_exact_algebraic
+                else (
+                    "CERTIFIED EXACT RATIO <= 3 (EXACT Q(sqrt(5)) + EXACT INTEGER ENUMERATION): "
+                    "Valid 30x30 icosidodecahedron witness, but ratio does NOT exceed L_rebit = 3."
+                )
             ),
         }
 
@@ -552,13 +563,11 @@ def _certify_icosidodecahedron_witness(
     if use_antipodal_elimination:
         if not antipodal_ok:
             raise ValueError("use_antipodal_elimination=True requires W[k] + W[k+15] <= 0 for all antipodal pairs")
-        gamma_plus, a_bits = _exact_gamma_plus_antipodal_free_3_14(w_mat)
+        gamma_plus, a_bits, checked = _exact_gamma_plus_antipodal_free_3_14(w_mat)
         method = "exact_int32_antipodal_free_3_pow_14"
-        checked = 3**14
     else:
-        gamma_plus, a_bits = _exact_gamma_plus_full_2_29(w_mat)
+        gamma_plus, a_bits, checked = _exact_gamma_plus_full_2_29(w_mat)
         method = "exact_int32_full_gray_2_pow_29"
-        checked = 1 << 29
 
     if gamma_plus <= 0:
         raise RuntimeError("gamma_+(W) must be strictly positive")
