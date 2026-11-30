@@ -1,0 +1,27 @@
+{
+  "title": "math-and-physics: Certified Computational Proofs, Manuscripts, and Exact Verifiers (ANANKE, Detector-Chains/Chairman, and Pati-Salam Benchmarks)",
+  "upload_type": "software",
+  "description": "Reproducible research manuscripts, exact rational/integer and arbitrary-precision outward-rounded Decimal verifiers, and computational certificates in mathematics and theoretical physics. Includes ANANKE (exact rebit linear-witness constant L_rebit = 3 and 1-trit binary rebit simulation, strict complex-vs-real single-qubit separation L_qubit >= (2503*sqrt(5) - 907)/1540 > 3 on the 30-vertex regular icosidodecahedron, tightened 3D spherical upper bound L_qubit <= 3.749304 < 3.75, the Karpelevic Markov Theorem, and zero-float64-TCB rank-unrestricted finite-shot lower bounds), Chairman/Detector-Chains (m* = 3, kappa_m ladder through m = 12, and kappa_3 <= 3/2 subclasses), and the TP-00--TP-16 theoretical physics benchmark suite (including audited TP-03 Pati-Salam Phases 2B--6). See AUTHORS.md, ATTRIBUTIONS.md, and PROVENANCE_AUDIT.md for authorship, AI-assistance disclosures, and third-party attributions.",
+  "creators": [
+    {
+      "name": "Muffatti, Angus"
+    }
+  ],
+  "keywords": [
+    "quantum information",
+    "prepare-and-measure",
+    "dimension witnesses",
+    "qubit",
+    "rebit",
+    "icosidodecahedron",
+    "nonnegative rank",
+    "Karpelevic region",
+    "discrepancy theory",
+    "chairman assignment",
+    "computer-assisted proof",
+    "interval arithmetic",
+    "Pati-Salam"
+  ],
+  "access_right": "open",
+  "notes": "AI systems assisted with proof search, code implementation, and adversarial verification; see AUTHORS.md, ATTRIBUTIONS.md, PROVENANCE_AUDIT.md, and the disclosure sections of each manuscript."
+}

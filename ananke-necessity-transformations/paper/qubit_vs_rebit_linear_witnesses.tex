@@ -1,0 +1,548 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\-}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\rankp}{\operatorname{rank}_+}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\Lrebit}{\mathcal{L}_{\mathrm{rebit}}}
+\newcommand{\Lqubit}{\mathcal{L}_{\mathrm{qubit}}}
+
+\title{Exact Linear-Witness Constant for Rebits, a One-Trit Simulation of Binary Rebit Measurements, and Strict Complex-vs-Real Separation on the Icosidodecahedron}
+\author{Angus Muffatti}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the universal linear prepare-and-measure witness constant
+\[
+ \mathcal{L}(H) := \sup_{W:\,\gamma_+(W)>0}\frac{\langle W,H\rangle}{\gamma_+(W)}
+\]
+of finite binary-outcome quantum probability tables $H_{ij}=\Tr(\rho_i E_j)\in[0,1]^{m\times n}$, where $\gamma_+(W):=\max_{a\in\{0,1\}^m,b\in\{0,1\}^n}a^TWb$. By linear programming duality, $\mathcal{L}(H)$ equals the minimum total nonnegative weight $\mu_{\mathrm{rect}}(H)$ of a $\{0,1\}$ rank-$1$ rectangle decomposition of $H$, and obeys $\mathcal{L}(H)\le d_C^{\mathrm{SR}}(H)\le\rankp(H)$, where $d_C^{\mathrm{SR}}(H)$ is the classical communication alphabet size with shared randomness and $\rankp(H)$ is the nonnegative rank.
+We establish three main results comparing real two-level systems (rebits, $\R^2$) and complex two-level systems (qubits, $\C^2$):
+\begin{enumerate}
+\item \textbf{Exact rebit constant and one-trit binary simulation:} $\Lrebit=3$ exactly, attained on a $6\times 6$ regular hexagon. The upper bound is proved via an explicit Dirichlet-inverted $m$-fold winding decomposition on $S^1$ over all $\gcd(m,6)=1$, which yields an \emph{exact classical protocol using one trit and shared randomness} that reproduces $\Tr(\rho E)$ for every (pure or mixed) rebit state $\rho$ and every (sharp or unsharp) binary-outcome rebit POVM $\{E,I-E\}$---explicitly realizing the convoluted multi-winding structure anticipated by Schl\"osser and Kleinmann~(2026) for binary rebit measurements.
+\item \textbf{Strict complex-vs-real separation:} Even after relaxing the one-trit polytope to the strictly larger non-partitioned mass-$3$ rectangle cone (which none of $13$ audited $N\le 14$ Bloch polyhedra violates), a single complex qubit strictly exceeds $3$ on the $30$ exact $\Q(\sqrt{5})^3$ vertices of the regular icosidodecahedron: two explicit icosahedrally invariant integer witnesses $W_1,W_2$ prove
+\[
+ \Lrebit = 3 < \frac{23\sqrt{5}+15}{22} \approx 3.019526 < \frac{2503\sqrt{5}-907}{1540} \approx 3.045375 \le \Lqubit,
+\]
+certified in exact $\Q(\sqrt{5})$ arithmetic and exact integer exhaustive enumeration ($3^{14}$ antipodal-free subsets for $W_1$; all $2^{29}$ vertex-transitive subsets for $W_2$).
+\item \textbf{Tightened universal qubit upper bounds:} Random-plane lifting of the rebit protocol gives the closed-form bound $\Lqubit\le 12/\pi\approx 3.819719<4$ (beating the Kochen--Specker value $4$), and a direct 3D two-channel antipodal-band Abel inversion on $S^2$ certified in exact rational and $36$-digit outward-rounded \texttt{Decimal} arithmetic tightens this to $\Lqubit\le 3.749304<3.75$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction and Relation to Prior Work}
+
+In a binary-outcome prepare-and-measure (P\&M) scenario, Alice prepares one of $m$ states $\rho_1,\dots,\rho_m$ and sends the physical system to Bob, who performs one of $n$ two-outcome measurements $\{E_j,I-E_j\}$ ($0\preceq E_j\preceq I$), producing the probability table
+\[
+ H_{ij} = \Tr(\rho_i E_j) \in [0,1], \qquad 1\le i\le m,\; 1\le j\le n.
+\]
+Two closely related questions have driven extensive recent work in quantum foundations and quantum information theory~\cite{Gallego2010,Brunner2013,Fawzi2015,Heinosaari2020,RTQ2023,SchlosserKleinmann2026}:
+\begin{enumerate}
+\item What classical communication cost---measured by the classical message alphabet size $d_C^{\mathrm{SR}}(H)$ with shared randomness, or the nonnegative rank $\rankp(H)$ without shared randomness---is required to simulate a single qubit ($\C^2$, Bloch ball $B^3$) or a single rebit ($\R^2$, equatorial Bloch disk $D^2$)?
+\item Can single-party P\&M statistics operationally separate a complex qubit from a real rebit using a single noise-robust linear inequality valid across arbitrary mixed states and unsharp binary POVMs?
+\end{enumerate}
+
+Let us review the sharpest known benchmarks.
+By the Kochen--Specker hidden-variable identity on $S^2$~\cite{KochenSpecker1967} and Toner--Bacon~\cite{TonerBacon2003}, projective measurements on a qubit admit a classical simulation of cost at most two bits; Renner, Tavakoli, and Quintino~\cite{RTQ2023} proved that two bits ($d_C^{\mathrm{SR}}=4$ messages) plus shared randomness are both necessary and sufficient to simulate \emph{all} single-qubit P\&M behaviors with arbitrary POVMs. Very recently, Schl\"osser and Kleinmann~\cite{SchlosserKleinmann2026} showed that (i)~the \emph{average} classical communication cost of simulating a qubit can be reduced to $1.89$~bits, (ii)~the smallest qubit scenario requiring two bits (ruling out a classical trit, $d_C^{\mathrm{SR}}=3$) can be reduced to $6$ preparations and $5$ projective measurements, and (iii)~for real-valued qubit states (rebits), if a single classical trit suffices, the protocol must take a highly convoluted form. Separately, Renou et~al.~\cite{Renou2021} falsified real quantum theory of arbitrary Hilbert-space dimension in an entanglement-swapping network, while Batle and Bednorz~\cite{BatleBednorz2022} distinguished real from complex two-level spaces using nonlinear determinant witnesses.
+
+\subsection{The Homogeneous Linear-Witness Constant and Its Dual}
+
+To analyze linear P\&M dimension witnesses across all $(m,n)$ simultaneously, define for any real matrix $W\in\R^{m\times n}$ its \emph{binary rank-$1$ norm} (or single-rectangle value)
+\begin{equation}\label{eq:gamma_plus}
+ \gamma_+(W) := \max_{a\in\{0,1\}^m,\; b\in\{0,1\}^n} a^T W b
+ = \max_{a\in\{0,1\}^m} \sum_{j=1}^n \max\!\bigl(0,\,(a^T W)_j\bigr),
+\end{equation}
+and for any nonzero table $H\in[0,1]^{m\times n}$ define the \emph{linear-witness constant}
+\begin{equation}\label{eq:L_def}
+ \mathcal{L}(H) := \sup_{\substack{W\in\R^{m\times n}\\ \gamma_+(W)>0}} \frac{\langle W, H\rangle}{\gamma_+(W)},
+ \qquad \langle W, H\rangle := \sum_{i=1}^m\sum_{j=1}^n W_{ij} H_{ij}.
+\end{equation}
+We set
+\[
+ \Lrebit := \sup_{H\text{ rebit}} \mathcal{L}(H),
+ \qquad
+ \Lqubit := \sup_{H\text{ qubit}} \mathcal{L}(H),
+\]
+where the suprema range over all finite $(m,n)$, all (pure or mixed) states $\rho_i$, and all (sharp or unsharp) binary POVM effects $0\preceq E_j\preceq I_2$ on $\R^2$ and $\C^2$, respectively.
+
+\begin{proposition}[Linear Programming Duality and Operational Hierarchy]\label{prop:duality}
+Let $\mathcal{R}_{m,n}:=\{ab^T: a\in\{0,1\}^m,\,b\in\{0,1\}^n\}\subset\{0,1\}^{m\times n}$ be the set of binary rank-$1$ rectangles, and let $\mathcal{D}_d\subset\{0,1\}^{m\times n}$ be the set of deterministic $d$-message classical P\&M tables $H=\sum_{s=1}^d a_s b_s^T$ with $a_s\in\{0,1\}^m$, $\sum_{s=1}^d a_s=\mathbf{1}_m$, and $b_s\in\{0,1\}^n$. For every nonzero $H\in[0,1]^{m\times n}$:
+\begin{enumerate}
+\item \textbf{Rectangle-mass duality:}
+\[
+ \mathcal{L}(H) = \mu_{\mathrm{rect}}(H) := \inf\Bigl\{\sum_{R\in\mathcal{R}_{m,n}} c_R \;:\; H = \sum_{R\in\mathcal{R}_{m,n}} c_R R,\; c_R\ge 0\Bigr\}.
+\]
+\item \textbf{Operational hierarchy:} Defining $d_C^{\mathrm{SR}}(H):=\min\{d\in\Z_{\ge 1}: H\in\conv(\mathcal{D}_d)\}$ (minimum classical alphabet size with shared randomness) and $\rankp(H)$ (minimum $d$ such that $H=PQ$ with $P\in\R_{\ge 0}^{m\times d}$, $P\mathbf{1}_d=\mathbf{1}_m$, $Q\in[0,1]^{d\times n}$),
+\[
+ \mathcal{L}(H) = \mu_{\mathrm{rect}}(H) \;\le\; d_C^{\mathrm{SR}}(H) \;\le\; \rankp(H).
+\]
+In particular, $\mathcal{L}(H)>d$ simultaneously certifies $d_C^{\mathrm{SR}}(H)\ge d+1$ and $\rankp(H)\ge d+1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Every $H\in[0,1]^{m\times n}$ decomposes as $\sum_{i,j} H_{ij}(e_i e_j^T)$ with $e_ie_j^T\in\mathcal{R}_{m,n}$ and $H_{ij}\ge 0$, so the finite-dimensional linear program defining $\mu_{\mathrm{rect}}(H)$ is feasible and bounded below by $0$. Its LP dual is $\sup\{\langle W,H\rangle : \langle W,R\rangle\le 1\;\forall R\in\mathcal{R}_{m,n}\}=\sup\{\langle W,H\rangle : \gamma_+(W)\le 1\}$. Because $H\neq 0$ has a positive entry $(i_0,j_0)$, testing $W=e_{i_0}e_{j_0}^T$ gives $\gamma_+(W)=1$ and $\langle W,H\rangle=H_{i_0j_0}>0$, so the supremum is attained with $\gamma_+(W)>0$ and equals $\mathcal{L}(H)$ by positive homogeneity.
+
+(2) If $H\in\conv(\mathcal{D}_d)$, then $H=\sum_\lambda p_\lambda \sum_{s=1}^d a_{s,\lambda}b_{s,\lambda}^T$ with $p_\lambda\ge 0$, $\sum_\lambda p_\lambda=1$, and $a_{s,\lambda}b_{s,\lambda}^T\in\mathcal{R}_{m,n}$, which is a valid nonnegative rectangle decomposition of total weight $\sum_\lambda p_\lambda\cdot d = d$; hence $\mu_{\mathrm{rect}}(H)\le d_C^{\mathrm{SR}}(H)$. If $H=PQ$ with $P\in\R_{\ge 0}^{m\times d}$ row-stochastic and $Q\in[0,1]^{d\times n}$, then each row of $P$ is a convex combination of standard basis vectors in $\{0,1\}^d$ and each row of $Q$ is a convex combination of vertices in $\{0,1\}^n$, so $H\in\conv(\mathcal{D}_d)$ and $d_C^{\mathrm{SR}}(H)\le\rankp(H)$. (If $H$ has a nonnegative factorization $H=\sum_{s=1}^d a_s b_s^T$ with $a_s\in[0,1]^m,b_s\in[0,1]^n$ without row-stochasticity, one still has $\langle W,H\rangle\le d\,\gamma_+(W)$ by multilinearity.)
+\end{proof}
+
+\begin{remark}[Partitioned vs.\ non-partitioned cones]\label{rem:cones}
+For every integer $d\ge 1$, the $d$-message shared-randomness polytope $\conv(\mathcal{D}_d)$ is \emph{strictly contained} in the mass-$d$ rectangle cone $\{H:\mu_{\mathrm{rect}}(H)\le d\} = d\cdot\conv(\mathcal{R}_{m,n}\cup\{0\})$, because $\mathcal{D}_d$ enforces the pointwise partition constraint $\sum_{s=1}^d a_s=\mathbf{1}_m$ in every realization whereas $\mu_{\mathrm{rect}}$ allows rectangles to overlap arbitrarily. This distinction has two immediate consequences:
+\begin{itemize}
+\item On the \emph{upper-bound side} (Section~\ref{sec:rebit}), our Dirichlet-inversion construction for rebits not only bounds $\Lrebit\le 3$, but actually produces pointwise disjoint partitions $\sum_{s=0}^2 A_s(\theta)\equiv 1$, thereby placing \emph{every} binary-outcome rebit table inside the strictly smaller one-trit polytope $\conv(\mathcal{D}_3)$.
+\item On the \emph{lower-bound side} (Section~\ref{sec:icosi}), violating $\mathcal{L}(H)\le 3$ is a \emph{strictly stronger} obstruction than violating $H\in\conv(\mathcal{D}_3)$. This explains why Schl\"osser and Kleinmann~\cite{SchlosserKleinmann2026} could separate a qubit from $\conv(\mathcal{D}_3)$ using only $6$ states and $5$ measurements, whereas all $13$ Bloch polyhedra with $N\le 14$ vertices in our audit satisfy $\mathcal{L}(H)\le 3$ and breaking $\mathcal{L}(H)\le 3$ required moving to the $30$-vertex regular icosidodecahedron.
+\end{itemize}
+\end{remark}
+
+\section{Exact Rebit Constant \texorpdfstring{$\Lrebit=3$}{L\_rebit = 3} and One-Trit Binary Simulation}\label{sec:rebit}
+
+Represent a pure rebit state by a unit vector $r=(\cos\theta,\sin\theta)\in S^1$ ($\rho_\theta=\frac{1}{2}(I_2+\cos\theta\,\sigma_z+\sin\theta\,\sigma_x)$) and a rank-$1$ rebit projector by $e=(\cos\phi,\sin\phi)\in S^1$ ($P_\phi=\frac{1}{2}(I_2+\cos\phi\,\sigma_z+\sin\phi\,\sigma_x)$), so that $\Tr(\rho_\theta P_\phi)=\frac{1+\cos(\theta-\phi)}{2}=\cos^2\!\bigl(\frac{\theta-\phi}{2}\bigr)$.
+
+\subsection{Exact Hexagon Lower Bound \texorpdfstring{$\Lrebit\ge 3$}{L\_rebit >= 3}}
+
+\begin{proposition}[Regular-Hexagon Lower Bound]\label{prop:hex}
+Let $\theta_i=\phi_i=i\pi/3$ for $i\in\Z/6\Z$, with $6\times 6$ rebit table $H_{\mathrm{hex}}(i,j)=\cos^2((i-j)\pi/6)\in\{1,\frac{3}{4},\frac{1}{4},0\}$ and circulant integer witness
+\[
+ W_{\mathrm{hex}}(i,j) :=
+ \begin{cases}
+  0 & \text{if } d(i,j)=0,\\
+  +1 & \text{if } d(i,j)=1,\\
+  -1 & \text{if } d(i,j)=2,\\
+  -M & \text{if } d(i,j)=3,
+ \end{cases}
+ \qquad M\ge 3,
+\]
+where $d(i,j):=\min(|i-j|,6-|i-j|)\in\{0,1,2,3\}$. Then $\langle W_{\mathrm{hex}},H_{\mathrm{hex}}\rangle=6$ and $\gamma_+(W_{\mathrm{hex}})=2$, so $\Lrebit\ge 3$ and $\Lqubit\ge 3$.
+\end{proposition}
+\begin{proof}
+Each of the $6$ rows contributes $0\cdot 1 + 2(+1)\cdot\frac{3}{4} + 2(-1)\cdot\frac{1}{4} + (-M)\cdot 0 = 1$, giving $\langle W_{\mathrm{hex}},H_{\mathrm{hex}}\rangle=6$. For every antipodal pair $\{i,i+3\}$ and every $j\in\Z/6\Z$, the pair sum $W_{\mathrm{hex}}(i,j)+W_{\mathrm{hex}}(i+3,j)$ equals $-M\le -3$ when $d(i,j)\in\{0,3\}$ and $1+(-1)=0$ when $d(i,j)\in\{1,2\}$. Hence deleting any antipodal pair from a row indicator $a\in\{0,1\}^6$ cannot decrease any column sum $(a^TW_{\mathrm{hex}})_j$ or $\sum_j\max(0,(a^TW_{\mathrm{hex}})_j)$. It therefore suffices to check antipodal-free subsets $a\in\{0,1\}^6$ ($a_i+a_{i+3}\le 1$). By dihedral symmetry, the nonempty antipodal-free subsets up to symmetry are:
+\begin{itemize}
+\item $|a|=1$, e.g.\ $a=\{0\}$: row sums $(0,1,-1,-M,-1,1)$, positive sum $1+1=2$;
+\item $|a|=2$ adjacent, e.g.\ $a=\{0,1\}$: column sums $(1,1,0,-M-1,-M-1,0)$, positive sum $1+1=2$;
+\item $|a|=2$ at distance $2$, e.g.\ $a=\{0,2\}$: column sums $(-1,2,-1,-M-1,-2,-M+1)$, positive sum $2$;
+\item $|a|=3$ consecutive, e.g.\ $a=\{0,1,2\}$: column sums $(0,2,0,-M-2,-M-2,-M+1)$, positive sum $2$;
+\item $|a|=3$ alternating, e.g.\ $a=\{0,2,4\}$: column sums $(-2,2-M,-2,2-M,-2,2-M)\le 0$, positive sum $0$.
+\end{itemize}
+Thus $\gamma_+(W_{\mathrm{hex}})=2$ and $\langle W_{\mathrm{hex}},H_{\mathrm{hex}}\rangle/\gamma_+(W_{\mathrm{hex}})=6/2=3$.
+\end{proof}
+
+\subsection{Dirichlet-Inversion Proof of \texorpdfstring{$\Lrebit=3$}{L\_rebit = 3} and One-Trit Protocol}
+
+The classical 2D Kochen--Specker identity $\frac{1+\cos(\theta-\phi)}{2}=\int_0^{2\pi}\frac{d\psi}{2}(\cos(\theta-\psi))_+\mathbf{1}[\cos(\phi-\psi)\ge 0]$ has total mass $\int_0^{2\pi}\frac{d\psi}{2}=\pi$, leaving a gap $[3,\pi]$. We close this gap completely and simultaneously construct an explicit one-trit protocol.
+
+\begin{theorem}[Exact Rebit Constant and One-Trit Binary Simulation]\label{thm:rebit}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Exact universal constant:} For every finite rebit prepare-and-measure table $H_{ij}=\Tr(\rho_i E_j)$ ($\rho_i$ arbitrary pure or mixed rebit states, $0\preceq E_j\preceq I_2$ arbitrary real symmetric effects) and every real witness $W\in\R^{m\times n}$,
+\[
+ \langle W, H\rangle \;\le\; 3\,\gamma_+(W).
+\]
+Combined with Proposition~\ref{prop:hex}, $\Lrebit=3$ exactly.
+\item \textbf{Explicit one-trit classical simulation of all binary rebit measurements:} There exists an explicit classical prepare-and-measure protocol using \emph{one classical trit} ($s\in\{0,1,2\}$) and shared randomness that reproduces $\Tr(\rho E)$ identically for every rebit state $\rho$ and every two-outcome rebit POVM $\{E,I_2-E\}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Define the $2\pi$-periodic binary indicators
+\[
+ A(u):=\mathbf{1}\bigl[u\bmod 2\pi\in[-\tfrac{\pi}{3},\tfrac{\pi}{3})\bigr],
+ \qquad
+ B(v):=\mathbf{1}\bigl[v\bmod 2\pi\in[-\tfrac{\pi}{2},\tfrac{\pi}{2}]\bigr],
+\]
+and the nonnegative probability density $\rho(\delta):=\frac{3}{2}\cos(3\delta)$ on $\delta\in[-\frac{\pi}{6},\frac{\pi}{6}]$ (note $\int_{-\pi/6}^{\pi/6}\rho(\delta)\,d\delta=1$). For every integer $m\ge 1$ with $\gcd(m,6)=1$ and any $\theta,\phi\in[0,2\pi)$, set $\Delta:=\theta-\phi$ and consider the three-sector averaged kernel
+\begin{equation}\label{eq:Krho_def}
+ K_\rho(m\Delta) := \int_{-\pi/6}^{\pi/6}\rho(\delta)\,d\delta \int_0^{2\pi}\frac{3\,d\psi}{2\pi}\,A(m\theta-\psi)\,B(m\phi-\psi-\delta).
+\end{equation}
+We expand $A$ and $B$ in cosine Fourier series (convergent in $L^2(S^1)$):
+\[
+ A(u) = \frac{1}{3} + \sum_{k=1}^\infty \frac{2}{\pi k}\sin\!\left(\frac{k\pi}{3}\right)\cos(ku),
+ \qquad
+ B(v) = \frac{1}{2} + \sum_{k=1}^\infty \frac{2}{\pi k}\sin\!\left(\frac{k\pi}{2}\right)\cos(kv).
+\]
+Notice that $\sin(k\pi/3)=0$ whenever $3\mid k$, and $\sin(k\pi/2)=0$ whenever $2\mid k$; hence the product of coefficients is nonzero precisely when $\gcd(k,6)=1$. By orthogonality of $\cos(k(\cdot-\psi))$ over $\psi\in[0,2\pi)$,
+\[
+ \int_0^{2\pi}\frac{3\,d\psi}{2\pi}\,A(m\theta-\psi)\,B(m\phi-\psi-\delta)
+ = \frac{1}{2} + \sum_{\substack{k\ge 1\\\gcd(k,6)=1}} \frac{6}{\pi^2 k^2}\sin\!\left(\frac{k\pi}{3}\right)\sin\!\left(\frac{k\pi}{2}\right)\cos\!\bigl(k(m\Delta+\delta)\bigr).
+\]
+Integrating against the even density $\rho(\delta)=\frac{3}{2}\cos(3\delta)$ over $[-\frac{\pi}{6},\frac{\pi}{6}]$ kills the $\sin(k\delta)$ part and multiplies $\cos(km\Delta)$ by
+\[
+ \int_{-\pi/6}^{\pi/6}\frac{3}{2}\cos(3\delta)\cos(k\delta)\,d\delta
+ = \frac{3}{2}\cos\!\left(\frac{k\pi}{6}\right)\!\left(\frac{1}{k+3}-\frac{1}{k-3}\right)
+ = -\frac{9\cos(k\pi/6)}{k^2-9}.
+\]
+Checking the four residue classes $k\equiv 1,5,7,11\pmod{12}$ directly gives the universal sign identity
+\[
+ \sin\!\left(\frac{k\pi}{3}\right)\sin\!\left(\frac{k\pi}{2}\right)\cos\!\left(\frac{k\pi}{6}\right)
+ = +\frac{3}{4} \qquad \text{for every } k\ge 1\text{ with }\gcd(k,6)=1.
+\]
+Indeed, for $k\equiv 1,11\pmod{12}$ the three factors are $(\pm\frac{\sqrt{3}}{2},\pm 1,+\frac{\sqrt{3}}{2})$, while for $k\equiv 5,7\pmod{12}$ they are $(\mp\frac{\sqrt{3}}{2},\pm 1,-\frac{\sqrt{3}}{2})$; in all four cases the product is $+\frac{3}{4}$. Since $k^2-9=-8<0$ for $k=1$ and $k^2-9>0$ for every $k\ge 5$ with $\gcd(k,6)=1$, we obtain the uniformly and absolutely convergent Fourier expansion
+\begin{equation}\label{eq:Krho_fourier}
+ K_\rho(m\Delta) = \frac{1}{2} + a_1\cos(m\Delta) - \sum_{\substack{k\ge 5\\\gcd(k,6)=1}} b_k\cos(mk\Delta),
+\end{equation}
+with strictly positive coefficients
+\[
+ a_1 = \frac{81}{16\pi^2}, \qquad
+ b_k = \frac{81}{2\pi^2 k^2(k^2-9)} > 0 \quad (k\ge 5,\;\gcd(k,6)=1).
+\]
+Notice the exact rational ratio $b_k/a_1 = \frac{8}{k^2(k^2-9)}$ (independent of $\pi$). Moreover, at $\Delta=0$, whenever $|m\theta-\psi|\le\frac{\pi}{3}$ and $|\delta|\le\frac{\pi}{6}$ we have $|m\theta-\psi-\delta|\le\frac{\pi}{2}$, so $B(m\theta-\psi-\delta)=1$ identically on the support of $A(m\theta-\psi)$. Hence $K_\rho(0)=\int_{-\pi/6}^{\pi/6}\rho(\delta)\,d\delta\int_0^{2\pi}\frac{3\,d\psi}{2\pi}A(m\theta-\psi)=1$, and evaluating~\eqref{eq:Krho_fourier} at $\Delta=0$ yields the exact identity
+\begin{equation}\label{eq:a1_minus_B}
+ a_1 - B = \frac{1}{2}, \qquad B := \sum_{\substack{k\ge 5\\\gcd(k,6)=1}} b_k.
+\end{equation}
+In particular $0<B/a_1=1-\frac{1}{2a_1}<1$. Define the Dirichlet-inversion weights $\{w_n\}_{\gcd(n,6)=1}$ recursively by
+\begin{equation}\label{eq:dirichlet_weights}
+ w_1 := \frac{1}{2a_1} = \frac{8\pi^2}{81} > 0, \qquad
+ w_n := \frac{1}{a_1}\sum_{\substack{d\mid n,\,d<n\\\gcd(d,6)=1}} w_d\,b_{n/d} > 0 \quad (n>1,\;\gcd(n,6)=1).
+\end{equation}
+The first weights are $w_1=\frac{8\pi^2}{81}\approx 0.974776$, $w_5=\frac{w_1}{50}\approx 0.019496$, $w_7=\frac{w_1}{245}\approx 0.003979$, $w_{11}=\frac{w_1}{1694}\approx 0.000575$, and $w_{25}=w_1(\frac{1}{2500}+\frac{8}{625\cdot 616})\approx 0.000410$. Writing $S_N:=\sum_{n\le N,\gcd(n,6)=1}w_n$, summing~\eqref{eq:dirichlet_weights} over $n\le N$ gives
+\[
+ a_1 S_N = \frac{1}{2} + \sum_{\substack{dk\le N,\,k\ge 5\\\gcd(d,6)=\gcd(k,6)=1}} w_d b_k \;\le\; \frac{1}{2} + B S_N,
+\]
+so $(a_1-B)S_N\le\frac{1}{2}$, i.e.\ $S_N\le 1$ by~\eqref{eq:a1_minus_B}. By monotone convergence, $S_\infty:=\sum_{\gcd(n,6)=1}w_n\le 1$ converges, and Tonelli's theorem on the nonnegative double sum gives $a_1 S_\infty = \frac{1}{2} + B S_\infty$, whence $S_\infty = \frac{1/2}{a_1-B} = 1$ identically. Furthermore, because $\sum_m w_m\bigl(a_1+\sum_k b_k\bigr)=a_1+B<\infty$, Fubini's theorem rearranges $\sum_{\gcd(m,6)=1} w_m K_\rho(m\Delta)$ into
+\[
+ \frac{1}{2}\sum_m w_m + a_1 w_1\cos\Delta + \sum_{\substack{n\ge 5\\\gcd(n,6)=1}}\!\Bigl(a_1 w_n - \sum_{\substack{d\mid n,\,d<n}} w_d b_{n/d}\Bigr)\cos(n\Delta)
+ = \frac{1+\cos\Delta}{2}
+\]
+uniformly for all $\Delta\in\R$.
+
+\emph{Explicit one-trit protocol (Proof of Part~2):} Split the $\psi$-integral in~\eqref{eq:Krho_def} into three disjoint $120^\circ$ shifts $\psi=\psi_0+\frac{2\pi s}{3}$ with $\psi_0\in[0,\frac{2\pi}{3})$ and $s\in\{0,1,2\}$:
+\begin{multline}\label{eq:trit_protocol}
+ \frac{1+\cos(\theta-\phi)}{2}
+ = \sum_{\substack{m\ge 1\\\gcd(m,6)=1}} w_m \int_{-\pi/6}^{\pi/6}\rho(\delta)\,d\delta \int_0^{2\pi/3}\frac{3\,d\psi_0}{2\pi}\\
+ \times \sum_{s=0}^2 A\!\left(m\theta-\psi_0-\frac{2\pi s}{3}\right) B\!\left(m\phi-\psi_0-\frac{2\pi s}{3}-\delta\right).
+\end{multline}
+Shared randomness draws $\lambda=(m,\delta,\psi_0)$ from the product probability measure $w_m\cdot \rho(\delta)\,d\delta\cdot\frac{3\,d\psi_0}{2\pi}$.
+\begin{itemize}
+\item \textbf{Alice} (given any mixed rebit state $\rho$): first samples a pure rebit angle $\theta\in S^1$ from the spectral decomposition of $\rho$, then transmits the \emph{unique trit} $s\in\{0,1,2\}$ for which $A(m\theta-\psi_0-\frac{2\pi s}{3})=1$ (since $\{[\psi_0+\frac{2\pi s}{3}-\frac{\pi}{3},\psi_0+\frac{2\pi s}{3}+\frac{\pi}{3}): s=0,1,2\}$ partitions $S^1$ pointwise).
+\item \textbf{Bob} (given $s\in\{0,1,2\}$ and any binary rebit POVM $\{E,I_2-E\}$): writes the real spectral decomposition $E=\lambda_2 I_2+(\lambda_1-\lambda_2)P_\phi$ with $0\le\lambda_2\le\lambda_1\le 1$. With probability $\lambda_2$ he outputs~$1$; with probability $1-\lambda_1$ he outputs~$0$; and with probability $\lambda_1-\lambda_2$ he outputs $B(m\phi-\psi_0-\frac{2\pi s}{3}-\delta)\in\{0,1\}$.
+\end{itemize}
+By~\eqref{eq:trit_protocol} and linearity, Bob outputs~$1$ with exact probability $\lambda_2+(\lambda_1-\lambda_2)\Tr(\rho P_\phi)=\Tr(\rho E)$ and~$0$ with probability $\Tr(\rho(I_2-E))$. (Moreover, for projective measurements $E=P_\phi$, oddness of $m$ ensures $B(m(\phi+\pi)-\psi-\delta)=1-B(m\phi-\psi-\delta)$ almost everywhere, so outcomes $0$ and $1$ are treated symmetrically.)
+
+\emph{Proof of Part~1:} For any finite rebit table $H_{ij}=\Tr(\rho_i E_j)$, the one-trit protocol writes $H$ as a probability mixture of deterministic $3$-message tables in $\mathcal{D}_3$, so $H\in\conv(\mathcal{D}_3)$ and Proposition~\ref{prop:duality}(2) yields $\mathcal{L}(H)\le d_C^{\mathrm{SR}}(H)\le 3$.
+\end{proof}
+
+\begin{remark}[Multi-outcome rebit POVMs and Schl\"osser--Kleinmann~\cite{SchlosserKleinmann2026}]
+Schl\"osser and Kleinmann~\cite{SchlosserKleinmann2026} recently proved that if a single classical trit with shared randomness can simulate real-valued qubit states, the encoding must take a convoluted form. Theorem~\ref{thm:rebit} settles the binary-outcome case affirmatively by exhibiting that exact convoluted structure: with probability $w_m$ ($m=1,5,7,11,\dots$), Alice wraps the Bloch circle $m$-fold before binning into three $120^\circ$ arcs. Note, however, that \emph{three-or-more-outcome} rebit POVMs (such as the symmetric trine $E_j=\frac{2}{3}P_{2\pi j/3}$, $j=0,1,2$) are \emph{not} automatically simulated by~\eqref{eq:trit_protocol}: for fixed $(m,\delta,\psi_0,s)$, three $180^\circ$ response arcs spaced by $120^\circ$ overlap in pairs, so $\sum_{j=0}^2 \frac{2}{3}B(m\frac{2\pi j}{3}-\psi-\delta)$ can equal $\frac{4}{3}>1$ on a single realization of $\lambda$. Whether a single trit suffices for \emph{all} multi-outcome rebit POVMs remains an open question.
+\end{remark}
+
+\section{Strict Complex-vs-Real Separation \texorpdfstring{$\Lqubit>3$}{L\_qubit > 3} on the Regular Icosidodecahedron}\label{sec:icosi}
+
+\subsection{Why Small Bloch Polyhedra (\texorpdfstring{$N\le 14$}{N <= 14}) Stall at \texorpdfstring{$\le 3$}{<= 3}}
+
+Before presenting the $30$-vertex separation, we record why smaller natural geometries on $S^2$ fail to break $\mathcal{L}(H)\le 3$ even though $6$ states and $5$ measurements already break $\conv(\mathcal{D}_3)$~\cite{SchlosserKleinmann2026}. Using an exact-separation cutting-plane LP with exhaustive $2^{\min(m,n)}$ oracle for $\gamma_+(W)$ (\nolinkurl{src/ananke/v7_frontier.py}), all $13$ audited $N\le 14$ Platonic, Archimedean, Catalan, Thomson, Fibonacci, cross-dual, asymmetric, mixed/unsharp, and alternating-optimized configurations converge with maximum ratio $\le 3.000000$ (Table~\ref{tab:small_geoms}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Geometry on $S^2 / B^3$ & Family & Shape $(m,n)$ & Exact $\mathcal{L}(H)$ \\
+\midrule
+Regular hexagon (equatorial) & Rebit baseline & $6\times 6$ & $3.000000$ (exact $3$) \\
+Octahedron & Platonic & $6\times 6$ & $2.000000$ \\
+Cube & Platonic & $8\times 8$ & $2.000000$ \\
+Octahedron $\times$ Cube & Cross-dual & $6\times 8$ & $2.618802$ \\
+Hexagon $+$ poles & Symmetric 3D & $8\times 8$ & $3.000000$ \\
+Thomson $9$ (alternating Bloch opt.) & Alternating opt. & $9\times 9$ & $2.903210$ \\
+Thomson $10$ & Thomson & $10\times 10$ & $2.740683$ \\
+Antipodal-broken $10\times 12$ & Asymmetric & $10\times 12$ & $2.602851$ \\
+Mixed states / unsharp POVMs & Interior $B^3$ & $10\times 12$ & $1.720811$ \\
+Icosahedron & Platonic & $12\times 12$ & $2.854102$ \\
+Cuboctahedron & Archimedean & $12\times 12$ & $3.000000$ \\
+Icosahedron $\times$ Cuboctahedron & Cross-dual & $12\times 12$ & $2.892996$ \\
+Fibonacci $12$ & Quasi-uniform & $12\times 12$ & $2.920923$ \\
+Rhombic dodecahedron & Catalan & $14\times 14$ & $2.976068$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact converged linear-witness constant $\mathcal{L}(H)=\mu_{\mathrm{rect}}(H)$ across $13$ audited $N\le 14$ configurations on $S^2/B^3$ (plus the exact equatorial hexagon baseline). None breaks $3$, because $\mu_{\mathrm{rect}}\le 3$ relaxes the partition constraint of $\conv(\mathcal{D}_3)$.}
+\label{tab:small_geoms}
+\end{table}
+
+Geometrically, zonal witnesses $W(u,v)=w(u\cdot v)$ that maximize $\langle W,H\rangle/\gamma_+(W)$ on $S^2$ require negative weight at short range ($t=+1$) and across the southern hemisphere ($t<0$), with positive weight concentrated in a mid-latitude ring around $t\in[\frac{1}{2\varphi},\frac{1}{2}]$ (angles $60^\circ$--$72^\circ$). On the $30$-vertex \textbf{regular icosidodecahedron}, every vertex has $4$ neighbors at $t=\frac{1}{2}$ and $4$ at $t=\frac{1}{2\varphi}\approx 0.309$ under exact icosahedral symmetry, cleanly populating that positive ring.
+
+\subsection{Exact \texorpdfstring{$\Q(\sqrt{5})$}{Q(sqrt(5))} Proof of \texorpdfstring{$\Lqubit>3=\Lrebit$}{L\_qubit > 3 = L\_rebit}}
+
+Let $\varphi:=\frac{1+\sqrt{5}}{2}\in\Q(\sqrt{5})$, so $\frac{\varphi}{2}=\frac{1+\sqrt{5}}{4}$ and $\frac{1}{2\varphi}=\frac{\sqrt{5}-1}{4}$. Define the $30$-element vertex set $V\subset\Q(\sqrt{5})^3$ of the regular icosidodecahedron as the union of:
+\begin{itemize}
+\item the $6$ signed coordinate axes $(\pm 1,0,0)$, $(0,\pm 1,0)$, $(0,0,\pm 1)$, and
+\item the $24$ cyclic permutations of $\bigl(\pm\frac{1}{2},\,\pm\frac{\varphi}{2},\,\pm\frac{1}{2\varphi}\bigr)$.
+\end{itemize}
+Every $v\in V$ satisfies $v\cdot v=\frac{1}{4}+\frac{6+2\sqrt{5}}{16}+\frac{6-2\sqrt{5}}{16}=1$ identically in $\Q(\sqrt{5})$, so $\rho_u=\frac{1}{2}(I_2+u\cdot\sigma)$ and $E_v=\frac{1}{2}(I_2+v\cdot\sigma)$ define valid pure complex single-qubit states and rank-$1$ projectors with exact probability table $H_{uv}=\frac{1+u\cdot v}{2}\in\Q(\sqrt{5})$.
+
+\begin{lemma}[Exact Icosahedral Vertex-Transitivity in $\mathrm{SO}(3,\Q(\sqrt{5}))$]\label{lem:icosa}
+The three matrices in $\mathrm{SO}(3,\Q(\sqrt{5}))$
+\[
+ g_1 = \begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix},\qquad
+ g_2 = \begin{pmatrix}1&0&0\\0&-1&0\\0&0&-1\end{pmatrix},\qquad
+ g_3 = \begin{pmatrix}-\tfrac{1}{2}&\tfrac{\varphi}{2}&\tfrac{1}{2\varphi}\\\tfrac{\varphi}{2}&\tfrac{1}{2\varphi}&\tfrac{1}{2}\\\tfrac{1}{2\varphi}&\tfrac{1}{2}&-\tfrac{\varphi}{2}\end{pmatrix}
+\]
+generate the $60$-element chiral icosahedral rotation group $I\subset\mathrm{SO}(3,\Q(\sqrt{5}))$, preserving $V$ and acting transitively on all $30$ vertices. Consequently, every $u\in V$ has the identical inner-product distribution $\{u\cdot v:v\in V\}$ given in Table~\ref{tab:icosi}, and for any zonal witness $W_{uv}=w(u\cdot v)$, every nonempty $a\in\{0,1\}^{30}$ is $I$-equivalent to one with $a_{v_0}=1$ having the same score $\sum_{v\in V}\max(0,(a^TW)_v)$.
+\end{lemma}
+\begin{proof}
+Exact matrix multiplication in $\Q(\sqrt{5})^{3\times 3}$ verifies $g^Tg=I_3$, $\det(g)=+1$, and $g(V)=V$ for all $60$ elements generated by $\{g_1,g_2,g_3\}$, and confirms $\operatorname{Orbit}_I(v_0)=V$ for $v_0=(1,0,0)$ (implemented in \texttt{verify\_\allowbreak icosidodecahedron\_\allowbreak vertex\_\allowbreak transitivity\_\allowbreak qsqrt5}). Since every $g\in I$ is orthogonal, $W(gu,gv)=W(u,v)$, so permuting $a$ by $g\in I$ permutes the column sums $(a^TW)_v$ without altering $\sum_v\max(0,(a^TW)_v)$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Dot product $t=u\cdot v$ & $H_{uv}=\frac{1+t}{2}$ & Multiplicity & $w_1(t)$ (Thm.~\ref{thm:sep}(a)) & $w_2(t)$ (Thm.~\ref{thm:sep}(b)) \\
+\midrule
+$+1$ & $1$ & $1$ & $-2$ & $-332$ \\
+$+\varphi/2$ & $(5+\sqrt{5})/8$ & $4$ & $+2$ & $+43$ \\
+$+1/2$ & $3/4$ & $4$ & $+11$ & $+499$ \\
+$+1/(2\varphi)$ & $(3+\sqrt{5})/8$ & $4$ & $+7$ & $+1000$ \\
+$0$ & $1/2$ & $4$ & $0$ & $+167$ \\
+$-1/(2\varphi)$ & $(5-\sqrt{5})/8$ & $4$ & $-7$ & $-762$ \\
+$-1/2$ & $1/4$ & $4$ & $-11$ & $-608$ \\
+$-\varphi/2$ & $(3-\sqrt{5})/8$ & $4$ & $-7$ & $-698$ \\
+$-1$ & $0$ & $1$ & $-20$ & $-50{,}000$ \\
+\bottomrule
+\end{tabular}
+\caption{The nine exact $\Q(\sqrt{5})$ inner-product classes on the $30$-vertex regular icosidodecahedron and the two $I$-invariant integer witnesses $W_1,W_2$ proving $\Lqubit>3=\Lrebit$.}
+\label{tab:icosi}
+\end{table}
+
+\begin{theorem}[Strict Complex-vs-Real Single-Qubit Separation $\Lqubit>3=\Lrebit$]\label{thm:sep}
+Let $H\in\Q(\sqrt{5})^{30\times 30}$ be the pure complex single-qubit table on the regular icosidodecahedron $V$, and let $W_1,W_2\in\Z^{30\times 30}$ be the $I$-invariant integer witnesses specified in Table~\ref{tab:icosi}. Then:
+\begin{enumerate}
+\item[(a)] \textbf{Antipodal-elimination witness ($3^{14}$ check):} $\langle W_1,H\rangle = 225+345\sqrt{5}$ and $\gamma_+(W_1)=330$, yielding
+\[
+ \Lqubit \;\ge\; \frac{\langle W_1,H\rangle}{\gamma_+(W_1)} = \frac{23\sqrt{5}+15}{22} \approx 3.01952561 \;>\; 3 = \Lrebit.
+\]
+\item[(b)] \textbf{Unrestricted witness (full $2^{29}$ check):} $\langle W_2,H\rangle = -13{,}605+37{,}545\sqrt{5}$ and $\gamma_+(W_2)=23{,}100$, yielding
+\[
+ \Lqubit \;\ge\; \frac{\langle W_2,H\rangle}{\gamma_+(W_2)} = \frac{2503\sqrt{5}-907}{1540} \approx 3.04537542 \;>\; 3 = \Lrebit.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By vertex-transitivity, each row $u\in V$ contributes identically to $\langle W_1,H\rangle$. Using Table~\ref{tab:icosi} and $H_{u,-u}=0$, one row sum in $\Q(\sqrt{5})$ is
+\begin{align*}
+ \sum_{v\in V} w_1(u\cdot v)\,\frac{1+u\cdot v}{2}
+ &= (-2)\cdot 1 + 4\Bigl[2\cdot\frac{5+\sqrt{5}}{8} + 11\cdot\frac{3}{4} + 7\cdot\frac{3+\sqrt{5}}{8}\\
+ &\qquad\qquad\qquad - 7\cdot\frac{5-\sqrt{5}}{8} - 11\cdot\frac{1}{4} - 7\cdot\frac{3-\sqrt{5}}{8}\Bigr]
+ = \frac{15+23\sqrt{5}}{2}.
+\end{align*}
+Multiplying by $30$ vertices yields $\langle W_1,H\rangle = 225+345\sqrt{5}$ identically.
+
+To compute $\gamma_+(W_1)$, observe that for every antipodal pair $\{u,-u\}\subset V$ and every $v\in V$,
+\[
+ W_1(u,v) + W_1(-u,v) = w_1(u\cdot v) + w_1(-u\cdot v) \in \{-22,\,-5,\,0\} \;\le\; 0.
+\]
+Deleting any antipodal pair $\{u,-u\}$ from $a\in\{0,1\}^{30}$ therefore replaces every column sum $(a^TW_1)_v$ by $(a^TW_1)_v-(W_1(u,v)+W_1(-u,v))\ge (a^TW_1)_v$, which cannot decrease $\sum_v\max(0,(a^TW_1)_v)$. By induction, $\gamma_+(W_1)$ is attained on an antipodal-free subset ($a_u+a_{-u}\le 1$ for all $15$ pairs). Since $a=0$ gives $0$, Lemma~\ref{lem:icosa} lets us fix $a_{v_0}=1$ and $a_{-v_0}=0$, leaving $3^{14}=4{,}782{,}969$ antipodal-free subsets. Exact integer enumeration (\nolinkurl{certify_theorem7d_antipodal_icosidodecahedron}, with pre-cast exact Python-\texttt{int} column-$L^1$ overflow guard $<2^{30}$ and independent arbitrary-precision Python-\texttt{int} verification of the returned maximizer) proves $\gamma_+(W_1)=330$ (independently confirmed without antipodal elimination over all $2^{29}$ subsets). Finally,
+\[
+ \frac{225+345\sqrt{5}}{330} = \frac{23\sqrt{5}+15}{22} > 3 \iff 23\sqrt{5} > 51 \iff 2645 > 2601.
+\]
+
+(b) Summing one row of $W_2$ against $H$ in exact $\Q(\sqrt{5})$ gives $\frac{-907+2503\sqrt{5}}{2}$, and multiplying by $30$ yields $\langle W_2,H\rangle=-13{,}605+37{,}545\sqrt{5}$. Here $W_2(u,v)+W_2(-u,v)$ is positive at $u\cdot v=0$ ($+334>0$), so antipodal elimination does not apply. Using only Lemma~\ref{lem:icosa} ($a_{v_0}=1$), exact \texttt{int32} Gray-code enumeration over \emph{all} $2^{29}=536{,}870{,}912$ subsets containing $v_0$ (\nolinkurl{certify_theorem7d_unrestricted_icosidodecahedron}, zero pruning, column-$L^1$ bound $<2^{30}$, independent Python-\texttt{int} maximizer verification) proves $\gamma_+(W_2)=23{,}100$. Thus
+\[
+ \frac{-13{,}605+37{,}545\sqrt{5}}{23{,}100} = \frac{2503\sqrt{5}-907}{1540} > 3
+ \iff 2503\sqrt{5} > 5527
+ \iff 31{,}325{,}045 > 30{,}547{,}729. \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Noise-Robust Real-vs-Complex Single-Qubit Witness]\label{cor:noise}
+By Theorem~\ref{thm:rebit} and Proposition~\ref{prop:duality}, every real rebit table ($\R^2$, arbitrary mixed states and unsharp binary POVMs), every classical one-trit table with shared randomness ($H\in\conv(\mathcal{D}_3)$), and every mass-$3$ rectangle factorization ($\mu_{\mathrm{rect}}(H)\le 3$) obeys
+\[
+ \langle W_1, H\rangle \;\le\; 990, \qquad \langle W_2, H\rangle \;\le\; 69{,}300,
+\]
+whereas a pure complex qubit ($\C^2$) achieves $\langle W_1,H\rangle\approx 996.443$ ($+0.651\%$ above $990$) and $\langle W_2,H\rangle\approx 70{,}348.17$ ($+1.513\%$ above $69{,}300$). Under isotropic depolarizing noise $H(v)=vH+(1-v)\frac{1}{2}J$ ($v\in[0,1]$), $\langle W_k,H(v)\rangle$ strictly violates the universal rebit ceiling whenever
+\begin{align*}
+ v &> v_{\mathrm{crit}}(W_1) = 0.996038 \qquad (\text{depolarizing error }<0.396\%),\\
+ v &> v_{\mathrm{crit}}(W_2) = 0.998762 \qquad (\text{depolarizing error }<0.124\%),
+\end{align*}
+and under arbitrary entrywise perturbations $|H'_{uv}-H_{uv}|\le\varepsilon$, violation persists for $\varepsilon<\varepsilon_{\max}(W_1)=\frac{\langle W_1,H\rangle-990}{\|W_1\|_1}\approx 1.063\times 10^{-3}$ ($\|W_1\|_1=6{,}060$) and $\varepsilon<\varepsilon_{\max}(W_2)\approx 5.34\times 10^{-4}$ ($\|W_2\|_1=1{,}963{,}200$).
+\end{corollary}
+
+Note the practical trade-off in Corollary~\ref{cor:noise}: $W_2$ maximizes the noiseless ratio ($3.045375$, $+1.51\%$ relative gap) using a heavy antipodal penalty $w_2(-1)=-50{,}000$, whereas $W_1$ uses a mild antipodal weight $w_1(-1)=-20$ and is therefore $3.2\times$ more tolerant to depolarizing noise ($v_{\mathrm{crit}}=0.99604$, within the $\sim 0.1\%$--$0.3\%$ single-qubit SPAM and gate error regime of trapped-ion platforms).
+
+\section{Tightened Universal Qubit Upper Bounds: \texorpdfstring{$\Lqubit\le 12/\pi$}{L\_qubit <= 12/pi} and \texorpdfstring{$\Lqubit\le 3.749304$}{L\_qubit <= 3.749304}}\label{sec:upper}
+
+By the 3D Kochen--Specker identity $\frac{1+r\cdot e}{2}=\int_{S^2}\frac{d\Omega(u)}{\pi}(r\cdot u)_+\mathbf{1}[e\cdot u\ge 0]$ (total mass $4\pi/\pi=4$), every qubit table obeys $\Lqubit\le 4$. We show that $\Lqubit$ is strictly smaller than $4$---first analytically by random-plane lifting of Theorem~\ref{thm:rebit}, and then more sharply by direct 3D spherical Abel inversion on $S^2$.
+
+\subsection{Analytic Random-Plane Lifting: \texorpdfstring{$\Lqubit\le 12/\pi<4$}{L\_qubit <= 12/pi < 4}}
+
+\begin{theorem}[Random-Plane Upper Bound]\label{thm:plane}
+For every finite complex single-qubit prepare-and-measure table $H_{ij}=\Tr(\rho_i E_j)$ ($\rho_i$ arbitrary mixed states, $0\preceq E_j\preceq I_2$ arbitrary binary POVM effects) and every real witness $W\in\R^{m\times n}$,
+\[
+ \langle W, H\rangle \;\le\; \frac{12}{\pi}\,\gamma_+(W) \approx 3.819718634\,\gamma_+(W) \;<\; 4\,\gamma_+(W).
+\]
+Consequently, $\Lqubit\le\frac{12}{\pi}<4$.
+\end{theorem}
+\begin{proof}
+First consider pure states $r_i\in S^2$ and rank-$1$ projectors $e_j\in S^2$, plus the trivial effects $0,I_2$. Draw a unit normal $n\sim\mathrm{Unif}(S^2)$, and let $\Pi_{n^\perp}(v):=v-(v\cdot n)n$ be orthogonal projection onto the equatorial plane $n^\perp$, with normalized unit direction $\hat{v}_n:=\Pi_{n^\perp}(v)/\|\Pi_{n^\perp}(v)\|\in S^1(n^\perp)$ (defined almost surely). By $\mathrm{SO}(3)$-invariance, for every $r,e\in S^2$:
+\[
+ \E_n\bigl[\|\Pi_{n^\perp}(r)\|\bigr] = \frac{1}{2}\int_{-1}^1\sqrt{1-z^2}\,dz = \frac{\pi}{4}.
+\]
+Similarly, because $n\mapsto\Pi_{n^\perp}(r)\cdot\hat{e}_n$ is linear in $r$ and $\mathrm{SO}(3)$-equivariant, $\E_n[\Pi_{n^\perp}(r)\cdot\hat{e}_n] = c\,(r\cdot e)$; evaluating at $r=e$ gives $c=\E_n[\|\Pi_{n^\perp}(e)\|]=\frac{\pi}{4}$. Therefore,
+\begin{equation}\label{eq:plane_id}
+ \frac{1+r\cdot e}{2}
+ = \frac{4}{\pi}\,\E_n\!\left[\|\Pi_{n^\perp}(r)\|\,\frac{1+\hat{r}_n\cdot\hat{e}_n}{2}\right]
+ \qquad (\forall r,e\in S^2),
+\end{equation}
+and the same identity holds for $E_j=I_2$ (replacing $\frac{1+\hat{r}_n\cdot\hat{e}_n}{2}$ by $1$) and $E_j=0$ (replacing it by $0$), since $\frac{4}{\pi}\E_n[\|\Pi_{n^\perp}(r)\|]=1$. For any fixed $n\in S^2$, the matrix $H^{(n)}_{ij}$ with entries $\frac{1+\hat{r}_{i,n}\cdot\hat{e}_{j,n}}{2}$ (or $0,1$ for trivial effects) is a valid \emph{rebit} table on the plane $n^\perp$. Define the row-rescaled witness $\widetilde{W}_n(i,j):=\|\Pi_{n^\perp}(r_i)\|\,W_{ij}$. Because $\|\Pi_{n^\perp}(r_i)\|\in[0,1]$, for any $a\in\{0,1\}^m$ and $b\in\{0,1\}^n$ the scaled vector $\tilde{a}_i:=a_i\|\Pi_{n^\perp}(r_i)\|\in[0,1]^m$ satisfies
+\[
+ a^T \widetilde{W}_n b = \tilde{a}^T W b \;\le\; \max_{a'\in\{0,1\}^m,\,b'\in\{0,1\}^n} (a')^T W b' = \gamma_+(W),
+\]
+whence $\gamma_+(\widetilde{W}_n)\le\gamma_+(W)$. Applying Theorem~\ref{thm:rebit}(1) on each plane $n^\perp$ gives $\langle \widetilde{W}_n,H^{(n)}\rangle\le 3\,\gamma_+(\widetilde{W}_n)\le 3\,\gamma_+(W)$. Multiplying by $\frac{4}{\pi}$ and taking $\E_n$ via~\eqref{eq:plane_id} yields $\langle W,H\rangle\le\frac{12}{\pi}\gamma_+(W)$. Finally, any mixed qubit state $\rho_i$ is a convex combination of pure states $r\in S^2$, and any unsharp qubit effect $0\preceq E_j\preceq I_2$ is a convex combination of $\{0,I_2,P_e\}$ via its spectral decomposition $E_j=\lambda_2 I_2+(\lambda_1-\lambda_2)P_{e_j}$, so bilinearity extends the bound to all mixed states and unsharp binary POVMs.
+\end{proof}
+
+\subsection{Direct 3D Spherical Antipodal-Band Abel Inversion: \texorpdfstring{$\Lqubit\le 3.749304<3.75$}{L\_qubit <= 3.749304 < 3.75}}
+
+To beat the planar-projection bound $12/\pi\approx 3.819719$, we work directly on $S^2$ with a two-channel $\mathrm{SO}(3)$-invariant spherical $\{0,1\}$-measure.
+
+\begin{theorem}[Direct 3D Spherical Upper Bound $\Lqubit<3.75$]\label{thm:spherical}
+For every finite complex single-qubit prepare-and-measure table $H_{ij}=\Tr(\rho_i E_j)$ (arbitrary mixed states and sharp or unsharp binary POVMs) and every real witness $W\in\R^{m\times n}$,
+\[
+ \langle W, H\rangle \;\le\; 3.74930376\,\gamma_+(W) \;<\; 3.75\,\gamma_+(W) \;<\; \frac{12}{\pi}\,\gamma_+(W).
+\]
+Consequently, $\Lqubit\le 3.749304<3.75$.
+\end{theorem}
+\begin{proof}
+Fix $a:=\frac{3}{8}$ and pair two antipodally antisymmetric $\{0,1\}$-indicators on $[-1,1]$:
+\[
+ B_1(t) := \mathbf{1}[t\ge 0], \qquad
+ B_2(t) := \mathbf{1}\bigl[t\in[-a,0)\cup[a,1]\bigr].
+\]
+Both satisfy $B_k(-t)=1-B_k(t)$ a.e.\ on $[-1,1]$, so their Legendre moments $g_{k,\ell}:=\int_{-1}^1 B_k(t)P_\ell(t)\,dt$ obey $g_{k,0}=1$ and $g_{k,\ell}=0$ identically for all even $\ell\ge 2$. For odd $\ell\ge 1$, writing $I_\ell(a):=\int_a^1 P_\ell(t)\,dt$, which equals $(P_{\ell-1}(a)-P_{\ell+1}(a))/(2\ell+1)$, we have $g_{1,1}=\frac{1}{2}$, $g_{1,\ell}=-\frac{\ell-2}{\ell+1}g_{1,\ell-2}$ ($\ell\ge 3$ odd), and $g_{2,\ell}=2I_\ell(a)-g_{1,\ell}$.
+
+Choose the explicit $C^5([-1,1])$ exact-rational polynomial supported on $[a,1]$:
+\[
+ F_2(t) := \Bigl(\tfrac{3}{10}x^6(1-x) + \tfrac{35}{2}x^6(1-x)^2 + \tfrac{6087}{10}x^6(1-x)^6\Bigr)\mathbf{1}_{[a,1]}(t),
+ \qquad x := \frac{t-a}{1-a}.
+\]
+Clearly $F_2\ge 0$ everywhere and $F_2^{(k)}(a)=0$ for $0\le k\le 5$. Let $f_{2,\ell}:=\int_a^1 F_2(t)P_\ell(t)\,dt$, define
+\[
+ c_\ell := (2\ell+1)\,\frac{f_{2,\ell}\,g_{2,\ell}}{g_{1,\ell}} \quad (\ell\ge 1\text{ odd}),
+ \qquad
+ S(t) := \sum_{\ell\ge 1\text{ odd}} c_\ell P_\ell(t),
+\]
+and set $F_1(t):=\bigl(4t-S(t)\bigr)\mathbf{1}_{[0,1]}(t)$.
+
+\emph{Step 1: Analytic decay and uniform convergence.}
+Because $F_2\in C^5([-1,1])$ vanishes to order $5$ at $t=a$ and $(1-t^2)$ vanishes at $t=1$, three self-adjoint integrations by parts with the Legendre operator $\mathcal{L}u:=((1-t^2)u')'$ (satisfying $\mathcal{L}P_\ell=-\ell(\ell+1)P_\ell$) produce zero boundary terms and yield, by Cauchy--Schwarz,
+\[
+ |f_{2,\ell}|
+ = \frac{\bigl|\int_a^1 (\mathcal{L}^3 F_2)(t)\,P_\ell(t)\,dt\bigr|}{(\ell(\ell+1))^3}
+ \;\le\; \frac{\|\mathcal{L}^3 F_2\|_{L^2[a,1]}}{(\ell(\ell+1))^3}\sqrt{\frac{2}{2\ell+1}}.
+\]
+By induction on the Wallis recurrence $|g_{1,\ell}|=\frac{\ell-2}{\ell+1}|g_{1,\ell-2}|$, every odd $\ell\ge 1$ obeys $|g_{1,\ell}|\ge\frac{1}{\ell+1}\sqrt{\frac{2}{\pi\ell}}$, while $|I_\ell(a)|=\frac{|P_{\ell-1}(a)-P_{\ell+1}(a)|}{2\ell+1}\le\frac{2}{2\ell+1}$ gives
+\[
+ \left|\frac{g_{2,\ell}}{g_{1,\ell}}\right|
+ = \left|\frac{2I_\ell(a)}{g_{1,\ell}}-1\right|
+ \;\le\; 1 + 2\sqrt{2\pi(\ell+1)}.
+\]
+Combining these bounds gives $|c_\ell|\le C_{\mathrm{val}}\,\ell^{-5}$ for all odd $\ell>L$, where $C_{\mathrm{val}}:=\|\mathcal{L}^3 F_2\|_{L^2[a,1]}\bigl(4\sqrt{2\pi}+2/\sqrt{L+2}\bigr)$. Since $|P_\ell(t)|\le 1$ on $[-1,1]$ and $|P'_\ell(t)|\le \frac{\ell}{1-t^2}\le \frac{100}{99}\ell$ on $[0,\frac{1}{10}]$ (via $(1-t^2)|P'_\ell(t)|\le \ell$), summing over odd $\ell>L$ (with integral comparison $\sum_{\ell>L\text{ odd}}\ell^{-p}\le\frac{1}{2(p-1)L^{p-1}}$) establishes absolute uniform convergence of $S$ on $[-1,1]$ and of $S'$ on $[0,\frac{1}{10}]$, with closed-form truncation bounds
+\[
+ \sup_{t\in[0,1]}\bigl|S(t)-S_L(t)\bigr| \;\le\; \varepsilon_{\mathrm{val}}(L):=\frac{C_{\mathrm{val}}}{8L^4},
+ \qquad
+ \sup_{t\in[0,0.1]}\bigl|S'(t)-S'_L(t)\bigr| \;\le\; \varepsilon_{\mathrm{deriv}}(L,0.1):=\frac{5C_{\mathrm{val}}}{27L^3},
+\]
+where $S_L(t):=\sum_{1\le\ell\le L,\text{ odd}}c_\ell P_\ell(t)$.
+
+\emph{Step 2: Exact kernel identity and unit state marginal.}
+Because $S(t)$ is odd and $t$ is orthogonal to $P_\ell$ on $[-1,1]$ for odd $\ell\ge 3$, the odd Legendre moments of $F_1$ are $f_{1,1}=\frac{4}{3}-\frac{c_1}{3}=\frac{4}{3}-\frac{f_{2,1}g_{2,1}}{g_{1,1}}$ and $f_{1,\ell}=-\frac{c_\ell}{2\ell+1}=-\frac{f_{2,\ell}g_{2,\ell}}{g_{1,\ell}}$ ($\ell\ge 3$ odd). Hence $f_{1,1}g_{1,1}+f_{2,1}g_{2,1}=\frac{4}{3}\cdot\frac{1}{2}=\frac{2}{3}$ and $f_{1,\ell}g_{1,\ell}+f_{2,\ell}g_{2,\ell}=0$ for every odd $\ell\ge 3$, while $g_{1,\ell}=g_{2,\ell}=0$ for every even $\ell\ge 2$. For $\ell=0$, termwise integration gives
+\[
+ f_{1,0} = \int_0^1 (4t-S(t))\,dt = 2 - \sum_{\ell\ge 1\text{ odd}} c_\ell g_{1,\ell} = 2 - \sum_{\ell\ge 1\text{ odd}}(2\ell+1)f_{2,\ell}g_{2,\ell}.
+\]
+Because $B_2(t)\equiv 1$ on $\supp(F_2)\subseteq[a,1]$, Parseval's identity in $L^2([-1,1])$ gives
+\[
+ f_{2,0} = \int_{-1}^1 F_2(t)B_2(t)\,dt = \frac{1}{2}f_{2,0}g_{2,0} + \frac{1}{2}\sum_{\ell\ge 1\text{ odd}}(2\ell+1)f_{2,\ell}g_{2,\ell},
+\]
+whence $\sum_{\ell\ge 1\text{ odd}}(2\ell+1)f_{2,\ell}g_{2,\ell}=f_{2,0}$ and therefore $f_{1,0}+f_{2,0}=2$. By the Funk--Hecke theorem on $S^2$ (with normalized uniform measure $du=\frac{d\Omega(u)}{4\pi}$), for all $r,e\in S^2$:
+\begin{align}
+ \E_{u\in S^2}\bigl[F_1(r\cdot u)B_1(e\cdot u) + F_2(r\cdot u)B_2(e\cdot u)\bigr]
+ &= \frac{1}{4}\sum_{\ell=0}^\infty (2\ell+1)\bigl(f_{1,\ell}g_{1,\ell}+f_{2,\ell}g_{2,\ell}\bigr)P_\ell(r\cdot e)
+ = \frac{1+r\cdot e}{2}, \label{eq:3d_kernel}\\
+ \E_{u\in S^2}\bigl[F_1(r\cdot u) + F_2(r\cdot u)\bigr]
+ &= \frac{f_{1,0}+f_{2,0}}{2} = 1. \label{eq:3d_marginal}
+\end{align}
+
+\emph{Step 3: Exact certification of nonnegativity and maxima.}
+Using exact rational \texttt{Fraction} arithmetic for the monomial expansion of $F_2$, $\|\mathcal{L}^3 F_2\|_{L^2[a,1]}^2$, and all Bonnet-recurrence moments $f_{2,\ell},g_{1,\ell},g_{2,\ell},c_\ell$ up to $L=251$, paired with $36$-digit outward-rounded \texttt{Decimal} interval branch-and-bound (working precision $185$ digits inside the Bonnet evaluator, $914$ total subintervals, zero IEEE-754 \texttt{float64} in the trusted computing base; implemented in \nolinkurl{certify_direct_spherical_qubit_linear_witness_upper_bound}), we obtain the certified enclosures:
+\begin{itemize}
+\item $\|\mathcal{L}^3 F_2\|_{L^2[a,1]}\le 562{,}834.075$, $\varepsilon_{\mathrm{val}}(251)\le 1.800\times 10^{-4}$, $\varepsilon_{\mathrm{deriv}}(251,0.1)\le 6.692\times 10^{-2}$;
+\item $F_1'(t)\ge 3.696210>0$ on all of $[0,0.1]$, which with $F_1(0)=0$ proves $F_1(t)\ge 0$ on $[0,0.1]$;
+\item $0.212194\le F_1(t)\le M_1\le 3.491812982$ on $[0.1,1]$ (and hence $0\le F_1(t)\le M_1$ on all of $[0,1]$);
+\item $0\le F_2(t)\le M_2\le 0.257490774$ on $[a,1]$.
+\end{itemize}
+Thus $M_1+M_2\le 3.749303756<3.75<12/\pi$ (improving on $12/\pi$ by $>0.070414$).
+
+\emph{Step 4: Layer-cake rectangle representation and extension to mixed/unsharp tables.}
+Since $0\le F_k(t)\le M_k$, writing $F_k(t)=\int_0^{M_k}\mathbf{1}[F_k(t)\ge s]\,ds$ converts~\eqref{eq:3d_kernel}--\eqref{eq:3d_marginal} into a nonnegative $\{0,1\}$ rank-$1$ rectangle measure of total mass $M_1+M_2$ and exact unit state marginal~$1$:
+\[
+ \frac{1+r_i\cdot e_j}{2}
+ = \sum_{k=1}^2 \int_{S^2}du\int_0^{M_k}ds\;\mathbf{1}[F_k(r_i\cdot u)\ge s]\,B_k(e_j\cdot u).
+\]
+Because the state marginal is identically~$1$, $E_j=I_2$ is represented by setting the column indicator identically to~$1$, $E_j=0$ by setting it to~$0$, and arbitrary mixed states $\rho_i$ and unsharp effects $E_j=\lambda_2 I_2+(\lambda_1-\lambda_2)P_{e_j}$ follow by convex combination and multilinearity of $(a,b)\mapsto a^TWb$ on $[0,1]^m\times[0,1]^n$. Integrating $a^TWb\le\gamma_+(W)$ over total mass $M_1+M_2\le 3.74930376$ yields $\langle W,H\rangle\le 3.74930376\,\gamma_+(W)$.
+\end{proof}
+
+\section{Discussion, Open Problems, and Reproducibility}\label{sec:discussion}
+
+Combining Theorems~\ref{thm:rebit}, \ref{thm:sep}, \ref{thm:plane}, and~\ref{thm:spherical} establishes the exact two-sided bracket
+\begin{multline*}
+ \Lrebit = 3
+ \;<\; \frac{23\sqrt{5}+15}{22} \approx 3.019526
+ \;<\; \frac{2503\sqrt{5}-907}{1540} \approx 3.045375\\
+ \;\le\; \Lqubit
+ \;\le\; 3.749304 \;<\; 3.75 \;<\; \frac{12}{\pi} \;<\; 4.
+\end{multline*}
+It is worth noting that $\log_2(3.749304)\approx 1.9066$~bits sits remarkably close to Schl\"osser and Kleinmann's average classical qubit simulation cost of $1.89$~bits~\cite{SchlosserKleinmann2026}, even though $\mathcal{L}(H)$ measures non-partitioned rectangle mass rather than average prefix-free code length.
+
+Four sharp open questions naturally emerge:
+\begin{enumerate}
+\item \textbf{Exact value of $\Lqubit$:} Where inside $[3.045375,\,3.749304]$ does $\Lqubit$ lie? On the upper side, multi-channel antipodal-band Abel inversions ($K\ge 3$ channels) should push the bound noticeably below $3.75$; on the lower side, higher-symmetry polyhedra (e.g., $60$-vertex truncated icosahedron or spherical $t$-designs) may tighten the lower bound above $3.05$.
+\item \textbf{Multi-outcome rebit POVMs with one trit:} Theorem~\ref{thm:rebit}(2) simulates all binary-outcome rebit POVMs with one trit and shared randomness. Can a modified one-trit protocol also simulate three-outcome rebit POVMs (such as the symmetric trine), or do multi-outcome rebit POVMs already force $d_C^{\mathrm{SR}}=4$?
+\item \textbf{Minimum $(m,n)$ for $\mathcal{L}(H)>3$:} While $\conv(\mathcal{D}_3)$ is violated already at $(6,5)$~\cite{SchlosserKleinmann2026}, our $N\le 14$ audit stayed at $\le 3$ and our witnesses use $(30,30)$. What is the smallest $(m,n)$ satisfying $\mathcal{L}(H)>3$?
+\item \textbf{Visibility-optimal linear witnesses:} Optimizing $W$ directly for the depolarizing threshold $v_{\mathrm{crit}}(W)$ (rather than the noiseless ratio $\langle W,H\rangle/\gamma_+(W)$) should substantially improve upon $v_{\mathrm{crit}}(W_1)=0.99604$ for near-term experimental tests of real vs.\ complex single-qubit dimension witnesses.
+\end{enumerate}
+
+\paragraph{Reproducibility and Disclosure.}
+All exact verifiers, JSON certificates, and tests are publicly available in \texttt{ananke-\allowbreak necessity-\allowbreak transformations} at \url{https://github.com/terrorproforma/maths}:
+\begin{itemize}\sloppy
+\item Theorems~\ref{thm:rebit} and~\ref{thm:plane}: \texttt{src/ananke/v6\_\allowbreak frontier.py} (\texttt{certify\_\allowbreak universal\_\allowbreak linear\_\allowbreak witness\_\allowbreak constants}), archived in \texttt{results/certify\_\allowbreak v6\_\allowbreak frontier.json}.
+\item Theorem~\ref{thm:spherical} and Table~\ref{tab:small_geoms}: \texttt{src/ananke/v7\_\allowbreak frontier.py} (\texttt{certify\_\allowbreak direct\_\allowbreak spherical\_\allowbreak qubit\_\allowbreak linear\_\allowbreak witness\_\allowbreak upper\_\allowbreak bound}), archived in \texttt{results/certify\_\allowbreak v7\_\allowbreak frontier.json}.
+\item Theorem~\ref{thm:sep}: \texttt{src/ananke/theorem7d\_\allowbreak qubit\_\allowbreak vs\_\allowbreak rebit.py}, runnable via \texttt{experiments/certify\_\allowbreak theorem7d\_\allowbreak qubit\_\allowbreak vs\_\allowbreak rebit.py} ($\sim 0.3\,\text{s}$ for Theorem~\ref{thm:sep}(a); full $2^{29}$ verification for Theorem~\ref{thm:sep}(b)), verified by \texttt{tests/test\_\allowbreak theorem7d\_\allowbreak qubit\_\allowbreak vs\_\allowbreak rebit.py} and archived in \texttt{results/certify\_\allowbreak theorem7d\_\allowbreak qubit\_\allowbreak vs\_\allowbreak rebit.json}.
+\end{itemize}
+All trusted verification paths use pure exact rational/integer arithmetic and outward-rounded arbitrary-precision \texttt{Decimal} interval arithmetic with zero IEEE-754 \texttt{float64} in the trusted computing base. AI systems (Gemini 4 Neon, OpenAI Codex GPT-6.2, Claude Fable 5.2) assisted with proof search, implementation, and independent adversarial verification (including an independent C cross-check of $\gamma_+(W_1)=330$ and $\gamma_+(W_2)=23{,}100$ over all $2^{30}$ subsets without symmetry assumptions); the author assumes full responsibility for the mathematical correctness and final text.
+
+\begin{thebibliography}{10}
+\bibitem{KochenSpecker1967} S.~Kochen and E.~P.~Specker, The problem of hidden variables in quantum mechanics, \emph{J.\ Math.\ Mech.} \textbf{17} (1967), 59--87.
+\bibitem{TonerBacon2003} B.~F.~Toner and D.~Bacon, Communication cost of simulating Bell correlations, \emph{Phys.\ Rev.\ Lett.} \textbf{91} (2003), 187904.
+\bibitem{Gallego2010} R.~Gallego, N.~Brunner, C.~Hadley, and A.~Ac\'in, Device-independent tests of classical and quantum dimensions, \emph{Phys.\ Rev.\ Lett.} \textbf{105} (2010), 230501.
+\bibitem{Brunner2013} N.~Brunner, M.~Navascu\'es, and T.~V\'ertesi, Dimension witnesses and quantum state discrimination, \emph{Phys.\ Rev.\ Lett.} \textbf{110} (2013), 150501.
+\bibitem{Fawzi2015} H.~Fawzi, J.~Gouveia, P.~A.~Parrilo, R.~Z.~Robinson, and R.~R.~Thomas, Positive semidefinite rank, \emph{Math.\ Program.} \textbf{153} (2015), 133--177 (arXiv:1407.4095).
+\bibitem{Heinosaari2020} T.~Heinosaari, O.~Kerppo, and L.~Lepp\"aj\"arvi, Communication tasks in operational theories, \emph{J.\ Phys.\ A: Math.\ Theor.} \textbf{53} (2020), 435302 (arXiv:2003.05264).
+\bibitem{Renou2021} M.-O.~Renou, D.~Trillo, M.~Weilenmann, T.~P.~Le, A.~Tavakoli, N.~Gisin, A.~Ac\'in, and M.~Navascu\'es, Quantum theory based on real numbers can be experimentally falsified, \emph{Nature} \textbf{600} (2021), 625--629 (arXiv:2101.10873).
+\bibitem{BatleBednorz2022} J.~Batle and A.~Bednorz, Optimal classical and quantum real and complex dimension witness, \emph{Phys.\ Rev.\ A} \textbf{105} (2022), 042433 (arXiv:2202.03197).
+\bibitem{RTQ2023} M.~J.~Renner, A.~Tavakoli, and M.~T.~Quintino, Classical cost of transmitting a qubit, \emph{Phys.\ Rev.\ Lett.} \textbf{130} (2023), 120801 (arXiv:2207.02244).
+\bibitem{SchlosserKleinmann2026} S.~Schl\"osser and M.~Kleinmann, Bounding the classical cost of simulating quantum behaviors in the prepare-and-measure scenario, arXiv:2603.01255 [quant-ph] (2026).
+\end{thebibliography}
+
+\end{document}

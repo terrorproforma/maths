@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use the proofs, manuscripts, verifiers, or certificates from this repository, please cite it as below."
+title: "math-and-physics: Certified Computational Proofs, Manuscripts, and Exact Verifiers"
+type: software
+authors:
+  - family-names: "Muffatti"
+    given-names: "Angus"
+repository-code: "https://github.com/terrorproforma/maths"
+url: "https://github.com/terrorproforma/maths"
+abstract: >-
+  Reproducible research manuscripts, exact algebraic/integer and outward-rounded
+  arbitrary-precision Decimal verifiers, and computational certificates in
+  mathematics and theoretical physics, including ANANKE (exact rebit
+  linear-witness constant L_rebit = 3, 1-trit binary rebit simulation, strict
+  complex-vs-real single-qubit separation L_qubit > 3 on the 30-vertex regular
+  icosidodecahedron, 3D spherical upper bound L_qubit <= 3.749304, Karpelevic
+  Markov Theorem, and rank-unrestricted finite-shot bounds), Chairman /
+  Detector-Chains (m* = 3 and kappa_m frontier), and the TP-00--TP-16 theoretical
+  physics benchmark suite.
+keywords:
+  - quantum information
+  - prepare-and-measure
+  - dimension witnesses
+  - qubit
+  - rebit
+  - icosidodecahedron
+  - Karpelevic region
+  - chairman assignment
+  - computer-assisted proof
+  - interval arithmetic
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Muffatti"
+      given-names: "Angus"
+  title: "Exact Linear-Witness Constant for Rebits, a One-Trit Simulation of Binary Rebit Measurements, and Strict Complex-vs-Real Separation on the Icosidodecahedron"
+  year: 2026
+  url: "https://github.com/terrorproforma/maths/blob/main/ananke-necessity-transformations/paper/qubit_vs_rebit_linear_witnesses.pdf"
